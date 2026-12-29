@@ -371,9 +371,10 @@ export function finalizeSharedTimeline(opts: {
   let { items: timings, totalDuration } = computeTimelineTimings(finalClips, fps);
 
   let texts: TextOverlay[];
+  const hasRealWordTimings = intel.lyricWords.length > 0;
   const maxBodyOverlays =
     intel.plan.rules.textDensity === 'minimal' ? 2 : intel.plan.rules.textDensity === 'moderate' ? 4 : 5;
-  if (intel.plan.rules.textDensity === 'minimal') {
+  if (intel.plan.rules.textDensity === 'minimal' && !hasRealWordTimings) {
     texts = opts.seedTexts.slice(0, 3);
   } else {
     texts = ensureReadableRelevantTexts(opts.seedTexts, finalClips, timings, {
@@ -388,10 +389,12 @@ export function finalizeSharedTimeline(opts: {
       sceneById: intel.sceneById,
       maxBodyOverlays,
     });
-    if (intel.plan.rules.textDensity === 'moderate') {
+    if (intel.plan.rules.textDensity === 'minimal' || intel.plan.rules.textDensity === 'moderate') {
       const outro = texts.filter((t) => t.style === 'outro_card');
-      const body = texts.filter((t) => t.style !== 'outro_card').slice(0, 4);
-      texts = [...body, ...outro];
+      const lyrics = texts.filter((t) => t.style === 'echo_serif');
+      const maxDecor = intel.plan.rules.textDensity === 'minimal' ? 2 : 4;
+      const body = texts.filter((t) => t.style !== 'outro_card' && t.style !== 'echo_serif').slice(0, maxDecor);
+      texts = [...body, ...lyrics, ...outro];
     }
   }
   texts.sort((a, b) => (a.startFrame ?? 0) - (b.startFrame ?? 0));

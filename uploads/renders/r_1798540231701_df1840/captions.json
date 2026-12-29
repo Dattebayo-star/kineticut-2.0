@@ -1,0 +1,27 @@
+[
+  {
+    "caption_id": 1,
+    "text": "SASUKE",
+    "start_frame": 0,
+    "end_frame": 32,
+    "whisper_start_frame": 0,
+    "clip_index": 0,
+    "style": "bg_giant_name",
+    "tone": "crimson",
+    "position_y": 0.5,
+    "keyframes": [
+      {
+        "frame_offset": 0,
+        "scale": 100,
+        "opacity": 210,
+        "blur": 0
+      },
+      {
+        "frame_offset": 24,
+        "scale": 105,
+        "opacity": 210,
+        "blur": 0
+      }
+    ]
+  }
+]

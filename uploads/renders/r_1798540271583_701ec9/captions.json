@@ -1,0 +1,33 @@
+[
+  {
+    "caption_id": 1,
+    "text": "NOTCH.",
+    "start_frame": 0,
+    "end_frame": 32,
+    "whisper_start_frame": 0,
+    "clip_index": 0,
+    "style": "impact",
+    "tone": "white",
+    "position_y": 0.5,
+    "keyframes": [
+      {
+        "frame_offset": 0,
+        "scale": 106,
+        "opacity": 0,
+        "blur": 5,
+        "shake_x": 0,
+        "shake_y": 0,
+        "rgb_split": 0
+      },
+      {
+        "frame_offset": 3,
+        "scale": 100,
+        "opacity": 255,
+        "blur": 0,
+        "shake_x": 0,
+        "shake_y": 0,
+        "rgb_split": 0
+      }
+    ]
+  }
+]

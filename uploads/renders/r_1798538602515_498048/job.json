@@ -1,0 +1,78 @@
+{
+  "id": "r_1798538602515_498048",
+  "status": "done",
+  "progress": 100,
+  "stage": "Verified & Ready",
+  "jobDir": "/app/applet/uploads/renders/r_1798538602515_498048",
+  "outputPath": "/app/applet/uploads/renders/r_1798538602515_498048/final.mp4",
+  "outputName": "task3-echo-serif-v2-720x1280-30fps.mp4",
+  "width": 1280,
+  "height": 720,
+  "fps": 30,
+  "duration": 6.53,
+  "verification": {
+    "passed": false,
+    "fps": 30,
+    "totalCuts": 5,
+    "hardCutRatio": 0.5,
+    "fastSectionCuts": 3,
+    "fastSectionBeats": 7,
+    "captionCount": 11,
+    "drawnOverlaysCount": 0,
+    "checks": [
+      {
+        "id": "cuts_on_beats",
+        "label": "Beat-Locked Cuts (Fast Sections)",
+        "passed": false,
+        "detail": "3 fast cuts across 7 fast beats · 50% hard cuts"
+      },
+      {
+        "id": "distinct_frames",
+        "label": "Distinct Consecutive Source Frames",
+        "passed": true,
+        "detail": "All 4 footage shots cut cleanly to distinct source frames"
+      },
+      {
+        "id": "no_ken_burns",
+        "label": "No >1s Zoom-Only / Ken Burns",
+        "passed": true,
+        "detail": "Zoom punches strictly ease-out over 4–8 frames on new shots only"
+      },
+      {
+        "id": "transition_discipline",
+        "label": "Real Timeline Transitions Only",
+        "passed": true,
+        "detail": "Zero fast-section dissolves · Zero consecutive slow transitions"
+      },
+      {
+        "id": "caption_keyframes",
+        "label": "Keyframe Captions on Settled Frames",
+        "passed": true,
+        "detail": "11 caption tracks verified in captions.json · Zero blur/flash overlap"
+      },
+      {
+        "id": "no_drawn_graphics",
+        "label": "Zero Drawn Lines / Shapes / Boxes",
+        "passed": true,
+        "detail": "100% real FFmpeg timeline operations — zero drawn overlay graphics"
+      }
+    ],
+    "renderedVideoQc": {
+      "filePath": "/app/applet/uploads/renders/r_1798538602515_498048/final.mp4",
+      "blackSegments": [
+        {
+          "start": 5.83,
+          "end": 6.5,
+          "duration": 0.67
+        }
+      ],
+      "freezeSegments": [],
+      "framesInspected": 12,
+      "visionSource": "ffmpeg_pixel_only",
+      "passed": true,
+      "checkedAt": "2026-12-29T10:03:41.412Z"
+    }
+  },
+  "createdAt": 1798538602520,
+  "sizeBytes": 2345416
+}

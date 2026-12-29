@@ -1,0 +1,30 @@
+[
+  {
+    "cut_index": 1,
+    "shot_id": "shot_001",
+    "source_clip": "Sasuke Naruto Shippuden",
+    "media_id": "asset_f19be07400",
+    "source_in": 2,
+    "source_out": 3.1,
+    "timeline_start": 0,
+    "timeline_end": 1.1,
+    "duration": 1.1,
+    "start_frame": 0,
+    "end_frame": 33,
+    "beat_time": 0,
+    "beat_delta_sec": 0,
+    "transition_type": "cut",
+    "transition_frames": 0,
+    "phase": "hero",
+    "shot_type": "action",
+    "velocity_curve": "flat",
+    "black_card": false,
+    "editing_purpose": "narrative hero beat",
+    "musical_reference": "beat@0.00s",
+    "effects": [],
+    "speed": 1,
+    "color_adjustments": {
+      "brightnessLift": 0
+    }
+  }
+]

@@ -1,0 +1,41 @@
+[
+  {
+    "shot_id": "shot_001",
+    "source_clip": "Itachi Uchiha Naruto Shippuden",
+    "media_id": "asset_b1af8ac179",
+    "start_time": 4,
+    "end_time": 5.5,
+    "duration": 1.5,
+    "motion_score": 0.72,
+    "face_present": true,
+    "brightness": 112,
+    "saturation": 28,
+    "shot_type": "action"
+  },
+  {
+    "shot_id": "shot_002",
+    "source_clip": "Sasuke Naruto Shippuden",
+    "media_id": "asset_f19be07400",
+    "start_time": 3,
+    "end_time": 4.5,
+    "duration": 1.5,
+    "motion_score": 0.72,
+    "face_present": true,
+    "brightness": 112,
+    "saturation": 28,
+    "shot_type": "action"
+  },
+  {
+    "shot_id": "shot_003",
+    "source_clip": "Itachi Uchiha Naruto Shippuden",
+    "media_id": "asset_b1af8ac179",
+    "start_time": 12,
+    "end_time": 13.5,
+    "duration": 1.5,
+    "motion_score": 0.72,
+    "face_present": true,
+    "brightness": 112,
+    "saturation": 28,
+    "shot_type": "action"
+  }
+]

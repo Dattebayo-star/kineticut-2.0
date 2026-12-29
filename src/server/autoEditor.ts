@@ -16,7 +16,7 @@ import {
   type VelocityCurve,
   type WordTimestamp,
 } from '../types';
-import { buildCaptionTracks, buildKeyframesForStyle } from './captionEngine';
+import { buildCaptionTracks, buildEchoSerifKeyframes, buildKeyframesForStyle } from './captionEngine';
 import { generateIntelligentAutoEdit } from './autoEditPipeline';
 import { transcribeAudioWindowWords } from './transcriber';
 import { buildEdlFromClips, runVerificationPass } from './verifier';
@@ -1489,10 +1489,7 @@ async function _legacyAutoEditUnused(opts: {
     });
   }
 
-  // (c) Smart Grouped Transcribed Lyric Phrases OR Custom Lyrics OR Cohesive Narrative Flow!
   let transcriptionSource: 'gemini' | 'custom' | 'instrumental' = transcription.source;
-  const groupedPhrases =
-    transcription.words.length > 0 ? groupWordsIntoPhrases(transcription.words, fps, outroClipStart) : [];
 
   const primaryTone = style === 'edgerunners' ? 'cyan' : style === 'like_him' ? 'gold' : 'crimson';
 
@@ -1509,9 +1506,7 @@ async function _legacyAutoEditUnused(opts: {
       const isDrop = t.clip.phase === 'drop';
       const isClimax = t.clip.phase === 'climax';
       const capStyle = isDrop
-        ? style === 'like_him'
-          ? 'echo_serif'
-          : 'impact'
+        ? 'echo_serif'
         : isClimax
           ? 'technique'
           : idx % 2 === 0
@@ -1529,93 +1524,78 @@ async function _legacyAutoEditUnused(opts: {
         tailPad: 0.02,
         startFrame: t.settledFrame,
         endFrame: Math.max(t.settledFrame + 10, t.endFrame - 1),
-        keyframes: buildKeyframesForStyle(capStyle === 'echo_serif' ? 'impact' : capStyle, fps),
+        keyframes: capStyle === 'echo_serif' ? buildEchoSerifKeyframes(fps) : buildKeyframesForStyle(capStyle, fps),
       });
     });
-  } else if (groupedPhrases.length >= 2) {
-    // Anchor grouped vocal phrases cleanly to settled beats!
+  } else if (transcription.words.length >= 1) {
+    // Word-by-word centered high-contrast serif (`echo_serif`) synced directly to the real song's vocals
+    // across EVERY style where lyric captions are enabled. Huge faded echo copy appears on key moments.
     let lastEndFrame = -1;
     let placedCount = 0;
-    for (const p of groupedPhrases) {
-      const owner = timings.find((t) => p.startFrame >= t.startFrame && p.startFrame < t.endFrame);
-      if (!owner || owner.clip.blackCard || owner.clip.phase === 'dialogue') continue;
+    const echoedPhaseClips = new Set<number>();
+    const minWordFrames = Math.max(5, Math.round(0.18 * fps));
+    for (let wi = 0; wi < transcription.words.length; wi++) {
+      const w = transcription.words[wi];
+      const cleanWord = String(w.word || '').trim();
+      if (!cleanWord) continue;
+      if (w.start_frame >= outroClipStart - minWordFrames) break;
 
-      const safeStart = Math.max(owner.settledFrame, p.startFrame, lastEndFrame + 3);
-      if (safeStart >= owner.endFrame - 7) continue;
+      const owner =
+        timings.find((t) => w.start_frame >= t.startFrame && w.start_frame < t.endFrame) ||
+        timings.find((t) => !t.clip.blackCard && t.endFrame > w.start_frame);
+      if (!owner || owner.clip.blackCard || owner.clip.phase === 'dialogue' || owner.clip.phase === 'outro') continue;
 
-      const safeEnd = Math.min(owner.endFrame - 1, Math.max(safeStart + Math.round(0.42 * fps), p.endFrame));
-      if (safeEnd - safeStart < Math.round(0.32 * fps)) continue;
+      const safeStart = Math.max(owner.startFrame, w.start_frame, lastEndFrame);
+      const nextWord = transcription.words[wi + 1];
+      const maxEndByNext = nextWord ? Math.max(safeStart + minWordFrames, nextWord.start_frame - 1) : outroClipStart - 2;
+      const safeEnd = Math.min(outroClipStart - 2, maxEndByNext, Math.max(safeStart + minWordFrames, w.end_frame));
+      if (safeEnd - safeStart < Math.max(4, Math.round(0.14 * fps))) continue;
 
-      const isDrop = owner.clip.phase === 'drop';
-      const isClimax = owner.clip.phase === 'climax';
-      const isImpact = p.isImpact || isDrop || isClimax;
-      const capStyle = isDrop
-        ? style === 'like_him'
-          ? 'echo_serif'
-          : 'impact'
-        : isClimax
-          ? 'technique'
-          : isImpact
-            ? 'impact'
-            : style === 'edgerunners' && placedCount % 3 === 1
-              ? 'retro_pixel'
-              : placedCount % 3 === 2
-                ? 'punch_quote'
-                : 'lyric_box';
+      const wordDurSec = (safeEnd - safeStart) / fps;
+      const cleanUpper = cleanWord.replace(/[^a-zA-Z0-9]/g, '').toUpperCase();
+      const isFiller =
+        cleanUpper.length < 3 ||
+        /^(THE|AND|FOR|THAT|THIS|WITH|FROM|GOT|SOME|BUT|ARE|WAS|YOU|YOUR|ALL|OUT|OFF|NOW|THEN|WHEN|JUST|LIKE|INTO|OVER|HAVE|BEEN|THEY|THEM|WILL)$/.test(
+          cleanUpper
+        );
+      const isPhaseEntry =
+        (owner.clip.phase === 'drop' || owner.clip.phase === 'climax') &&
+        !echoedPhaseClips.has(owner.index) &&
+        !isFiller;
+      const isKeyMoment = Boolean(w.is_impact || isPhaseEntry || (wordDurSec >= 0.44 && !isFiller));
+      if (isPhaseEntry || (isKeyMoment && (owner.clip.phase === 'drop' || owner.clip.phase === 'climax'))) {
+        echoedPhaseClips.add(owner.index);
+      }
 
       texts.push({
-        id: `cap_p_${placedCount}_${crypto.randomBytes(2).toString('hex')}`,
+        id: `cap_w_${placedCount}_${crypto.randomBytes(2).toString('hex')}`,
         clipIndex: owner.index,
-        text: p.text,
-        style: capStyle,
+        text: cleanWord.toUpperCase(),
+        style: 'echo_serif',
         anim: 'pop',
-        tone: isImpact ? primaryTone : 'white',
-        positionY: isClimax ? 0.8 : capStyle === 'retro_pixel' ? 0.78 : 0.5,
-        delayIn: Number(((safeStart - owner.startFrame) / fps).toFixed(3)),
+        tone: isKeyMoment ? primaryTone : 'white',
+        positionX: 0.5,
+        positionY: 0.5,
+        echoBack: isKeyMoment,
+        delayIn: Number((Math.max(0, safeStart - owner.startFrame) / fps).toFixed(3)),
         tailPad: Number((Math.max(0, owner.endFrame - safeEnd) / fps).toFixed(3)),
         startFrame: safeStart,
         endFrame: safeEnd,
-        whisperStartFrame: p.whisperStartFrame,
-        keyframes: buildKeyframesForStyle(capStyle === 'echo_serif' ? 'impact' : capStyle, fps),
+        whisperStartFrame: w.start_frame,
+        keyframes: buildEchoSerifKeyframes(fps),
       });
       lastEndFrame = safeEnd;
       placedCount++;
     }
   }
 
-  // Ensure the Drop, Chorus Accents, Mid-Act Hero Showcase, and Climax ALWAYS have crisp, cohesive narrative captions!
+  // Only add non-lyric atmospheric drop accents when real lyrics did NOT already occupy the drop!
+  // Per user instruction: never emit hardcoded fake words like "SO / LOOK / LIKE / HIM."
   const hasCaptionOnClip = (clipIdx: number) => texts.some((tx) => tx.clipIndex === clipIdx);
-
   const dropT = timings.find((t) => t.clip.phase === 'drop');
-  if (dropT && !hasCaptionOnClip(dropT.index)) {
-    // Signature consecutive 4-beat typography chain right on the drop for Like Him & Edgerunners!
-    if (style === 'like_him') {
-      const chainWords: Array<{ word: string; accentWord?: string; tone: TextOverlay['tone'] }> = [
-        { word: 'SO', tone: 'white' },
-        { word: 'LOOK', tone: 'white' },
-        { word: 'LIKE', accentWord: 'L', tone: 'crimson' },
-        { word: 'HIM.', tone: 'gold' },
-      ];
-      chainWords.forEach((cw, ci) => {
-        const ct = timings[dropT.index + ci];
-        if (!ct || ct.clip.blackCard || hasCaptionOnClip(ct.index)) return;
-        texts.push({
-          id: `cap_drop_chain_${ci}_${crypto.randomBytes(2).toString('hex')}`,
-          clipIndex: ct.index,
-          text: cw.word,
-          accentWord: cw.accentWord,
-          style: 'echo_serif',
-          anim: 'pop',
-          tone: cw.tone,
-          positionY: 0.5,
-          delayIn: Number(((ct.settledFrame - ct.startFrame) / fps).toFixed(3)),
-          tailPad: 0.02,
-          startFrame: ct.settledFrame,
-          endFrame: Math.max(ct.settledFrame + 8, ct.endFrame - 1),
-          keyframes: buildKeyframesForStyle('impact', fps),
-        });
-      });
-    } else if (style === 'edgerunners') {
+  if (dropT && !hasCaptionOnClip(dropT.index) && transcription.words.length === 0 && customPhrases.length === 0) {
+    // Pure instrumental track — intentionally skip hardcoded word-by-word lyric chains!
+    if (style === 'edgerunners') {
       const chainSpecs: Array<{
         word: string;
         style: TextOverlay['style'];

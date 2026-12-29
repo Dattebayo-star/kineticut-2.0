@@ -462,10 +462,20 @@ export default function App() {
       const dims = { w: 1280, h: 720 };
       const { items: tItems, totalDuration: dur } = computeTimelineTimings(proj.clips, fps);
       const captionPlates = await Promise.all(
-        proj.texts.map(async (ov, index) => ({
-          index,
-          pngDataUrl: await renderTextOverlayPng(ov, dims.w, dims.h, proj.avatarUrl || DEFAULT_AVATAR_URL),
-        }))
+        proj.texts.map(async (ov, index) => {
+          const isSplitEcho = ov.style === 'echo_serif' && ov.echoBack !== false && ov.behindSubject !== false;
+          if (isSplitEcho) {
+            const [echoPng, fgPng] = await Promise.all([
+              renderTextOverlayPng(ov, dims.w, dims.h, proj.avatarUrl || DEFAULT_AVATAR_URL, 'echo_only'),
+              renderTextOverlayPng(ov, dims.w, dims.h, proj.avatarUrl || DEFAULT_AVATAR_URL, 'fg_only'),
+            ]);
+            return { index, pngDataUrl: echoPng, fgPngDataUrl: fgPng };
+          }
+          return {
+            index,
+            pngDataUrl: await renderTextOverlayPng(ov, dims.w, dims.h, proj.avatarUrl || DEFAULT_AVATAR_URL),
+          };
+        })
       );
 
       let outroPlate: { pngDataUrl: string; startTime: number; endTime: number } | null = null;

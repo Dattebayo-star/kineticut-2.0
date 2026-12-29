@@ -612,7 +612,8 @@ export function computeCreativeQualityScore(
   const effectRestraint = Math.round(clamp(fxScore, 20, 100));
 
   // 8) Typography (non-overlap with subject/face + restrained density)
-  const nonOutroTexts = (project.texts || []).filter((t) => t.style !== 'outro_card');
+  // Word-by-word `echo_serif` lyrics are intentionally centered on vocals, so exclude them from corner-push scoring.
+  const nonOutroTexts = (project.texts || []).filter((t) => t.style !== 'outro_card' && t.style !== 'echo_serif');
   let textFaceOverlapCount = 0;
   for (const ov of nonOutroTexts) {
     const owner = timings[clamp(ov.clipIndex, 0, Math.max(0, timings.length - 1))];
@@ -837,10 +838,10 @@ export function applyTargetedCreativeRefinements(opts: {
     }
   }
 
-  // 4) Move any text overlay overlapping subject/face into negative space
+  // 4) Move any text overlay overlapping subject/face into negative space (preserve intentionally centered echo_serif lyrics)
   for (let i = 0; i < texts.length; i++) {
     const ov = texts[i];
-    if (ov.style === 'outro_card') continue;
+    if (ov.style === 'outro_card' || ov.style === 'echo_serif') continue;
     const owner = clips[clamp(ov.clipIndex, 0, Math.max(0, clips.length - 1))];
     const sc = owner?.shotId ? opts.sceneById.get(owner.shotId) : undefined;
     if (textOverlapsSubject(ov, sc)) {

@@ -5400,12 +5400,13 @@
           },
           "actionPeakOffset": 0.92,
           "actionIntensity": 0.484,
-          "shotType": "action",
+          "shotType": "medium",
           "faceVisible": true,
-          "composition": "dynamic_motion",
-          "expressionHint": "intense_action",
+          "composition": "medium shot",
+          "expressionHint": "pained",
           "characterTags": [
-            "sasuke"
+            "sasuke",
+            "sasuke uchiha"
           ],
           "tags": [
             "action",
@@ -5419,9 +5420,11 @@
             "red",
             "crimson",
             "sasuke",
-            "closeup"
+            "closeup",
+            "cave",
+            "pained"
           ],
-          "tagSource": "pixel_heuristic",
+          "tagSource": "gemini_multimodal",
           "qualityScore": 0.844,
           "chapter": "early",
           "brightnessLift": 0.01,
@@ -5461,7 +5464,11 @@
             6.65,
             6.79
           ],
-          "editingSuitability": 0.768
+          "editingSuitability": 0.75,
+          "description": "Sasuke looking down with a pained expression in a cave",
+          "actionClass": "dialogue",
+          "emotionClass": "sad",
+          "motifGroup": "sasuke_cave"
         },
         {
           "shotId": "asset_53fab72fa9_s04",
@@ -5491,12 +5498,13 @@
           },
           "actionPeakOffset": 0.08,
           "actionIntensity": 0.573,
-          "shotType": "action",
-          "faceVisible": true,
-          "composition": "dynamic_motion",
+          "shotType": "closeup",
+          "faceVisible": false,
+          "composition": "close up",
           "expressionHint": "intense_action",
           "characterTags": [
-            "sasuke"
+            "sasuke",
+            "sasuke uchiha"
           ],
           "tags": [
             "action",
@@ -5510,9 +5518,11 @@
             "red",
             "crimson",
             "sasuke",
-            "extreme_closeup"
+            "extreme_closeup",
+            "hand",
+            "reaching"
           ],
-          "tagSource": "pixel_heuristic",
+          "tagSource": "gemini_multimodal",
           "qualityScore": 0.655,
           "chapter": "mid",
           "brightnessLift": 0.07,
@@ -5552,7 +5562,11 @@
             7.14,
             8.01
           ],
-          "editingSuitability": 0.687
+          "editingSuitability": 0.65,
+          "description": "Close-up of Sasuke's hand reaching out",
+          "actionClass": "buildup",
+          "emotionClass": "tense",
+          "motifGroup": "sasuke_cave"
         },
         {
           "shotId": "asset_53fab72fa9_s05",
@@ -5673,12 +5687,13 @@
           },
           "actionPeakOffset": 0.08,
           "actionIntensity": 0.52,
-          "shotType": "action",
+          "shotType": "medium",
           "faceVisible": true,
-          "composition": "dynamic_motion",
-          "expressionHint": "intense_action",
+          "composition": "medium shot",
+          "expressionHint": "angry",
           "characterTags": [
-            "sasuke"
+            "sasuke",
+            "sasuke uchiha"
           ],
           "tags": [
             "action",
@@ -5690,9 +5705,11 @@
             "character",
             "face_hint",
             "sasuke",
-            "extreme_closeup"
+            "extreme_closeup",
+            "shouting",
+            "cave"
           ],
-          "tagSource": "pixel_heuristic",
+          "tagSource": "gemini_multimodal",
           "qualityScore": 0.614,
           "chapter": "mid",
           "brightnessLift": 0.07,
@@ -5732,7 +5749,11 @@
             10.1,
             10.78
           ],
-          "editingSuitability": 0.649
+          "editingSuitability": 0.8,
+          "description": "Sasuke shouting in agony, upper body shot in cave",
+          "actionClass": "buildup",
+          "emotionClass": "intense",
+          "motifGroup": "sasuke_cave"
         },
         {
           "shotId": "asset_53fab72fa9_s07",
@@ -5762,12 +5783,13 @@
           },
           "actionPeakOffset": 0.08,
           "actionIntensity": 0.338,
-          "shotType": "reaction",
+          "shotType": "medium",
           "faceVisible": true,
-          "composition": "subject_centered",
-          "expressionHint": "calm_reflective",
+          "composition": "medium shot",
+          "expressionHint": "screaming",
           "characterTags": [
-            "sasuke"
+            "sasuke",
+            "sasuke uchiha"
           ],
           "tags": [
             "reaction",
@@ -5781,9 +5803,11 @@
             "red",
             "crimson",
             "sasuke",
-            "extreme_closeup"
+            "extreme_closeup",
+            "screaming",
+            "cave"
           ],
-          "tagSource": "pixel_heuristic",
+          "tagSource": "gemini_multimodal",
           "qualityScore": 0.633,
           "chapter": "mid",
           "brightnessLift": 0.1,
@@ -5823,7 +5847,11 @@
             11.36,
             13.13
           ],
-          "editingSuitability": 0.609
+          "editingSuitability": 0.85,
+          "description": "Sasuke tilting his head back screaming in agony",
+          "actionClass": "buildup",
+          "emotionClass": "intense",
+          "motifGroup": "sasuke_cave"
         },
         {
           "shotId": "asset_53fab72fa9_s08",
@@ -5939,12 +5967,13 @@
           },
           "actionPeakOffset": 0.92,
           "actionIntensity": 0.493,
-          "shotType": "action",
-          "faceVisible": false,
-          "composition": "dynamic_motion",
-          "expressionHint": "intense_action",
+          "shotType": "wide",
+          "faceVisible": true,
+          "composition": "wide shot",
+          "expressionHint": "serious",
           "characterTags": [
-            "sasuke"
+            "sasuke",
+            "sasuke uchiha"
           ],
           "tags": [
             "action",
@@ -5954,9 +5983,12 @@
             "late",
             "moderate_motion",
             "sasuke",
-            "medium"
+            "medium",
+            "cave",
+            "chidori",
+            "wide"
           ],
-          "tagSource": "pixel_heuristic",
+          "tagSource": "gemini_multimodal",
           "qualityScore": 0.526,
           "chapter": "late",
           "brightnessLift": 0.07,
@@ -5996,7 +6028,11 @@
             17.19,
             17.28
           ],
-          "editingSuitability": 0.593
+          "editingSuitability": 0.8,
+          "description": "Sasuke standing alone in a dark cave with blue lightning in his hand",
+          "actionClass": "buildup",
+          "emotionClass": "determined",
+          "motifGroup": "sasuke_cave"
         },
         {
           "shotId": "asset_53fab72fa9_s10",
@@ -6026,9 +6062,9 @@
           },
           "actionPeakOffset": 0.08,
           "actionIntensity": 0.621,
-          "shotType": "action",
+          "shotType": "closeup",
           "faceVisible": false,
-          "composition": "dynamic_motion",
+          "composition": "close up",
           "expressionHint": "intense_action",
           "characterTags": [
             "sasuke"
@@ -6043,9 +6079,12 @@
             "blue",
             "cool_tone",
             "sasuke",
-            "wide"
+            "wide",
+            "explosion",
+            "lightning",
+            "cave"
           ],
-          "tagSource": "pixel_heuristic",
+          "tagSource": "gemini_multimodal",
           "qualityScore": 0.935,
           "chapter": "late",
           "brightnessLift": 0,
@@ -6085,7 +6124,11 @@
             17.68,
             18.96
           ],
-          "editingSuitability": 0.857
+          "editingSuitability": 0.9,
+          "description": "Bright explosion of lightning energy inside the cave",
+          "actionClass": "energy_burst",
+          "emotionClass": "intense",
+          "motifGroup": "sasuke_cave"
         }
       ]
     },
@@ -6570,12 +6613,13 @@
           },
           "actionPeakOffset": 0.08,
           "actionIntensity": 0.823,
-          "shotType": "action",
-          "faceVisible": false,
-          "composition": "dynamic_motion",
-          "expressionHint": "intense_action",
+          "shotType": "wide",
+          "faceVisible": true,
+          "composition": "wide shot",
+          "expressionHint": "focused",
           "characterTags": [
-            "sasuke"
+            "sasuke",
+            "itachi uchiha"
           ],
           "tags": [
             "action",
@@ -6587,9 +6631,11 @@
             "blue",
             "cool_tone",
             "sasuke",
-            "wide"
+            "wide",
+            "combat",
+            "outdoor"
           ],
-          "tagSource": "pixel_heuristic",
+          "tagSource": "gemini_multimodal",
           "qualityScore": 0.925,
           "chapter": "early",
           "brightnessLift": 0,
@@ -6629,7 +6675,11 @@
             5.89,
             8.37
           ],
-          "editingSuitability": 0.908
+          "editingSuitability": 0.7,
+          "description": "Wide shot of two characters fighting outdoors near rocky terrain",
+          "actionClass": "combat",
+          "emotionClass": "combat",
+          "motifGroup": "outdoor_fight"
         },
         {
           "shotId": "asset_f19be07400_s07",
@@ -6750,10 +6800,11 @@
           "actionIntensity": 0.86,
           "shotType": "action",
           "faceVisible": true,
-          "composition": "dynamic_motion",
-          "expressionHint": "intense_action",
+          "composition": "medium shot",
+          "expressionHint": "focused",
           "characterTags": [
-            "sasuke"
+            "sasuke",
+            "itachi uchiha"
           ],
           "tags": [
             "action",
@@ -6765,9 +6816,12 @@
             "character",
             "face_hint",
             "sasuke",
-            "wide"
+            "wide",
+            "combat",
+            "itachi",
+            "sword"
           ],
-          "tagSource": "pixel_heuristic",
+          "tagSource": "gemini_multimodal",
           "qualityScore": 0.892,
           "chapter": "early",
           "brightnessLift": 0,
@@ -6807,7 +6861,11 @@
             10.25,
             10.84
           ],
-          "editingSuitability": 0.9
+          "editingSuitability": 0.85,
+          "description": "Action shot of Itachi attacking with a sword spin in mid-air",
+          "actionClass": "combat",
+          "emotionClass": "intense",
+          "motifGroup": "outdoor_fight"
         },
         {
           "shotId": "asset_f19be07400_s09",
@@ -7466,12 +7524,13 @@
           },
           "actionPeakOffset": 0.92,
           "actionIntensity": 0.538,
-          "shotType": "action",
+          "shotType": "wide",
           "faceVisible": true,
-          "composition": "dynamic_motion",
-          "expressionHint": "intense_action",
+          "composition": "wide shot",
+          "expressionHint": "intense",
           "characterTags": [
-            "sasuke"
+            "sasuke",
+            "itachi uchiha"
           ],
           "tags": [
             "action",
@@ -7483,9 +7542,12 @@
             "character",
             "face_hint",
             "sasuke",
-            "wide"
+            "wide",
+            "combat",
+            "clash",
+            "debris"
           ],
-          "tagSource": "pixel_heuristic",
+          "tagSource": "gemini_multimodal",
           "qualityScore": 0.925,
           "chapter": "early",
           "brightnessLift": 0,
@@ -7525,7 +7587,11 @@
             21.47,
             21.58
           ],
-          "editingSuitability": 0.829
+          "editingSuitability": 0.8,
+          "description": "Two characters clashing blades outdoors with debris flying",
+          "actionClass": "combat",
+          "emotionClass": "intense",
+          "motifGroup": "outdoor_fight"
         },
         {
           "shotId": "asset_f19be07400_s17",
@@ -8094,11 +8160,12 @@
           "actionPeakOffset": 0.08,
           "actionIntensity": 0.851,
           "shotType": "action",
-          "faceVisible": false,
-          "composition": "dynamic_motion",
-          "expressionHint": "intense_action",
+          "faceVisible": true,
+          "composition": "medium shot",
+          "expressionHint": "intense",
           "characterTags": [
-            "sasuke"
+            "sasuke",
+            "itachi uchiha"
           ],
           "tags": [
             "action",
@@ -8110,9 +8177,11 @@
             "blue",
             "cool_tone",
             "sasuke",
-            "wide"
+            "wide",
+            "lightning",
+            "itachi"
           ],
-          "tagSource": "pixel_heuristic",
+          "tagSource": "gemini_multimodal",
           "qualityScore": 0.946,
           "chapter": "mid",
           "brightnessLift": 0,
@@ -8152,7 +8221,11 @@
             26.57,
             27.13
           ],
-          "editingSuitability": 0.928
+          "editingSuitability": 0.85,
+          "description": "Itachi and opponent leaping through the air with lightning effects",
+          "actionClass": "combat",
+          "emotionClass": "intense",
+          "motifGroup": "outdoor_fight"
         },
         {
           "shotId": "asset_f19be07400_s24",
@@ -8984,9 +9057,9 @@
           },
           "actionPeakOffset": 0.92,
           "actionIntensity": 0.743,
-          "shotType": "action",
-          "faceVisible": true,
-          "composition": "dynamic_motion",
+          "shotType": "wide",
+          "faceVisible": false,
+          "composition": "wide shot",
           "expressionHint": "intense_action",
           "characterTags": [
             "sasuke"
@@ -9003,9 +9076,11 @@
             "red",
             "crimson",
             "sasuke",
-            "wide"
+            "wide",
+            "explosion",
+            "chakra"
           ],
-          "tagSource": "pixel_heuristic",
+          "tagSource": "gemini_multimodal",
           "qualityScore": 0.84,
           "chapter": "mid",
           "brightnessLift": 0,
@@ -9045,7 +9120,11 @@
             35.22,
             35.31
           ],
-          "editingSuitability": 0.838
+          "editingSuitability": 0.8,
+          "description": "Red chakra burst and explosion in rocky landscape",
+          "actionClass": "energy_burst",
+          "emotionClass": "intense",
+          "motifGroup": "explosion"
         },
         {
           "shotId": "asset_f19be07400_s34",
@@ -9793,12 +9872,13 @@
           },
           "actionPeakOffset": 0.08,
           "actionIntensity": 0.55,
-          "shotType": "action",
+          "shotType": "medium",
           "faceVisible": true,
-          "composition": "dynamic_motion",
-          "expressionHint": "intense_action",
+          "composition": "medium shot",
+          "expressionHint": "tense",
           "characterTags": [
-            "sasuke"
+            "sasuke",
+            "sasuke uchiha"
           ],
           "tags": [
             "action",
@@ -9812,9 +9892,11 @@
             "red",
             "crimson",
             "sasuke",
-            "wide"
+            "wide",
+            "chakra",
+            "rock"
           ],
-          "tagSource": "pixel_heuristic",
+          "tagSource": "gemini_multimodal",
           "qualityScore": 0.962,
           "chapter": "mid",
           "brightnessLift": 0,
@@ -9854,7 +9936,11 @@
             43.51,
             44.75
           ],
-          "editingSuitability": 0.853
+          "editingSuitability": 0.7,
+          "description": "Red chakra cloaked figure lying near rocky wall with Sasuke looking on",
+          "actionClass": "buildup",
+          "emotionClass": "tense",
+          "motifGroup": "aftermath"
         },
         {
           "shotId": "asset_f19be07400_s43",
@@ -10515,12 +10601,13 @@
           },
           "actionPeakOffset": 0.08,
           "actionIntensity": 0.852,
-          "shotType": "action",
+          "shotType": "closeup",
           "faceVisible": true,
-          "composition": "dynamic_motion",
-          "expressionHint": "intense_action",
+          "composition": "extreme closeup",
+          "expressionHint": "intense",
           "characterTags": [
-            "sasuke"
+            "sasuke",
+            "sasuke uchiha"
           ],
           "tags": [
             "action",
@@ -10534,9 +10621,12 @@
             "red",
             "crimson",
             "sasuke",
-            "medium"
+            "medium",
+            "sharingan",
+            "blood",
+            "closeup"
           ],
-          "tagSource": "pixel_heuristic",
+          "tagSource": "gemini_multimodal",
           "qualityScore": 0.917,
           "chapter": "late",
           "brightnessLift": 0,
@@ -10576,7 +10666,11 @@
             52.6,
             53.14
           ],
-          "editingSuitability": 0.912
+          "editingSuitability": 0.95,
+          "description": "Extreme close-up of Sasuke's bleeding Sharingan eye",
+          "actionClass": "eye_closeup",
+          "emotionClass": "intense",
+          "motifGroup": "sasuke_sharingan"
         },
         {
           "shotId": "asset_f19be07400_s51",
@@ -11232,9 +11326,9 @@
           },
           "actionPeakOffset": 0.08,
           "actionIntensity": 0.65,
-          "shotType": "action",
+          "shotType": "wide",
           "faceVisible": false,
-          "composition": "dynamic_motion",
+          "composition": "wide shot",
           "expressionHint": "intense_action",
           "characterTags": [
             "sasuke"
@@ -11249,9 +11343,12 @@
             "blue",
             "cool_tone",
             "sasuke",
-            "wide"
+            "wide",
+            "amaterasu",
+            "black_flames",
+            "fire"
           ],
-          "tagSource": "pixel_heuristic",
+          "tagSource": "gemini_multimodal",
           "qualityScore": 0.984,
           "chapter": "late",
           "brightnessLift": 0,
@@ -11291,7 +11388,11 @@
             67.71,
             69.42
           ],
-          "editingSuitability": 0.893
+          "editingSuitability": 0.9,
+          "description": "Massive burst of black flames (Amaterasu) erupting over water",
+          "actionClass": "energy_burst",
+          "emotionClass": "intense",
+          "motifGroup": "amaterasu"
         },
         {
           "shotId": "asset_f19be07400_s59",
@@ -11680,12 +11781,13 @@
           "actionPeakOffset": 0.9,
           "actionIntensity": 0.347,
           "shotType": "action",
-          "faceVisible": false,
-          "composition": "dynamic_motion",
-          "expressionHint": "intense_action",
+          "faceVisible": true,
+          "composition": "medium close-up",
+          "expressionHint": "serious",
           "characterTags": [
             "itachi",
-            "uchiha"
+            "uchiha",
+            "itachi uchiha"
           ],
           "tags": [
             "action",
@@ -11696,9 +11798,11 @@
             "moderate_motion",
             "itachi",
             "uchiha",
-            "medium"
+            "medium",
+            "combat",
+            "kunai"
           ],
-          "tagSource": "pixel_heuristic",
+          "tagSource": "gemini_multimodal",
           "qualityScore": 0.34,
           "chapter": "early",
           "brightnessLift": 0.1,
@@ -11738,7 +11842,11 @@
             4.93,
             5.09
           ],
-          "editingSuitability": 0.448
+          "editingSuitability": 0.8,
+          "description": "Itachi blocking an attack with a kunai surrounded by blue chakra aura",
+          "actionClass": "combat",
+          "emotionClass": "intense",
+          "motifGroup": "combat"
         },
         {
           "shotId": "asset_b1af8ac179_s03",
@@ -11769,12 +11877,13 @@
           "actionPeakOffset": 0.92,
           "actionIntensity": 0.558,
           "shotType": "action",
-          "faceVisible": false,
-          "composition": "dynamic_motion",
-          "expressionHint": "intense_action",
+          "faceVisible": true,
+          "composition": "medium shot",
+          "expressionHint": "focused",
           "characterTags": [
             "itachi",
-            "uchiha"
+            "uchiha",
+            "itachi uchiha"
           ],
           "tags": [
             "action",
@@ -11785,9 +11894,11 @@
             "high_action",
             "itachi",
             "uchiha",
-            "medium"
+            "medium",
+            "combat",
+            "sword"
           ],
-          "tagSource": "pixel_heuristic",
+          "tagSource": "gemini_multimodal",
           "qualityScore": 0.614,
           "chapter": "early",
           "brightnessLift": 0.05,
@@ -11827,7 +11938,11 @@
             6.2,
             6.29
           ],
-          "editingSuitability": 0.66
+          "editingSuitability": 0.7,
+          "description": "Itachi swinging a blade in a dark indoor environment",
+          "actionClass": "combat",
+          "emotionClass": "intense",
+          "motifGroup": "combat"
         },
         {
           "shotId": "asset_b1af8ac179_s04",
@@ -11946,13 +12061,14 @@
           },
           "actionPeakOffset": 0.2,
           "actionIntensity": 0.441,
-          "shotType": "action",
-          "faceVisible": false,
-          "composition": "dynamic_motion",
-          "expressionHint": "intense_action",
+          "shotType": "closeup",
+          "faceVisible": true,
+          "composition": "close up",
+          "expressionHint": "calm",
           "characterTags": [
             "itachi",
-            "uchiha"
+            "uchiha",
+            "itachi uchiha"
           ],
           "tags": [
             "action",
@@ -11963,9 +12079,11 @@
             "moderate_motion",
             "itachi",
             "uchiha",
-            "medium"
+            "medium",
+            "closeup",
+            "parry"
           ],
-          "tagSource": "pixel_heuristic",
+          "tagSource": "gemini_multimodal",
           "qualityScore": 0.419,
           "chapter": "early",
           "brightnessLift": 0.08,
@@ -12005,7 +12123,11 @@
             9.24,
             10.11
           ],
-          "editingSuitability": 0.518
+          "editingSuitability": 0.8,
+          "description": "Close up of Itachi parrying an opponent's fist with his arm guard",
+          "actionClass": "combat",
+          "emotionClass": "tense",
+          "motifGroup": "combat"
         },
         {
           "shotId": "asset_b1af8ac179_s06",
@@ -12124,9 +12246,9 @@
           },
           "actionPeakOffset": 0.08,
           "actionIntensity": 0.53,
-          "shotType": "action",
+          "shotType": "closeup",
           "faceVisible": false,
-          "composition": "dynamic_motion",
+          "composition": "extreme closeup",
           "expressionHint": "intense_action",
           "characterTags": [
             "itachi",
@@ -12141,9 +12263,12 @@
             "moderate_motion",
             "itachi",
             "uchiha",
-            "medium"
+            "medium",
+            "closeup",
+            "hands",
+            "sword"
           ],
-          "tagSource": "pixel_heuristic",
+          "tagSource": "gemini_multimodal",
           "qualityScore": 0.433,
           "chapter": "early",
           "brightnessLift": 0.07,
@@ -12183,7 +12308,11 @@
             13.31,
             14.19
           ],
-          "editingSuitability": 0.551
+          "editingSuitability": 0.6,
+          "description": "Close-up of hands gripping a sword hilt",
+          "actionClass": "combat",
+          "emotionClass": "tense",
+          "motifGroup": "hands"
         },
         {
           "shotId": "asset_b1af8ac179_s08",
@@ -12391,13 +12520,14 @@
           },
           "actionPeakOffset": 0.92,
           "actionIntensity": 0.389,
-          "shotType": "action",
+          "shotType": "medium",
           "faceVisible": false,
-          "composition": "dynamic_motion",
+          "composition": "medium shot",
           "expressionHint": "intense_action",
           "characterTags": [
             "itachi",
-            "uchiha"
+            "uchiha",
+            "itachi uchiha"
           ],
           "tags": [
             "action",
@@ -12408,9 +12538,11 @@
             "moderate_motion",
             "itachi",
             "uchiha",
-            "medium"
+            "medium",
+            "ground",
+            "hand"
           ],
-          "tagSource": "pixel_heuristic",
+          "tagSource": "gemini_multimodal",
           "qualityScore": 0.404,
           "chapter": "mid",
           "brightnessLift": 0.07,
@@ -12450,7 +12582,11 @@
             19.66,
             19.95
           ],
-          "editingSuitability": 0.495
+          "editingSuitability": 0.5,
+          "description": "Itachi's hand with bandages touching the ground",
+          "actionClass": "combat",
+          "emotionClass": "tense",
+          "motifGroup": "hands"
         },
         {
           "shotId": "asset_b1af8ac179_s11",
@@ -12480,9 +12616,9 @@
           },
           "actionPeakOffset": 0.08,
           "actionIntensity": 0.843,
-          "shotType": "action",
+          "shotType": "closeup",
           "faceVisible": false,
-          "composition": "dynamic_motion",
+          "composition": "close up",
           "expressionHint": "intense_action",
           "characterTags": [
             "itachi",
@@ -12499,9 +12635,12 @@
             "cool_tone",
             "itachi",
             "uchiha",
-            "medium"
+            "medium",
+            "lightning",
+            "energy_burst",
+            "chidori"
           ],
-          "tagSource": "pixel_heuristic",
+          "tagSource": "gemini_multimodal",
           "qualityScore": 0.692,
           "chapter": "mid",
           "brightnessLift": 0,
@@ -12541,7 +12680,11 @@
             20.36,
             20.88
           ],
-          "editingSuitability": 0.784
+          "editingSuitability": 0.9,
+          "description": "Powerful burst of blue lightning energy on impact",
+          "actionClass": "energy_burst",
+          "emotionClass": "intense",
+          "motifGroup": "lightning"
         },
         {
           "shotId": "asset_b1af8ac179_s12",
@@ -12933,13 +13076,14 @@
           },
           "actionPeakOffset": 0.1,
           "actionIntensity": 0.25,
-          "shotType": "reaction",
+          "shotType": "medium",
           "faceVisible": true,
-          "composition": "subject_centered",
-          "expressionHint": "calm_reflective",
+          "composition": "medium shot",
+          "expressionHint": "serious",
           "characterTags": [
             "itachi",
-            "uchiha"
+            "uchiha",
+            "itachi uchiha"
           ],
           "tags": [
             "reaction",
@@ -12952,9 +13096,11 @@
             "face_hint",
             "itachi",
             "uchiha",
-            "closeup"
+            "closeup",
+            "ring",
+            "pointing"
           ],
-          "tagSource": "pixel_heuristic",
+          "tagSource": "gemini_multimodal",
           "qualityScore": 0.454,
           "chapter": "mid",
           "brightnessLift": 0.07,
@@ -12994,7 +13140,11 @@
             29.99,
             31.64
           ],
-          "editingSuitability": 0.484
+          "editingSuitability": 0.7,
+          "description": "Itachi pointing forward with his Akatsuki ring visible",
+          "actionClass": "dialogue",
+          "emotionClass": "mysterious",
+          "motifGroup": "itachi_stance"
         },
         {
           "shotId": "asset_b1af8ac179_s17",
@@ -13200,13 +13350,14 @@
           },
           "actionPeakOffset": 0.08,
           "actionIntensity": 0.337,
-          "shotType": "reaction",
+          "shotType": "closeup",
           "faceVisible": true,
-          "composition": "subject_centered",
-          "expressionHint": "calm_reflective",
+          "composition": "extreme closeup",
+          "expressionHint": "intense",
           "characterTags": [
             "itachi",
-            "uchiha"
+            "uchiha",
+            "itachi uchiha"
           ],
           "tags": [
             "reaction",
@@ -13219,9 +13370,11 @@
             "face_hint",
             "itachi",
             "uchiha",
-            "closeup"
+            "closeup",
+            "sharingan",
+            "eyes"
           ],
-          "tagSource": "pixel_heuristic",
+          "tagSource": "gemini_multimodal",
           "qualityScore": 0.639,
           "chapter": "late",
           "brightnessLift": 0,
@@ -13261,7 +13414,11 @@
             37.24,
             39.69
           ],
-          "editingSuitability": 0.612
+          "editingSuitability": 0.95,
+          "description": "Extreme close-up on Itachi's Sharingan eyes",
+          "actionClass": "eye_closeup",
+          "emotionClass": "intense",
+          "motifGroup": "sharingan"
         },
         {
           "shotId": "asset_b1af8ac179_s20",

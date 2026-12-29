@@ -717,6 +717,8 @@ export interface TextOverlay {
   fontSizeScale?: number; // 0.5..2.0
   letterSpacing?: number; // -4..20 px
   customColor?: string;
+  echoBack?: boolean; // for echo_serif: render huge faded echo copy behind word (defaults to true)
+  behindSubject?: boolean; // composite giant text behind segmented anime character on export (auto-enabled for bg_giant_name & echo_serif echoBack)
 }
 
 export interface AudioEqSettings {

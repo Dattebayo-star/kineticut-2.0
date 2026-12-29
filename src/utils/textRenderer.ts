@@ -238,7 +238,8 @@ export async function renderTextOverlayPng(
   overlay: TextOverlay,
   width = 1280,
   height = 720,
-  fallbackAvatar?: string
+  fallbackAvatar?: string,
+  layerMode: 'full' | 'echo_only' | 'fg_only' = 'full'
 ): Promise<string> {
   await ensureEditorialFonts();
 
@@ -554,64 +555,74 @@ export async function renderTextOverlayPng(
     return canvas.toDataURL('image/png');
   }
 
-  // 6. ECHO SERIF — Reference 2 "Like Him" (1:51–2:02) dual-scale editorial serif
+  // 6. ECHO SERIF — centered high-contrast editorial serif, with huge faded echo copy on key moments
   if (overlay.style === 'echo_serif') {
-    const word = raw.toUpperCase();
-    const maxW = width * 0.86;
-    let echoPx = Math.round(height * 0.58);
-    ctx.font = `700 ${echoPx}px "Cormorant Garamond", "Playfair Display", serif`;
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    setTracking(ctx, Math.round(echoPx * 0.015));
-    const mw = ctx.measureText(word).width;
-    if (mw > maxW && mw > 0) {
-      echoPx = Math.max(Math.round(height * 0.2), Math.floor(echoPx * (maxW / mw)));
-      ctx.font = `700 ${echoPx}px "Cormorant Garamond", "Playfair Display", serif`;
+    const word = raw.trim().toUpperCase();
+    const showEcho = overlay.echoBack !== false && layerMode !== 'fg_only';
+    const showFg = layerMode !== 'echo_only';
+
+    if (showEcho) {
+      const maxW = width * 0.9;
+      let echoPx = Math.round(height * 0.58);
+      ctx.font = `700 ${echoPx}px "Cormorant Garamond", "Playfair Display", Georgia, serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      setTracking(ctx, Math.round(echoPx * 0.015));
+      const mw = ctx.measureText(word).width;
+      if (mw > maxW && mw > 0) {
+        echoPx = Math.max(Math.round(height * 0.2), Math.floor(echoPx * (maxW / mw)));
+        ctx.font = `700 ${echoPx}px "Cormorant Garamond", "Playfair Display", Georgia, serif`;
+      }
+
+      ctx.save();
+      ctx.translate(cx, height * 0.5);
+      ctx.scale(0.96, 1.28);
+      const bgGrad = ctx.createLinearGradient(0, -echoPx * 0.45, 0, echoPx * 0.45);
+      if (overlay.tone === 'white') {
+        bgGrad.addColorStop(0, 'rgba(255,255,255,0.34)');
+        bgGrad.addColorStop(0.55, 'rgba(226,232,240,0.20)');
+        bgGrad.addColorStop(1, 'rgba(148,163,184,0.08)');
+      } else {
+        bgGrad.addColorStop(0, `${palette.top}66`);
+        bgGrad.addColorStop(0.55, `${palette.mid}3D`);
+        bgGrad.addColorStop(1, `${palette.bottom}1C`);
+      }
+      ctx.fillStyle = bgGrad;
+      ctx.fillText(word, 0, 0);
+      ctx.restore();
     }
 
-    ctx.save();
-    ctx.translate(cx, height * 0.5);
-    ctx.scale(0.94, 1.32);
-    const bgGrad = ctx.createLinearGradient(0, -echoPx * 0.45, 0, echoPx * 0.45);
-    if (overlay.tone === 'white') {
-      bgGrad.addColorStop(0, 'rgba(255,255,255,0.34)');
-      bgGrad.addColorStop(0.55, 'rgba(226,232,240,0.20)');
-      bgGrad.addColorStop(1, 'rgba(148,163,184,0.08)');
-    } else {
-      bgGrad.addColorStop(0, `${palette.top}55`);
-      bgGrad.addColorStop(0.55, `${palette.mid}33`);
-      bgGrad.addColorStop(1, `${palette.bottom}18`);
+    if (showFg) {
+      ctx.save();
+      ctx.translate(cx, height * 0.5);
+      const hasEchoBehind = overlay.echoBack !== false;
+      const smallPx = Math.round(height * (hasEchoBehind ? 0.112 : 0.098));
+      ctx.font = `700 ${smallPx}px "Cormorant Garamond", "Playfair Display", Georgia, serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      setTracking(ctx, Math.round(6 * s));
+
+      if (useChromatic && hasEchoBehind) {
+        drawChromaticFringes(ctx, () => ctx.fillText(word, 0, 0), 1.8 * s, 0.34);
+      }
+
+      ctx.save();
+      ctx.shadowColor = 'rgba(0,0,0,0.72)';
+      ctx.shadowBlur = 14 * s;
+      ctx.shadowOffsetY = 2 * s;
+      drawAccentedLine(ctx, word, overlay.accentWord, '#EF4444', 'rgba(239,68,68,0.88)', '#FFFFFF', s);
+      ctx.restore();
+
+      if (hasEchoBehind) {
+        ctx.save();
+        ctx.shadowColor = 'rgba(255,255,255,0.78)';
+        ctx.shadowBlur = 18 * s;
+        ctx.globalAlpha = 0.45;
+        drawAccentedLine(ctx, word, overlay.accentWord, '#F87171', 'rgba(239,68,68,0.88)', '#FFFFFF', s);
+        ctx.restore();
+      }
+      ctx.restore();
     }
-    ctx.fillStyle = bgGrad;
-    ctx.fillText(word, 0, 0);
-    ctx.restore();
-
-    ctx.save();
-    ctx.translate(cx, height * 0.5);
-    const smallPx = Math.round(height * 0.108);
-    ctx.font = `700 ${smallPx}px "Cormorant Garamond", "Playfair Display", serif`;
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    setTracking(ctx, Math.round(7 * s));
-
-    if (useChromatic) {
-      drawChromaticFringes(ctx, () => ctx.fillText(word, 0, 0), 2.2 * s, 0.42);
-    }
-
-    ctx.save();
-    ctx.shadowColor = 'rgba(0,0,0,0.68)';
-    ctx.shadowBlur = 14 * s;
-    ctx.shadowOffsetY = 2 * s;
-    drawAccentedLine(ctx, word, overlay.accentWord, '#EF4444', 'rgba(239,68,68,0.88)', '#FFFFFF', s);
-    ctx.restore();
-
-    ctx.save();
-    ctx.shadowColor = 'rgba(255,255,255,0.88)';
-    ctx.shadowBlur = 22 * s;
-    ctx.globalAlpha = 0.55;
-    drawAccentedLine(ctx, word, overlay.accentWord, '#F87171', 'rgba(239,68,68,0.88)', '#FFFFFF', s);
-    ctx.restore();
-    ctx.restore();
 
     return canvas.toDataURL('image/png');
   }

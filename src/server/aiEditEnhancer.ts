@@ -18,7 +18,7 @@ import {
   runTransitionQualityControl,
 } from '../utils/transitionKeyframes';
 import { specToStructuredBlueprint } from '../utils/transitionBlueprint';
-import { buildKeyframesForStyle, mapToCanonicalStyle } from './captionEngine';
+import { buildEchoSerifKeyframes, buildKeyframesForStyle, mapToCanonicalStyle } from './captionEngine';
 import { computeNegativeSpacePosition } from './creativeQuality';
 
 const STOP_WORDS = new Set([
@@ -457,6 +457,22 @@ export function ensureReadableRelevantTexts(
         return { ...ov, startFrame: sF, endFrame: eF, keyframes: buildKeyframesForStyle('outro', fps) };
       }
 
+      if (ov.style === 'echo_serif' && typeof ov.startFrame === 'number' && typeof ov.endFrame === 'number') {
+        const sF = Math.max(0, Math.round(ov.startFrame));
+        const maxEndLimit = outroClipIdx >= 0 ? Math.max(sF + 4, timings[outroClipIdx].startFrame - 2) : totalFrames - 2;
+        const eF = Math.min(maxEndLimit, Math.max(sF + 4, Math.round(ov.endFrame)));
+        return {
+          ...ov,
+          positionX: 0.5,
+          positionY: 0.5,
+          echoBack: ov.echoBack ?? true,
+          chromatic: Boolean(ov.echoBack ?? true),
+          startFrame: sF,
+          endFrame: eF,
+          keyframes: Array.isArray(ov.keyframes) && ov.keyframes.length >= 2 ? ov.keyframes : buildEchoSerifKeyframes(fps),
+        };
+      }
+
       const rawStart = owner.settledFrame;
       // Minimum readable window: 0.75s (22f @30fps), allowed to gently carry past short rapid cuts
       const minReadableFrames = Math.round(0.75 * fps);
@@ -610,57 +626,90 @@ export function ensureReadableRelevantTexts(
     }
   }
 
-  // 4) Optional single verbatim lyric accent ONLY when budget allows
-  const lyricPhrases: Array<{ text: string; startSec: number }> = [];
+  // 4) Word-by-word centered high-contrast `echo_serif` lyrics synced strictly to real word-level timestamps.
+  //    Never invent fake word timings when only untimed custom lyrics are supplied, and skip on pure instrumentals.
   if (opts.lyricWords && opts.lyricWords.length > 0) {
-    let chunk: WordTimestamp[] = [];
-    for (const w of opts.lyricWords) {
-      if (chunk.length === 0) {
-        chunk.push(w);
-      } else if (chunk.length < 3 && w.start_sec - chunk[chunk.length - 1].end_sec < 0.65) {
-        chunk.push(w);
-      } else {
-        lyricPhrases.push({
-          text: chunk.map((x) => x.word).join(' ').toUpperCase(),
-          startSec: chunk[0].start_sec,
-        });
-        chunk = [w];
-      }
-    }
-    if (chunk.length > 0) {
-      lyricPhrases.push({
-        text: chunk.map((x) => x.word).join(' ').toUpperCase(),
-        startSec: chunk[0].start_sec,
-      });
-    }
-  } else if (opts.customLyrics?.trim()) {
-    const lines = opts.customLyrics.split(/\n+/).map((l) => l.trim()).filter(Boolean);
-    lines.slice(0, 2).forEach((line, idx) => {
-      const totalDur = timings[timings.length - 1]?.end || 20;
-      lyricPhrases.push({ text: line.toUpperCase().slice(0, 26), startSec: totalDur * (0.38 + idx * 0.22) });
-    });
-  }
+    const outroLimitFrame = outroClipIdx >= 0 ? timings[outroClipIdx].startFrame - 2 : totalFrames - 2;
+    const minWordFrames = Math.max(5, Math.round(0.18 * fps));
+    const minEmitFrames = Math.max(4, Math.round(0.14 * fps));
+    let lastEndFrame = -1;
+    let placedCount = 0;
+    const echoedPhaseClips = new Set<number>();
 
-  let addedLyrics = 0;
-  for (const ph of lyricPhrases) {
-    if (addedLyrics >= 1 || normalized.filter((t) => t.style !== 'outro_card').length >= maxBodyOverlays - 1) break;
-    const owner = timings.find(
-      (t) =>
-        !t.clip.blackCard &&
-        t.index !== outroClipIdx &&
-        !usedClipIndices.has(t.index) &&
-        t.start <= ph.startSec + 0.6 &&
-        t.end >= ph.startSec - 0.3
-    );
-    if (owner) {
-      const before = normalized.length;
-      const pos = computeNegativeSpacePosition(sceneFor(owner), 'lyric', addedLyrics);
-      addOverlay(owner, ph.text, 'floating_lyric', 'white', {
-        x: pos.x,
-        y: pos.y,
-        minSec: 0.9,
+    for (let wi = 0; wi < opts.lyricWords.length; wi++) {
+      const w = opts.lyricWords[wi];
+      const cleanWord = String(w.word || '').trim();
+      if (!cleanWord) continue;
+      const wStartFrame = Math.round(typeof w.start_frame === 'number' ? w.start_frame : w.start_sec * fps);
+      const wEndFrame = Math.round(typeof w.end_frame === 'number' ? w.end_frame : w.end_sec * fps);
+      if (wStartFrame >= outroLimitFrame - minWordFrames) break;
+
+      const owner =
+        timings.find((t) => wStartFrame >= t.startFrame && wStartFrame < t.endFrame) ||
+        timings.find((t) => !t.clip.blackCard && t.endFrame > wStartFrame);
+      if (!owner || owner.clip.blackCard || owner.clip.phase === 'dialogue' || owner.clip.phase === 'outro') continue;
+
+      const safeStart = Math.max(owner.startFrame, wStartFrame, lastEndFrame);
+      const nextWord = opts.lyricWords[wi + 1];
+      const nextStartFrame = nextWord
+        ? Math.round(typeof nextWord.start_frame === 'number' ? nextWord.start_frame : nextWord.start_sec * fps)
+        : outroLimitFrame;
+      const maxEndByNext = Math.max(safeStart + minWordFrames, nextStartFrame - 1);
+      const safeEnd = Math.min(outroLimitFrame, maxEndByNext, Math.max(safeStart + minWordFrames, wEndFrame));
+      if (safeEnd - safeStart < minEmitFrames) continue;
+
+      const wordDurSec = (safeEnd - safeStart) / fps;
+      const cleanUpper = cleanWord.replace(/[^a-zA-Z0-9]/g, '').toUpperCase();
+      const isFiller =
+        cleanUpper.length < 3 ||
+        /^(THE|AND|FOR|THAT|THIS|WITH|FROM|GOT|SOME|BUT|ARE|WAS|YOU|YOUR|ALL|OUT|OFF|NOW|THEN|WHEN|JUST|LIKE|INTO|OVER|HAVE|BEEN|THEY|THEM|WILL)$/.test(
+          cleanUpper
+        );
+      const isPhaseEntry =
+        (owner.clip.phase === 'drop' || owner.clip.phase === 'climax') &&
+        !echoedPhaseClips.has(owner.index) &&
+        !isFiller;
+      const isKeyMoment = Boolean(w.is_impact || isPhaseEntry || (wordDurSec >= 0.44 && !isFiller));
+      if (isPhaseEntry || (isKeyMoment && (owner.clip.phase === 'drop' || owner.clip.phase === 'climax'))) {
+        echoedPhaseClips.add(owner.index);
+      }
+
+      // Avoid stacking a decorative body text directly over the same active word window
+      if (
+        normalized.some(
+          (o) =>
+            o.style !== 'outro_card' &&
+            o.style !== 'echo_serif' &&
+            typeof o.startFrame === 'number' &&
+            typeof o.endFrame === 'number' &&
+            Math.max(safeStart, o.startFrame) < Math.min(safeEnd, o.endFrame) - 2
+        )
+      ) {
+        continue;
+      }
+
+      normalized.push({
+        id: `ai_echo_${placedCount}_${crypto.randomBytes(2).toString('hex')}`,
+        clipIndex: owner.index,
+        text: cleanWord.toUpperCase(),
+        style: 'echo_serif',
+        anim: 'pop',
+        tone: isKeyMoment ? accent.tone : 'white',
+        blendMode: 'normal',
+        chromatic: isKeyMoment,
+        positionX: 0.5,
+        positionY: 0.5,
+        echoBack: isKeyMoment,
+        delayIn: Number((Math.max(0, safeStart - owner.startFrame) / fps).toFixed(3)),
+        tailPad: Number((Math.max(0, owner.endFrame - safeEnd) / fps).toFixed(3)),
+        startFrame: safeStart,
+        endFrame: safeEnd,
+        whisperStartFrame: wStartFrame,
+        keyframes: buildEchoSerifKeyframes(fps),
       });
-      if (normalized.length > before) addedLyrics++;
+      usedClipIndices.add(owner.index);
+      lastEndFrame = safeEnd;
+      placedCount++;
     }
   }
 

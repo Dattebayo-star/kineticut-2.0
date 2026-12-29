@@ -143,6 +143,18 @@ export function buildKeyframesForStyle(
 }
 
 /**
+ * Restrained editorial serif keyframes for word-by-word `echo_serif` lyrics:
+ * smooth opacity + gentle settle (zero shake, zero RGB split, zero flash).
+ */
+export function buildEchoSerifKeyframes(fps = 30): CaptionKeyframe[] {
+  const f = (n30: number) => Math.max(0, Math.round((n30 * fps) / 30));
+  return [
+    { frame_offset: 0, scale: 106, opacity: 0, blur: 5, shake_x: 0, shake_y: 0, rgb_split: 0 },
+    { frame_offset: f(3), scale: 100, opacity: 255, blur: 0, shake_x: 0, shake_y: 0, rgb_split: 0 },
+  ];
+}
+
+/**
  * Generates formal captions.json tracks from project TextOverlays, strictly enforcing:
  * 1) Every caption has an explicit keyframe track
  * 2) start_frame >= clip.settledFrame (NEVER starts on transition blur/flash frames!)
@@ -185,7 +197,9 @@ export function buildCaptionTracks(
     const keyframes =
       Array.isArray(ov.keyframes) && ov.keyframes.length >= 2
         ? ov.keyframes
-        : buildKeyframesForStyle(style, fps);
+        : ov.style === 'echo_serif'
+          ? buildEchoSerifKeyframes(fps)
+          : buildKeyframesForStyle(style, fps);
 
     tracks.push({
       caption_id: idx + 1,

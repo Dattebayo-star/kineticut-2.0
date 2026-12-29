@@ -857,18 +857,23 @@ export function applyIntelligentTransitions(opts: {
       continue;
     }
 
-    const chosenKind = pickSafeTransitionForTier(compat.recommendedTier, sa, allowed, false);
+    const chosenKind =
+      isClimaxPeak && !isCalm && isActShift && (sb?.actionIntensity ?? 0) >= 0.72 && allowed.includes('manga_split')
+        ? 'manga_split'
+        : pickSafeTransitionForTier(compat.recommendedTier, sa, allowed, false);
     if (chosenKind === 'cut') continue;
 
     let score = 0;
     let blueprint: TransitionBlueprintId | null = null;
-    if (moment.isDrop || cur.phase === 'drop') {
+    if (chosenKind === 'manga_split') {
+      score += 92;
+    } else if (moment.isDrop || cur.phase === 'drop') {
       score += 96;
       blueprint = rules.preferredBlueprints[0] || 'cinematic_zoom_overlay';
     } else if (isClimaxPeak && compat.recommendedTier === 'stylized') {
       score += 88;
       blueprint = rules.preferredBlueprints.includes('warp_impact') ? 'warp_impact' : 'cinematic_zoom_overlay';
-    } else if (compat.recommendedTier === 'mask' && isActShift) {
+    } else if (compat.recommendedTier === 'mask' && isActShift && isClimaxPeak) {
       score += 72;
       blueprint = 'character_mask_reveal';
     } else if (compat.recommendedTier === 'speed_based') {

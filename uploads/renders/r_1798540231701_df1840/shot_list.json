@@ -1,0 +1,15 @@
+[
+  {
+    "shot_id": "shot_001",
+    "source_clip": "Sasuke Naruto Shippuden",
+    "media_id": "asset_f19be07400",
+    "start_time": 2,
+    "end_time": 3.1,
+    "duration": 1.1,
+    "motion_score": 0.72,
+    "face_present": true,
+    "brightness": 112,
+    "saturation": 28,
+    "shot_type": "action"
+  }
+]

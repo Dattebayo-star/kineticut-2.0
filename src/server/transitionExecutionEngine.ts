@@ -44,16 +44,12 @@ export function mapBlueprintToFfmpegXfade(bp: StructuredTransitionBlueprint): st
     if (kind === 'silhouette') return 'distance';
     if (kind === 'geometric') return 'rectcrop';
     if (kind === 'linear') {
-      const deg = ((bp.directionDeg || 0) % 360 + 360) % 360;
-      if (deg >= 45 && deg < 135) return 'smoothdown';
-      if (deg >= 135 && deg < 225) return 'smoothleft';
-      if (deg >= 225 && deg < 315) return 'smoothup';
-      return 'smoothright';
+      return 'fade';
     }
   }
   const rotEff = bp.effects.find((e) => e.effectId === 'rotation_controlled' && e.enabled);
   if (rotEff && Math.abs(Number(rotEff.params.angleDeg) || 0) >= 15) {
-    return 'radial';
+    return 'fade';
   }
   const flashEff = bp.effects.find((e) => e.effectId === 'flash_impact' && e.enabled);
   if (flashEff) {
@@ -64,12 +60,12 @@ export function mapBlueprintToFfmpegXfade(bp: StructuredTransitionBlueprint): st
   }
   const warpEff = bp.effects.find((e) => e.effectId === 'warp_displacement' && e.enabled);
   if (warpEff && Number(warpEff.params.strength || 0) >= 0.45) {
-    return 'hblur';
+    return 'fade';
   }
   const ovEff = bp.effects.find((e) => e.effectId === 'double_overlay' && e.enabled);
   if (ovEff) return 'dissolve';
   const zoomEff = bp.effects.find((e) => e.effectId === 'zoom_directional' && e.enabled);
-  if (zoomEff) return 'hblur';
+  if (zoomEff) return 'fade';
   return 'fade';
 }
 
