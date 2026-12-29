@@ -600,7 +600,7 @@ export function LivePreviewStage({
       let changed = false;
       for (const ov of project.texts) {
         const sig = JSON.stringify([
-          'v3',
+          'v5',
           ov.text,
           ov.subtext || '',
           ov.accentWord || '',
@@ -611,6 +611,15 @@ export function LivePreviewStage({
           ov.blendMode || '',
           ov.chromatic ?? '',
           ov.tiltDeg ?? '',
+          ov.fontSizeScale ?? 1,
+          ov.letterSpacing ?? 0,
+          ov.customColor || '',
+          ov.opacity ?? 1,
+          ov.kineticLayout || 'default',
+          ov.maskReveal || 'none',
+          ov.outlineEcho ?? true,
+          ov.echoBack ?? true,
+          ov.behindSubject ?? false,
           ov.avatarUrl || '',
           project.avatarUrl || DEFAULT_AVATAR_URL,
         ]);
@@ -1340,37 +1349,49 @@ export function LivePreviewStage({
         }
 
         const blend = getDefaultBlendMode(ov);
+        const progress = Math.max(0, Math.min(1, capT / Math.max(0.18, capDur)));
+        const animatedScale = ov.scaleEnd ? sc * (1 + (ov.scaleEnd - 1) * progress) : sc;
+        const ovAlpha = alpha * Math.max(0.08, Math.min(1, ov.opacity ?? 1));
         ctx.save();
+        // Smooth kinetic mask reveals so typography unfolds dynamically like motion design
+        const maskKind = ov.maskReveal || (ov.style === 'bg_giant_name' ? 'center_split' : 'none');
+        if (maskKind !== 'none' && capT < 0.24) {
+          const mp = Math.min(1, capT / 0.24);
+          const ease = 1 - Math.pow(1 - mp, 3);
+          ctx.beginPath();
+          if (maskKind === 'wipe_left') {
+            ctx.rect(STAGE_W * (1 - ease), 0, STAGE_W * ease, STAGE_H);
+          } else if (maskKind === 'wipe_right') {
+            ctx.rect(0, 0, STAGE_W * ease, STAGE_H);
+          } else if (maskKind === 'center_split') {
+            const halfW = (STAGE_W * 0.5) * ease;
+            ctx.rect(STAGE_W * 0.5 - halfW, 0, halfW * 2, STAGE_H);
+          } else if (maskKind === 'rise') {
+            const hClip = STAGE_H * ease;
+            ctx.rect(0, STAGE_H - hClip, STAGE_W, hClip);
+          }
+          ctx.clip();
+        }
         ctx.globalCompositeOperation = blend === 'normal' ? 'source-over' : blend;
         ctx.imageSmoothingEnabled = true;
         ctx.imageSmoothingQuality = 'medium';
-        ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
+        ctx.globalAlpha = Math.max(0, Math.min(1, ovAlpha));
         ctx.translate(STAGE_W / 2 + ox, STAGE_H / 2 + oy);
-        ctx.scale(sc, sc);
+        ctx.scale(animatedScale, animatedScale);
         ctx.drawImage(entry.img, -STAGE_W / 2, -STAGE_H / 2, STAGE_W, STAGE_H);
         ctx.restore();
 
-        // Screenshot 1 atmospheric diagonal prismatic lens-flare glaze over crimson recessed bg_giant_name
+        // Soft volumetric crimson atmosphere behind/around bg_giant_name (no hard diagonal lines!)
         if (ov.style === 'bg_giant_name' && ov.tone === 'crimson') {
-          const drift = (capT / Math.max(0.25, capDur)) * 70;
           ctx.save();
           ctx.globalCompositeOperation = 'screen';
-          ctx.globalAlpha = Math.min(0.85, alpha);
-          const rays = [
-            { x0: -90 + drift, w: 12, col: 'rgba(255, 72, 32, 0.36)' },
-            { x0: -85 + drift, w: 3, col: 'rgba(255, 248, 225, 0.72)' },
-            { x0: 145 + drift * 0.6, w: 2.5, col: 'rgba(255, 220, 170, 0.55)' },
-            { x0: STAGE_W * 0.72 - drift * 0.4, w: 9, col: 'rgba(0, 228, 255, 0.28)' },
-            { x0: STAGE_W * 0.72 - drift * 0.4 + 6, w: 6, col: 'rgba(255, 165, 45, 0.32)' },
-          ];
-          for (const ray of rays) {
-            ctx.strokeStyle = ray.col;
-            ctx.lineWidth = ray.w;
-            ctx.beginPath();
-            ctx.moveTo(ray.x0, -20);
-            ctx.lineTo(ray.x0 + STAGE_H * 1.18, STAGE_H + 20);
-            ctx.stroke();
-          }
+          ctx.globalAlpha = Math.min(0.32, alpha * 0.36);
+          const glow = ctx.createRadialGradient(STAGE_W * 0.5, STAGE_H * 0.5, STAGE_H * 0.08, STAGE_W * 0.5, STAGE_H * 0.5, STAGE_W * 0.58);
+          glow.addColorStop(0, 'rgba(220, 38, 38, 0.36)');
+          glow.addColorStop(0.55, 'rgba(127, 29, 29, 0.14)');
+          glow.addColorStop(1, 'rgba(0, 0, 0, 0)');
+          ctx.fillStyle = glow;
+          ctx.fillRect(0, 0, STAGE_W, STAGE_H);
           ctx.restore();
         }
       }

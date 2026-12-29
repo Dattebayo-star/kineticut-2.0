@@ -1,0 +1,80 @@
+[
+  {
+    "shot_id": "asset_b1af8ac179_s02",
+    "source_clip": "Itachi Uchiha Naruto Shippuden",
+    "media_id": "asset_b1af8ac179",
+    "start_time": 4.338,
+    "end_time": 5.35,
+    "duration": 1.012,
+    "motion_score": 0.72,
+    "face_present": true,
+    "brightness": 112,
+    "saturation": 28,
+    "shot_type": "action"
+  },
+  {
+    "shot_id": "asset_b1af8ac179_s13",
+    "source_clip": "Itachi Uchiha Naruto Shippuden",
+    "media_id": "asset_b1af8ac179",
+    "start_time": 21.567,
+    "end_time": 22.117,
+    "duration": 0.55,
+    "motion_score": 0.72,
+    "face_present": true,
+    "brightness": 112,
+    "saturation": 28,
+    "shot_type": "action"
+  },
+  {
+    "shot_id": "asset_f19be07400_s58",
+    "source_clip": "Sasuke Naruto Shippuden",
+    "media_id": "asset_f19be07400",
+    "start_time": 67.305,
+    "end_time": 68.485,
+    "duration": 1.18,
+    "motion_score": 0.72,
+    "face_present": true,
+    "brightness": 112,
+    "saturation": 28,
+    "shot_type": "action"
+  },
+  {
+    "shot_id": "asset_b1af8ac179_s16",
+    "source_clip": "Itachi Uchiha Naruto Shippuden",
+    "media_id": "asset_b1af8ac179",
+    "start_time": 29.6,
+    "end_time": 30.62,
+    "duration": 1.02,
+    "motion_score": 0.72,
+    "face_present": true,
+    "brightness": 112,
+    "saturation": 28,
+    "shot_type": "reaction"
+  },
+  {
+    "shot_id": "asset_53fab72fa9_s06",
+    "source_clip": "Sasuke Naruto Shippuden 1",
+    "media_id": "asset_53fab72fa9",
+    "start_time": 9.943,
+    "end_time": 10.449,
+    "duration": 0.506,
+    "motion_score": 0.72,
+    "face_present": true,
+    "brightness": 112,
+    "saturation": 28,
+    "shot_type": "action"
+  },
+  {
+    "shot_id": "asset_b1af8ac179_s12",
+    "source_clip": "Itachi Uchiha Naruto Shippuden",
+    "media_id": "asset_b1af8ac179",
+    "start_time": 21,
+    "end_time": 21.567,
+    "duration": 0.567,
+    "motion_score": 0.72,
+    "face_present": true,
+    "brightness": 112,
+    "saturation": 28,
+    "shot_type": "action"
+  }
+]

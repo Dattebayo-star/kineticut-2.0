@@ -27,6 +27,7 @@ import {
   type CritiqueReport,
   type EditingKnowledgeBase,
   type EditingPrinciple,
+  type EditingStyleId,
   type FeedbackRating,
   type FeedbackScope,
   type MediaAsset,
@@ -35,6 +36,18 @@ import {
   type TimelineRefinementPatch,
 } from '../types';
 import { isReferenceAssetName } from '../data/defaultProject';
+
+const EDITING_STYLE_OPTIONS: Array<{ id: EditingStyleId; label: string; hint: string }> = [
+  { id: 'aggressive_character_showcase', label: 'Aggressive Character Showcase', hint: '0.5–0.75s action · 1–2s hero holds · layered behind-subject type' },
+  { id: 'character_showcase', label: 'Character Showcase', hint: 'Balanced reveal holds & charismatic accents' },
+  { id: 'aggressive', label: 'Aggressive', hint: 'Tight percussive drops & raw impact cuts' },
+  { id: 'cinematic_amv', label: 'Cinematic AMV', hint: 'Epic ebb-and-flow with filmic polish' },
+  { id: 'velocity', label: 'Velocity', hint: 'Fluid speed ramps & kinetic momentum' },
+  { id: 'emotional', label: 'Emotional', hint: 'Unhurried vocal-phrase holds & gentle warmth' },
+  { id: 'storytelling', label: 'Storytelling', hint: 'Chronological shot grammar & breathing room' },
+  { id: 'phonk', label: 'Phonk', hint: '808 bass-locked contrast & dark poise' },
+  { id: 'anime_trailer', label: 'Anime Trailer', hint: '3-act theatrical build & intertitle pause' },
+];
 
 type BrainSubTab = 'direct' | 'study' | 'knowledge' | 'critique';
 
@@ -98,6 +111,9 @@ export function AIBrainPanel({
     project.theme || 'Build tension slowly with deliberate framing, hit the drop with sharp eye cut-ins and kinetic motion-matched transitions, and close on an emotional payoff.'
   );
   const [targetDuration, setTargetDuration] = useState(project.desiredLength || 26);
+  const [selectedEditingStyle, setSelectedEditingStyle] = useState<EditingStyleId>(
+    project.editingStyle || 'cinematic_amv'
+  );
   const [autoSelfCritique, setAutoSelfCritique] = useState(true);
   const [isDirecting, setIsDirecting] = useState(false);
   const [directProgress, setDirectProgress] = useState(0);
@@ -277,6 +293,7 @@ export function AIBrainPanel({
           videoIds: chosenIds,
           audioId: project.audio.mediaId || null,
           creativeBrief,
+          editingStyle: selectedEditingStyle,
           targetDuration,
           fps: 30,
           creatorName: project.creatorName,
@@ -718,6 +735,27 @@ export function AIBrainPanel({
                 <span className="font-mono tabular-nums">{creativeBrief.trim().length} chars</span>
               </div>
             </div>
+          </div>
+
+          {/* Editing Style Selector (all 9 styles incl. Aggressive Character Showcase) */}
+          <div className="space-y-1.5">
+            <label className="text-[11px] text-[#D4D4E0] font-semibold tracking-tight block">
+              Editing Style
+            </label>
+            <select
+              value={selectedEditingStyle}
+              onChange={(e) => setSelectedEditingStyle(e.target.value as EditingStyleId)}
+              className="w-full h-8 px-2.5 rounded-lg bg-[#101017] border border-[#282838] focus:border-[#8B5CF6] text-[11.5px] text-[#F4F4F7] focus:outline-none cursor-pointer"
+            >
+              {EDITING_STYLE_OPTIONS.map((opt) => (
+                <option key={opt.id} value={opt.id} className="bg-[#101017] text-[#F4F4F7]">
+                  {opt.label}
+                </option>
+              ))}
+            </select>
+            <p className="text-[10px] text-[#8E8EA2] leading-snug">
+              {EDITING_STYLE_OPTIONS.find((o) => o.id === selectedEditingStyle)?.hint}
+            </p>
           </div>
 
           {/* Primary AI Direction CTA */}

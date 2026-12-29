@@ -1,0 +1,58 @@
+[
+  {
+    "caption_id": 1,
+    "text": "SASUKE",
+    "start_frame": 52,
+    "end_frame": 84,
+    "whisper_start_frame": 52,
+    "clip_index": 2,
+    "style": "bg_giant_name",
+    "tone": "cyan",
+    "position_y": 0.5,
+    "keyframes": [
+      {
+        "frame_offset": 0,
+        "scale": 100,
+        "opacity": 210,
+        "blur": 0
+      },
+      {
+        "frame_offset": 24,
+        "scale": 105,
+        "opacity": 210,
+        "blur": 0
+      }
+    ]
+  },
+  {
+    "caption_id": 2,
+    "text": "CHIDORI",
+    "start_frame": 53,
+    "end_frame": 84,
+    "whisper_start_frame": 53,
+    "clip_index": 2,
+    "style": "lyric_box",
+    "tone": "white",
+    "position_y": 0.82,
+    "keyframes": [
+      {
+        "frame_offset": 0,
+        "scale": 130,
+        "opacity": 0,
+        "blur": 8
+      },
+      {
+        "frame_offset": 2,
+        "scale": 105,
+        "opacity": 255,
+        "blur": 0
+      },
+      {
+        "frame_offset": 5,
+        "scale": 100,
+        "opacity": 255,
+        "blur": 0
+      }
+    ]
+  }
+]

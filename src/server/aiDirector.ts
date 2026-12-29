@@ -1060,6 +1060,36 @@ const DIRECT_RESPONSE_SCHEMA = {
           captionTone: { type: 'string' },
           captionX: { type: 'number' },
           captionY: { type: 'number' },
+          compositionTemplate: { type: 'string' },
+          atmosphere: { type: 'string' },
+          characterPalette: { type: 'string' },
+          overlays: {
+            type: 'array',
+            items: {
+              type: 'object',
+              properties: {
+                text: { type: 'string' },
+                subtext: { type: 'string' },
+                style: { type: 'string' },
+                tone: { type: 'string' },
+                blendMode: { type: 'string' },
+                kineticLayout: { type: 'string' },
+                behindSubject: { type: 'boolean' },
+                echoBack: { type: 'boolean' },
+                chromatic: { type: 'boolean' },
+                fontSizeScale: { type: 'number' },
+                letterSpacing: { type: 'number' },
+                tiltDeg: { type: 'number' },
+                opacity: { type: 'number' },
+                customColor: { type: 'string' },
+                scaleEnd: { type: 'number' },
+                trackingEnd: { type: 'number' },
+                positionX: { type: 'number' },
+                positionY: { type: 'number' },
+              },
+              required: ['text'],
+            },
+          },
         },
         required: ['label', 'phase', 'durationSec', 'transitionIn'],
       },
@@ -1077,6 +1107,27 @@ const DIRECT_RESPONSE_SCHEMA = {
     'sequence',
   ],
 };
+
+interface GeminiDirectRawOverlay {
+  text: string;
+  subtext?: string;
+  style?: TextStyle;
+  tone?: TextTone;
+  blendMode?: import('../types').TextBlendMode;
+  kineticLayout?: import('../types').KineticTextLayout;
+  behindSubject?: boolean;
+  echoBack?: boolean;
+  chromatic?: boolean;
+  fontSizeScale?: number;
+  letterSpacing?: number;
+  tiltDeg?: number;
+  opacity?: number;
+  customColor?: string;
+  scaleEnd?: number;
+  trackingEnd?: number;
+  positionX?: number;
+  positionY?: number;
+}
 
 interface GeminiDirectRaw {
   projectName: string;
@@ -1111,6 +1162,10 @@ interface GeminiDirectRaw {
     captionTone?: TextTone;
     captionX?: number;
     captionY?: number;
+    compositionTemplate?: ClipItem['compositionTemplate'];
+    atmosphere?: ClipItem['atmosphere'];
+    characterPalette?: ClipItem['characterPalette'];
+    overlays?: GeminiDirectRawOverlay[];
   }>;
 }
 
@@ -1136,10 +1191,13 @@ function buildNodesForClip(c: {
   if (c.transitionIn === 'impact_bw') {
     nodes.push({ id: mkId('bw'), kind: 'bw_impact', enabled: true, strength: 0.85 });
   }
-  if (c.phase === 'climax' && nodes.length < 2) {
+  if (c.transitionIn === 'glitch' && isPeak) {
+    nodes.push({ id: mkId('rgb'), kind: 'rgb_split', enabled: true, strength: 0.42 });
+  }
+  if ((c.phase === 'climax' || c.phase === 'hero') && nodes.length < 3) {
     nodes.push({ id: mkId('glow'), kind: 'glow_bloom', enabled: true, strength: 0.34 });
   }
-  return nodes.slice(0, isPeak ? 2 : 1);
+  return nodes.slice(0, isPeak ? 3 : 2);
 }
 
 export async function directOriginalEdit(opts: {
@@ -1281,15 +1339,16 @@ export async function directOriginalEdit(opts: {
         sheetManifest ? `ATTACHED TIMESTAMPED CONTACT SHEETS (${intel.contactSheets.reduce((a, s) => a + s.entries.length, 0)} real scenes visible!):\n${sheetManifest}` : '',
         '',
         'EXECUTABLE CRAFT RULES:',
-        `1. 6-ACT STRUCTURE: Explicitly progress OPENING -> BUILD_UP -> FIRST_IMPACT -> MAIN -> CLIMAX -> ENDING. Reserve the highest-intensity hero shots for CLIMAX (final ~25% before outro) — do NOT spend them in the first half!`,
-        `2. TRANSITION RESTRAINT (7-tier hierarchy): Prefer HARD CUTS & MATCH CUTS (~${Math.round(plan.rules.targetHardCutRatio * 100)}%). NEVER use whip/blur to hide incompatible footage, NEVER flash just because a beat occurs, NEVER shake routine action.`,
+        `1. 7-STAGE ARC STRUCTURE: Progress clearly: attention-grabbing opening -> character identity reveal -> rhythmic build-up -> first major impact -> increasing intensity -> climactic showcase sequence -> satisfying integrated resolution. Reserve the highest-intensity hero shots for CLIMAX (final ~25% before outro) — do NOT spend them early!`,
+        `2. TRANSITION CHOREOGRAPHY: Mix hard cuts (~${Math.round(plan.rules.targetHardCutRatio * 100)}%) with choreographed directional whips, zoom-throughs, eye-matches, double-exposures, chromatic/glitch hits, and selective manga 3-strip panels strictly on matching energy junctions. Avoid repeating the exact same transition back-to-back.`,
         `3. FRAMING & COMPOSITION VARIETY: Vary framingClass intentionally (wide / environmental / medium / closeup / extreme_closeup / reveal). Avoid consecutive clips with the same framing and subject position.`,
         `4. Blocked transitions for ${plan.styleName}: ${plan.rules.blockedTransitions.join(', ') || 'none'}. Max ${plan.rules.maxEffectsPerClip} effects/clip. NEVER chain two slow transitions.`,
-        `5. ORGANIC PACING: Contrast longer emotional/reveal holds against tighter drop/climax bursts. Include intentional breathing room before the climax. Target ~${Math.round(targetDuration + 1.2)}s of source timeline before outro overlap so the final edit lands right at ~${targetDuration}s.`,
+        `5. ORGANIC PACING: Contrast 1.0–2.0s cinematic hero/reveal holds against punchy 0.5–0.75s beat-locked action shots (for aggressive_character_showcase) or style-matched rhythm. Target ~${Math.round(targetDuration + 1.2)}s of source timeline before outro overlap so the final edit lands right at ~${targetDuration}s.`,
         `6. Do NOT repeat the same shotId or visually duplicate frames across the timeline. Every clip MUST stay inside its analyzed scene boundaries.`,
-        `7. TYPOGRAPHY RESTRAINT: Use at most 4 body overlays placed in negative space (e.g. captionY=0.78–0.84 or opposite side), NEVER covering faces or eyes.`,
-        '8. Tailor `grade` to the ACTUAL footage frames visible in the contact sheets.',
-        '9. In `principlesApplied`, cite 3-5 learned principles (and their `sourceRefs`). In `uncertainties`, honestly note 1-3 unknowns.',
+        `7. KINETIC TYPOGRAPHY & COMPOSITING: You may place MULTIPLE coordinated overlays per key shot using the \`overlays\` array (up to 3 coordinated layers — e.g., an oversized frame-bleeding \`bg_giant_name\` with \`behindSubject: true\`, \`fontSizeScale: 1.3–1.6\`, \`kineticLayout: 'frame_bleed'\` paired with a smaller crisp foreground kicker or \`split_letters\` / \`stacked_edge\` accent). Avoid generic centered-caption spam; vary placement, tracking, tilt, opacity, and blendMode thoughtfully.`,
+        '8. Assign `compositionTemplate` (`cinematic_reveal`, `giant_typography`, `manga_panel`, `double_exposure`, `character_split_screen`), `atmosphere` (`none`, `embers`, `dust`, `anamorphic_streak`), and `characterPalette` (`itachi`, `sasuke`, `madara`, `neutral`) where fitting.',
+        '9. Tailor `grade` to the ACTUAL footage frames and character palettes (Itachi: crimson/charcoal; Sasuke: electric blue/crimson; Madara: deep red/black).',
+        '10. In `principlesApplied`, cite 3-5 learned principles (and their `sourceRefs`). In `uncertainties`, honestly note 1-3 unknowns.',
       ]
         .filter(Boolean)
         .join('\n'),
@@ -1468,6 +1527,9 @@ export async function directOriginalEdit(opts: {
                 : runningTime / Math.max(1, targetDuration) >= 0.72
                   ? 'CLIMAX'
                   : 'MAIN',
+      compositionTemplate: step.compositionTemplate,
+      atmosphere: step.atmosphere,
+      characterPalette: step.characterPalette,
     };
     clips.push(clipItem);
     if (!isCard && chosenScene) {
@@ -1475,34 +1537,60 @@ export async function directOriginalEdit(opts: {
       if (chosenScene.dhash) usedDHashes.push(chosenScene.dhash);
     }
 
-    if (step.captionText?.trim()) {
+    const rawOverlays: GeminiDirectRawOverlay[] = [];
+    if (Array.isArray(step.overlays) && step.overlays.length > 0) {
+      rawOverlays.push(...step.overlays.slice(0, 3));
+    } else if (step.captionText?.trim()) {
+      rawOverlays.push({
+        text: step.captionText,
+        subtext: step.captionSubtext,
+        style: step.captionStyle,
+        tone: step.captionTone,
+        positionX: step.captionX,
+        positionY: step.captionY,
+      });
+    }
+
+    const settleFrames = isCard ? 1 : getTransitionSettleFrames(trans, transDur, fps);
+    const safeDelayIn = Number(Math.max(0.05, settleFrames / fps + 0.02).toFixed(2));
+    for (let oi = 0; oi < rawOverlays.length; oi++) {
+      const ov = rawOverlays[oi];
+      if (!ov?.text?.trim()) continue;
       const capStyle: TextStyle =
-        step.captionStyle && VALID_TEXT_STYLES.has(step.captionStyle)
-          ? step.captionStyle
+        ov.style && VALID_TEXT_STYLES.has(ov.style)
+          ? ov.style
           : isCard
             ? 'character_title'
             : 'thin_glow';
       const capTone: TextTone =
-        step.captionTone && VALID_TONES.has(step.captionTone) ? step.captionTone : 'white';
-      const settleFrames = isCard ? 1 : getTransitionSettleFrames(trans, transDur, fps);
-      const safeDelayIn = Number(Math.max(0.05, settleFrames / fps + 0.02).toFixed(2));
-      const posX = isCard ? 0.5 : Number(clamp(Number(step.captionX) || 0.5, 0.22, 0.78).toFixed(2));
-      const posY = isCard ? 0.5 : Number(clamp(Number(step.captionY) || 0.56, 0.22, 0.82).toFixed(2));
+        ov.tone && VALID_TONES.has(ov.tone) ? ov.tone : 'white';
+      const isBackdrop = Boolean(ov.behindSubject || capStyle === 'bg_giant_name' || ov.kineticLayout === 'frame_bleed');
+      const posX = isCard ? 0.5 : Number(clamp(Number(ov.positionX ?? 0.5), isBackdrop ? -0.2 : 0.08, isBackdrop ? 1.2 : 0.92).toFixed(2));
+      const posY = isCard ? 0.5 : Number(clamp(Number(ov.positionY ?? (isBackdrop ? 0.5 : 0.56)), isBackdrop ? -0.1 : 0.1, isBackdrop ? 1.1 : 0.9).toFixed(2));
 
       texts.push({
-        id: `ai_txt_${clipIndex + 1}_${crypto.randomBytes(2).toString('hex')}`,
+        id: `ai_txt_${clipIndex + 1}_${oi}_${crypto.randomBytes(2).toString('hex')}`,
         clipIndex,
-        text: step.captionText.trim().slice(0, 48),
-        subtext: step.captionSubtext?.trim().slice(0, 44) || undefined,
+        text: ov.text.trim().slice(0, 48),
+        subtext: ov.subtext?.trim().slice(0, 44) || undefined,
         style: capStyle,
-        anim: capStyle === 'bg_giant_name' ? 'fade' : 'pop',
+        anim: isBackdrop ? 'fade' : 'pop',
         tone: capTone,
-        blendMode: isCard ? 'normal' : capStyle === 'scene_ink' ? 'multiply' : 'screen',
-        chromatic: !isCard,
-        tiltDeg: capStyle === 'scene_ink' ? -3 : 0,
+        blendMode: ov.blendMode ?? (isCard ? 'normal' : capStyle === 'scene_ink' ? 'multiply' : 'screen'),
+        chromatic: ov.chromatic ?? !isCard,
+        tiltDeg: typeof ov.tiltDeg === 'number' ? clamp(ov.tiltDeg, -18, 18) : capStyle === 'scene_ink' ? -3 : 0,
+        fontSizeScale: typeof ov.fontSizeScale === 'number' ? clamp(ov.fontSizeScale, 0.5, 3.0) : undefined,
+        letterSpacing: typeof ov.letterSpacing === 'number' ? clamp(ov.letterSpacing, -4, 48) : undefined,
+        opacity: typeof ov.opacity === 'number' ? clamp(ov.opacity, 0.08, 1.0) : undefined,
+        customColor: ov.customColor,
+        kineticLayout: ov.kineticLayout,
+        scaleEnd: typeof ov.scaleEnd === 'number' ? clamp(ov.scaleEnd, 0.8, 1.6) : undefined,
+        trackingEnd: typeof ov.trackingEnd === 'number' ? clamp(ov.trackingEnd, -4, 48) : undefined,
+        echoBack: ov.echoBack,
+        behindSubject: ov.behindSubject ?? (capStyle === 'bg_giant_name' ? true : undefined),
         positionX: posX,
         positionY: posY,
-        delayIn: safeDelayIn,
+        delayIn: Number((safeDelayIn + oi * 0.04).toFixed(2)),
         tailPad: 0.03,
       });
     }

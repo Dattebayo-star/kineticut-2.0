@@ -459,7 +459,7 @@ function getResolution(preset: string): { width: number; height: number } {
  * Zero slow per-pixel software custom expressions, zero drawn graphic bars!
  */
 interface SeamlessTransitionSpec {
-  mode: 'peak_blur_whip' | 'peak_blur_zoom' | 'manga_3strip' | 'xfade';
+  mode: 'peak_blur_whip' | 'peak_blur_zoom' | 'manga_3strip' | 'double_exposure' | 'eye_match' | 'xfade';
   whipDir?: 'left' | 'right' | 'up' | 'down';
   xfade?: string;
 }
@@ -534,9 +534,15 @@ function resolveSeamlessTransitionSpec(clip: ClipItem): SeamlessTransitionSpec |
     if (aiTr.mask.enabled && aiTr.mask.kind === 'linear') {
       return { mode: 'peak_blur_whip', whipDir: directionDegToWhip(aiTr.directionDeg || 0) };
     }
+    if (aiTr.mask.enabled && (aiTr.mask.kind === 'eye' || aiTr.mask.kind === 'radial')) {
+      return { mode: 'eye_match' };
+    }
     if (aiTr.mask.enabled && aiTr.mask.kind !== 'none') {
       const m = mapAITransitionXfade(aiTr);
       return m ? { mode: 'xfade', xfade: m.transition } : null;
+    }
+    if (aiTr.overlay.enabled) {
+      return { mode: 'double_exposure' };
     }
     if (aiTr.rotation.enabled && Math.abs(aiTr.rotation.angleDeg) >= 15) {
       return { mode: 'peak_blur_zoom' };
@@ -549,9 +555,6 @@ function resolveSeamlessTransitionSpec(clip: ClipItem): SeamlessTransitionSpec |
     }
     if (aiTr.flash.enabled && (aiTr.flash.variant === 'white_flash' || aiTr.flash.variant === 'light_leak')) {
       return { mode: 'xfade', xfade: 'fadewhite' };
-    }
-    if (aiTr.overlay.enabled) {
-      return { mode: 'xfade', xfade: 'dissolve' };
     }
     return { mode: 'peak_blur_whip', whipDir: directionDegToWhip(aiTr.directionDeg || 0) };
   }
@@ -578,6 +581,10 @@ function resolveSeamlessTransitionSpec(clip: ClipItem): SeamlessTransitionSpec |
     case 'manga_split':
     case 'manga_bars':
       return { mode: 'manga_3strip' };
+    case 'ghost_dissolve':
+      return { mode: 'double_exposure' };
+    case 'iris_portal':
+      return { mode: 'eye_match' };
     default: {
       const m = mapXfadeSpec(clip.transitionIn);
       return m ? { mode: 'xfade', xfade: m.transition } : null;
@@ -588,7 +595,14 @@ function resolveSeamlessTransitionSpec(clip: ClipItem): SeamlessTransitionSpec |
 function isSeamlessCustomClip(clip?: ClipItem): boolean {
   if (!clip) return false;
   const spec = resolveSeamlessTransitionSpec(clip);
-  return Boolean(spec && (spec.mode === 'peak_blur_whip' || spec.mode === 'peak_blur_zoom' || spec.mode === 'manga_3strip'));
+  return Boolean(
+    spec &&
+      (spec.mode === 'peak_blur_whip' ||
+        spec.mode === 'peak_blur_zoom' ||
+        spec.mode === 'manga_3strip' ||
+        spec.mode === 'double_exposure' ||
+        spec.mode === 'eye_match')
+  );
 }
 
 function resolveClipXfadeSpec(clip: ClipItem): { transition: string } | null {
@@ -630,6 +644,41 @@ function appendSeamlessTransition(opts: {
     filters.push(
       `[${outStream}][${inStream}]xfade=transition=${spec.xfade || 'fade'}:duration=${td.toFixed(3)}:offset=${offset.toFixed(3)},settb=AVTB[${outLabel}]`
     );
+    return offset + inDur;
+  }
+
+  // Color-neutral gbrp screen double-exposure transition (outgoing + incoming anime silhouettes glow smoothly!)
+  if (spec.mode === 'double_exposure') {
+    const win = Math.max(0.12, Math.min(0.42, td, offset * 0.65, inDur * 0.65));
+    const wStr = win.toFixed(4);
+    const outEnd = Math.min(curLen, offset + win);
+    filters.push(`[${outStream}]split=2[${p}oa][${p}ob]`);
+    filters.push(`[${p}oa]trim=end=${offset.toFixed(4)},setpts=PTS-STARTPTS,settb=AVTB,setsar=1,format=yuv420p[${p}pre]`);
+    filters.push(`[${p}ob]trim=start=${offset.toFixed(4)}:end=${outEnd.toFixed(4)},setpts=PTS-STARTPTS,settb=AVTB,setsar=1,eq=contrast=1.14:brightness=-0.04,format=gbrp[${p}obg]`);
+    filters.push(`[${inStream}]split=2[${p}ia][${p}ib]`);
+    filters.push(`[${p}ia]trim=end=${wStr},setpts=PTS-STARTPTS,settb=AVTB,setsar=1,eq=contrast=1.12:brightness=-0.03,format=gbrp[${p}iag]`);
+    filters.push(
+      `[${p}obg][${p}iag]blend=all_mode=screen:all_opacity=0.68,format=yuv420p,settb=AVTB,setsar=1[${p}mid]`
+    );
+    filters.push(`[${p}ib]trim=start=${wStr},setpts=PTS-STARTPTS,settb=AVTB,setsar=1,format=yuv420p[${p}post]`);
+    filters.push(`[${p}pre][${p}mid][${p}post]concat=n=3:v=1:a=0,settb=AVTB[${outLabel}]`);
+    return offset + inDur;
+  }
+
+  // Eye-match focal bridge: tight focal zoom + radial iris reveal into incoming character eye/shot
+  if (spec.mode === 'eye_match') {
+    const win = Math.max(0.1, Math.min(0.32, td, offset * 0.55, inDur * 0.55));
+    const wStr = win.toFixed(4);
+    const outTailStart = Math.max(0.02, offset - win);
+    filters.push(`[${outStream}]split=2[${p}oa][${p}ob]`);
+    filters.push(`[${p}oa]trim=end=${outTailStart.toFixed(4)},setpts=PTS-STARTPTS,settb=AVTB,setsar=1,format=yuv420p[${p}pre]`);
+    filters.push(
+      `[${p}ob]trim=start=${outTailStart.toFixed(4)}:end=${curLen.toFixed(4)},setpts=PTS-STARTPTS,zoompan=z='1+0.18*pow(min(1\\,in_time/${wStr})\\,2)':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=1:s=${workW}x${workH}:fps=${fps},settb=AVTB,setsar=1,format=yuv420p[${p}otail]`
+    );
+    filters.push(
+      `[${p}otail][${inStream}]xfade=transition=circleopen:duration=${win.toFixed(3)}:offset=${win.toFixed(3)},settb=AVTB[${p}xf]`
+    );
+    filters.push(`[${p}pre][${p}xf]concat=n=2:v=1:a=0,settb=AVTB[${outLabel}]`);
     return offset + inDur;
   }
 
@@ -720,26 +769,28 @@ function appendSeamlessTransition(opts: {
     return offset + inDur;
   }
 
-  // manga_3strip: 3 staggered horizontal panel strips sliding cleanly into lock on peak action cuts
+  // manga_3strip: 3 tightly staggered horizontal panel strips whipping into lock with directional blur & ZERO black borders
   const mw = Math.max(0.1, Math.min(td, offset * 0.85, inDur * 0.85));
   const mwStr = mw.toFixed(4);
   const sh1 = Math.floor(workH / 3 / 2) * 2;
   const sh2 = sh1;
   const sh3 = workH - sh1 - sh2;
-  const d0 = (mw * 0.62).toFixed(4);
-  const s1Start = (mw * 0.16).toFixed(4);
-  const s1Len = (mw * 0.66).toFixed(4);
-  const s2Start = (mw * 0.3).toFixed(4);
-  const s2Len = (mw * 0.7).toFixed(4);
+  const d0 = (mw * 0.78).toFixed(4);
+  const s1Start = (mw * 0.06).toFixed(4);
+  const s1Len = (mw * 0.78).toFixed(4);
+  const s2Start = (mw * 0.12).toFixed(4);
+  const s2Len = (mw * 0.82).toFixed(4);
+  const rPanel = Math.max(6, Math.min(24, Math.round(18 * scaleF)));
+  const blurStop = (mw * 0.72).toFixed(4);
 
   filters.push(`[${outStream}]split=2[${p}oa][${p}ob]`);
   filters.push(`[${p}oa]trim=end=${offset.toFixed(4)},setpts=PTS-STARTPTS,settb=AVTB,setsar=1,format=yuv420p[${p}pre]`);
   filters.push(`[${p}ob]trim=start=${offset.toFixed(4)}:end=${(offset + mw).toFixed(4)},setpts=PTS-STARTPTS,settb=AVTB,setsar=1,format=yuv420p[${p}bg]`);
   filters.push(`[${inStream}]split=2[${p}ih][${p}ip]`);
   filters.push(`[${p}ih]trim=end=${mwStr},setpts=PTS-STARTPTS,settb=AVTB,setsar=1,format=yuv420p,split=3[${p}s0src][${p}s1src][${p}s2src]`);
-  filters.push(`[${p}s0src]crop=${workW}:${sh1}:0:0,drawbox=x=0:y=${sh1 - 2}:w=iw:h=2:color=black@0.85:t=fill:enable='lt(t\\,${d0})'[${p}s0]`);
-  filters.push(`[${p}s1src]crop=${workW}:${sh2}:0:${sh1},drawbox=x=0:y=${sh2 - 2}:w=iw:h=2:color=black@0.85:t=fill:enable='lt(t\\,${(mw * 0.82).toFixed(4)})'[${p}s1]`);
-  filters.push(`[${p}s2src]crop=${workW}:${sh3}:0:${sh1 + sh2}[${p}s2]`);
+  filters.push(`[${p}s0src]crop=${workW}:${sh1}:0:0,dblur=angle=0:radius=${rPanel}:enable='lt(t\\,${blurStop})'[${p}s0]`);
+  filters.push(`[${p}s1src]crop=${workW}:${sh2}:0:${sh1},dblur=angle=0:radius=${rPanel}:enable='lt(t\\,${blurStop})'[${p}s1]`);
+  filters.push(`[${p}s2src]crop=${workW}:${sh3}:0:${sh1 + sh2},dblur=angle=0:radius=${rPanel}:enable='lt(t\\,${blurStop})'[${p}s2]`);
   filters.push(
     `[${p}bg][${p}s0]overlay=x='-${workW}*pow(1-min(1\\,t/${d0})\\,3)':y=0:eval=frame[${p}m1]`
   );
@@ -1163,8 +1214,135 @@ function buildClipFilterChain(
     }
   }
 
+  // Subtle character-aware color consistency per clip (preserves original anime vibrance without harsh shifts)
+  if (!clip.blackCard && clip.characterPalette && clip.characterPalette !== 'neutral') {
+    if (clip.characterPalette === 'itachi') {
+      chain.push(`colorbalance=rs=0.025:bs=-0.015:rh=0.055:gh=-0.02:bh=-0.025`);
+    } else if (clip.characterPalette === 'sasuke') {
+      chain.push(`colorbalance=rs=-0.018:bs=0.032:rh=-0.018:gh=0.018:bh=0.068`);
+    } else if (clip.characterPalette === 'madara') {
+      chain.push(`colorbalance=rs=0.035:gs=-0.012:bs=-0.02:rh=0.07:gh=-0.03:bh=-0.035`);
+    }
+  }
+
+  // Contrast separation for giant behind-subject typography & manga panel punch (NO fake drawbox bars or white guide lines!)
+  if (clip.compositionTemplate === 'giant_typography' && !clip.blackCard) {
+    chain.push(`eq=brightness=-0.03:contrast=1.08:saturation=0.92`);
+  } else if (clip.compositionTemplate === 'manga_panel' && !clip.blackCard) {
+    chain.push(`eq=contrast=1.14:saturation=0.88`);
+  }
+  if (clip.atmosphere === 'dust' && !clip.blackCard) {
+    chain.push(`eq=gamma=1.03:contrast=1.04`);
+  }
+
   chain.push(`format=yuv420p`);
   return chain.join(',');
+}
+
+/**
+ * Multi-branch real FFmpeg anime composition engine (color-neutral `gbrp` screen blends):
+ * - `character_split_screen`: genuine 2-panel dual-crop composition (wide hero + zoomed tinted macro panel, zero white guide line / black bands!)
+ * - `double_exposure`: ghosted zoomed echo layer blended in color-neutral `gbrp` screen mode
+ * - `anamorphic_streak`: real soft optical horizontal highlight flare (zero drawn flat cyan stripe!)
+ * - `embers`: warm crimson/gold highlight bloom glaze (zero ugly gray grain noise!)
+ */
+function appendClipWithComposition(opts: {
+  filters: string[];
+  inputLabel: string;
+  outLabel: string;
+  tagPrefix: string;
+  clip: ClipItem;
+  dur: number;
+  srcSpan: number;
+  width: number;
+  height: number;
+  fps: number;
+  grade: ColorGrade;
+  nextTransitionIn?: TransitionKind;
+  nextAiTransition?: AITransitionSpec;
+}): void {
+  const { filters, inputLabel, outLabel, tagPrefix: p, clip, dur, srcSpan, width, height, fps, grade, nextTransitionIn, nextAiTransition } = opts;
+  const chain = buildClipFilterChain(clip, dur, srcSpan, width, height, fps, grade, nextTransitionIn, nextAiTransition);
+
+  const needsSplitScreen = !clip.blackCard && clip.compositionTemplate === 'character_split_screen';
+  const needsDoubleExp = !clip.blackCard && clip.compositionTemplate === 'double_exposure';
+  const needsAnamorphic = !clip.blackCard && clip.atmosphere === 'anamorphic_streak';
+  const needsEmbers = !clip.blackCard && clip.atmosphere === 'embers';
+
+  if (!needsSplitScreen && !needsDoubleExp && !needsAnamorphic && !needsEmbers) {
+    filters.push(`[${inputLabel}]${chain}[${outLabel}]`);
+    return;
+  }
+
+  let cur = `${p}base`;
+  filters.push(`[${inputLabel}]${chain}[${cur}]`);
+
+  // Real 2-panel character split-screen: left 58% crisp primary + right 42% zoomed macro echo with subtle complementary tint
+  if (needsSplitScreen) {
+    const leftW = Math.floor((width * 0.58) / 2) * 2;
+    const rightW = width - leftW;
+    const macroZ = 1.38;
+    const mW = Math.ceil((width * macroZ) / 2) * 2;
+    const mH = Math.ceil((height * macroZ) / 2) * 2;
+    const tint =
+      clip.characterPalette === 'sasuke'
+        ? `colorbalance=rh=-0.04:gh=0.05:bh=0.18:rs=-0.02:bs=0.06`
+        : `colorbalance=rh=0.18:gh=-0.04:bh=-0.05:rs=0.05:bs=-0.02`;
+    const nextLbl = `${p}sp`;
+    filters.push(`[${cur}]split=2[${p}sa][${p}sb]`);
+    filters.push(`[${p}sa]crop=${leftW}:${height}:${Math.floor((width - leftW) / 4)}:0[${p}pl]`);
+    filters.push(`[${p}sb]scale=${mW}:${mH}:flags=bilinear,crop=${rightW}:${height}:${Math.floor((mW - rightW) / 2)}:${Math.floor((mH - height) * 0.35)},${tint},eq=contrast=1.12[${p}pr]`);
+    filters.push(`[${p}pl][${p}pr]hstack=inputs=2,setsar=1,format=yuv420p[${nextLbl}]`);
+    cur = nextLbl;
+  }
+
+  // Real double-exposure ghost echo blended in color-neutral gbrp screen mode
+  if (needsDoubleExp) {
+    const zW = Math.ceil((width * 1.18) / 2) * 2;
+    const zH = Math.ceil((height * 1.18) / 2) * 2;
+    const nextLbl = `${p}de`;
+    filters.push(`[${cur}]split=2[${p}da][${p}db]`);
+    filters.push(`[${p}da]format=gbrp[${p}dag]`);
+    filters.push(
+      `[${p}db]format=yuv420p,scale=${zW}:${zH}:flags=bilinear,crop=${width}:${height},eq=contrast=1.18:brightness=-0.08,gblur=sigma=2.2,format=gbrp[${p}dbg]`
+    );
+    filters.push(`[${p}dag][${p}dbg]blend=all_mode=screen:all_opacity=0.22,format=yuv420p,setsar=1[${nextLbl}]`);
+    cur = nextLbl;
+  }
+
+  // Real soft optical anamorphic highlight flare (zero flat drawn lines!)
+  if (needsAnamorphic) {
+    const fw = Math.max(80, Math.floor(width / 4 / 2) * 2);
+    const fh = Math.max(46, Math.floor(height / 4 / 2) * 2);
+    const tint =
+      clip.characterPalette === 'itachi' || clip.characterPalette === 'madara'
+        ? `colorbalance=rh=0.38:gh=0.04:bh=-0.12`
+        : `colorbalance=rh=-0.12:gh=0.14:bh=0.42`;
+    const nextLbl = `${p}af`;
+    filters.push(`[${cur}]split=2[${p}aa][${p}ab]`);
+    filters.push(`[${p}aa]format=gbrp[${p}aag]`);
+    filters.push(
+      `[${p}ab]format=yuv420p,scale=${fw}:${fh}:flags=fast_bilinear,eq=brightness=-0.42:contrast=2.8:saturation=1.15,${tint},avgblur=sizeX=42:sizeY=2,gblur=sigma=6:sigmaV=1.2,scale=${width}:${height}:flags=bilinear,format=gbrp[${p}abg]`
+    );
+    filters.push(`[${p}aag][${p}abg]blend=all_mode=screen:all_opacity=0.32,format=yuv420p,setsar=1[${nextLbl}]`);
+    cur = nextLbl;
+  }
+
+  // Real warm volumetric crimson/gold ember glow on hot highlights (zero gray grain noise!)
+  if (needsEmbers) {
+    const ew = Math.max(80, Math.floor(width / 4 / 2) * 2);
+    const eh = Math.max(46, Math.floor(height / 4 / 2) * 2);
+    const nextLbl = `${p}em`;
+    filters.push(`[${cur}]split=2[${p}ea][${p}eb]`);
+    filters.push(`[${p}ea]format=gbrp[${p}eag]`);
+    filters.push(
+      `[${p}eb]format=yuv420p,scale=${ew}:${eh}:flags=fast_bilinear,eq=brightness=-0.36:contrast=2.4:saturation=1.35,colorbalance=rh=0.44:gh=0.10:bh=-0.28,gblur=sigma=5.5,scale=${width}:${height}:flags=bilinear,format=gbrp[${p}ebg]`
+    );
+    filters.push(`[${p}eag][${p}ebg]blend=all_mode=screen:all_opacity=0.22,format=yuv420p,setsar=1[${nextLbl}]`);
+    cur = nextLbl;
+  }
+
+  filters.push(`[${cur}]setsar=1,format=yuv420p[${outLabel}]`);
 }
 
 // ============================================================
@@ -2470,18 +2648,21 @@ app.post('/api/render', async (req, res) => {
             for (let si = 0; si < slice.length; si++) {
               const item = slice[si];
               const nextClipItem = resolvedClips[start + si + 1]?.clip;
-              const chain = buildClipFilterChain(
-                item.clip,
-                item.dur,
-                item.srcSpan,
-                workW,
-                workH,
-                safeFps,
+              appendClipWithComposition({
+                filters: segFilters,
+                inputLabel: `${si}:v`,
+                outLabel: `v${si}`,
+                tagPrefix: `c${ci}k${si}`,
+                clip: item.clip,
+                dur: item.dur,
+                srcSpan: item.srcSpan,
+                width: workW,
+                height: workH,
+                fps: safeFps,
                 grade,
-                nextClipItem?.transitionIn,
-                nextClipItem?.aiTransition
-              );
-              segFilters.push(`[${si}:v]${chain}[v${si}]`);
+                nextTransitionIn: nextClipItem?.transitionIn,
+                nextAiTransition: nextClipItem?.aiTransition,
+              });
             }
 
             let sLabel = 'v0';
@@ -2747,18 +2928,21 @@ app.post('/api/render', async (req, res) => {
           for (let i = 0; i < resolvedClips.length; i++) {
             const item = resolvedClips[i];
             const nextClipItem = resolvedClips[i + 1]?.clip;
-            const chain = buildClipFilterChain(
-              item.clip,
-              item.dur,
-              item.srcSpan,
-              workW,
-              workH,
-              safeFps,
+            appendClipWithComposition({
+              filters,
+              inputLabel: `${i}:v`,
+              outLabel: `v${i}`,
+              tagPrefix: `nc${i}k`,
+              clip: item.clip,
+              dur: item.dur,
+              srcSpan: item.srcSpan,
+              width: workW,
+              height: workH,
+              fps: safeFps,
               grade,
-              nextClipItem?.transitionIn,
-              nextClipItem?.aiTransition
-            );
-            filters.push(`[${i}:v]${chain}[v${i}]`);
+              nextTransitionIn: nextClipItem?.transitionIn,
+              nextAiTransition: nextClipItem?.aiTransition,
+            });
           }
           curLen = resolvedClips[0].dur;
           for (let i = 1; i < resolvedClips.length; i++) {
@@ -2791,8 +2975,26 @@ app.post('/api/render', async (req, res) => {
           }
         }
 
-        // Global Color Finish: Split-Tone ColorBalance, Subtle Vignette
+        // Global Color Finish: Split-Tone ColorBalance, Character Palette Lift/Gain, Subtle Vignette
         const postFx: string[] = [];
+        const hasLiftGain =
+          grade.liftR !== undefined ||
+          grade.liftG !== undefined ||
+          grade.liftB !== undefined ||
+          grade.gainR !== undefined ||
+          grade.gainG !== undefined ||
+          grade.gainB !== undefined;
+        if (hasLiftGain) {
+          const rs = Math.max(-0.3, Math.min(0.3, (Number(grade.liftR) || 0) * 6));
+          const gs = Math.max(-0.3, Math.min(0.3, (Number(grade.liftG) || 0) * 6));
+          const bs = Math.max(-0.3, Math.min(0.3, (Number(grade.liftB) || 0) * 6));
+          const rh = Math.max(-0.35, Math.min(0.35, ((Number(grade.gainR) || 1) - 1) * 2.4));
+          const gh = Math.max(-0.35, Math.min(0.35, ((Number(grade.gainG) || 1) - 1) * 2.4));
+          const bh = Math.max(-0.35, Math.min(0.35, ((Number(grade.gainB) || 1) - 1) * 2.4));
+          postFx.push(
+            `colorbalance=rs=${rs.toFixed(3)}:gs=${gs.toFixed(3)}:bs=${bs.toFixed(3)}:rh=${rh.toFixed(3)}:gh=${gh.toFixed(3)}:bh=${bh.toFixed(3)}`
+          );
+        }
         const warmth = Math.max(-0.35, Math.min(0.35, Number(grade.warmth) || 0));
         if (Math.abs(warmth) > 0.02) {
           if (warmth > 0) {
@@ -2839,13 +3041,27 @@ app.post('/api/render', async (req, res) => {
           for (let pi = 0; pi < plateInputs.length; pi++) {
             const { inputIdx, fgInputIdx, matteInputIdx, matteClipStart, matteClipEnd, matteDur, track } =
               plateInputs[pi];
+            const origOv = texts[track.caption_id - 1];
+            const ownerIdx = Math.max(0, Math.min(resolvedClips.length - 1, track.clip_index));
+            const ownerTiming = timings[ownerIdx];
+            const nextClip = resolvedClips[ownerIdx + 1]?.clip;
+            const nextOverlap =
+              nextClip && ownerTiming && resolvedClips[ownerIdx + 1]
+                ? computeOverlapDur(ownerTiming.duration, nextClip, resolvedClips[ownerIdx + 1].dur)
+                : 0;
+            // Clamp plate strictly to the owning clip's transition-safe visual cut boundary (never linger into next shot!)
+            const safeClipEnd =
+              ownerTiming && track.style !== 'outro'
+                ? Math.max(ownerTiming.start + 0.14, ownerTiming.end - Math.min(0.06, nextOverlap * 0.65))
+                : totalDur;
             const st = Math.max(0, track.start_frame / safeFps);
-            const en = Math.min(totalDur, Math.max(st + 0.18, track.end_frame / safeFps));
-            const durSec = en - st;
+            const en = Math.min(totalDur, safeClipEnd, Math.max(st + 0.14, track.end_frame / safeFps));
+            const durSec = Math.max(0.14, en - st);
             const frames = Math.max(2, Math.ceil(durSec * safeFps) + 2);
             const k0 = track.keyframes?.[0];
             const isOutro = track.style === 'outro';
             const isImpact = track.style === 'impact' || track.style === 'retro_pixel';
+            const maskReveal = origOv?.maskReveal || (origOv?.style === 'bg_giant_name' ? 'center_split' : 'none');
 
             const capChain: string[] = [
               `scale=${workW}:${workH}:flags=bilinear`,
@@ -2860,8 +3076,26 @@ app.post('/api/render', async (req, res) => {
               capChain.push(`rgbashift=rh=${px}:bh=-${px}:enable='lt(t\\,0.10)'`);
             }
 
-            const fadeDur = isOutro ? 0.45 : (k0?.opacity ?? 255) < 200 ? 0.08 : 0.035;
+            // Motion-design alpha mask reveal inside exported MP4 (wipe_left, wipe_right, center_split, rise)
+            if (!isOutro && maskReveal && maskReveal !== 'none') {
+              const mDur = Math.min(0.22, durSec * 0.42).toFixed(3);
+              if (maskReveal === 'wipe_right') {
+                capChain.push(`geq=r='r(X,Y)':g='g(X,Y)':b='b(X,Y)':a='if(lt(T,${mDur}),if(lte(X,W*(1-pow(1-T/${mDur},3))),alpha(X,Y),0),alpha(X,Y))'`);
+              } else if (maskReveal === 'wipe_left') {
+                capChain.push(`geq=r='r(X,Y)':g='g(X,Y)':b='b(X,Y)':a='if(lt(T,${mDur}),if(gte(X,W*pow(1-T/${mDur},3)),alpha(X,Y),0),alpha(X,Y))'`);
+              } else if (maskReveal === 'center_split') {
+                capChain.push(`geq=r='r(X,Y)':g='g(X,Y)':b='b(X,Y)':a='if(lt(T,${mDur}),if(lte(abs(X-W/2),(W/2)*(1-pow(1-T/${mDur},3))),alpha(X,Y),0),alpha(X,Y))'`);
+              } else if (maskReveal === 'rise') {
+                capChain.push(`geq=r='r(X,Y)':g='g(X,Y)':b='b(X,Y)':a='if(lt(T,${mDur}),if(gte(Y,H*pow(1-T/${mDur},3)),alpha(X,Y),0),alpha(X,Y))'`);
+              }
+            }
+
+            const fadeDur = isOutro ? 0.45 : (k0?.opacity ?? 255) < 200 ? 0.08 : 0.04;
             capChain.push(`fade=t=in:st=0:d=${fadeDur.toFixed(3)}:alpha=1`);
+            const fadeOutStart = Math.max(0.05, durSec - 0.08).toFixed(3);
+            if (!isOutro && durSec > 0.25) {
+              capChain.push(`fade=t=out:st=${fadeOutStart}:d=0.075:alpha=1`);
+            }
             capChain.push(`setpts=PTS+${st.toFixed(3)}/TB`);
 
             const pLbl = `cappl_${pi}`;
@@ -2877,6 +3111,9 @@ app.post('/api/render', async (req, res) => {
               const sy = Math.max(2, Math.round(6 * scaleF));
               xExpr = `if(lt(t-${stStr}\\,0.20)\\,${sx}*exp(-14*(t-${stStr}))*sin(52*(t-${stStr}))\\,0)`;
               yExpr = `if(lt(t-${stStr}\\,0.18)\\,${sy}*exp(-15*(t-${stStr}))*cos(44*(t-${stStr}))\\,0)`;
+            } else if (maskReveal === 'rise') {
+              const sy = Math.max(10, Math.round(28 * scaleF));
+              yExpr = `if(lt(t-${stStr}\\,0.20)\\,${sy}*pow(1-(t-${stStr})/0.20\\,3)\\,0)`;
             } else if (track.style === 'character_title' || track.style === 'lyric_box' || track.style === 'technique') {
               const sy = Math.max(3, Math.round(9 * scaleF));
               yExpr = `if(lt(t-${stStr}\\,0.14)\\,${sy}*exp(-22*(t-${stStr}))\\,0)`;
@@ -3001,39 +3238,78 @@ app.post('/api/render', async (req, res) => {
           filters.push(`[${audioInputIdx}:a]${aChain}[abase]`);
           finalAudioLabel = 'abase';
 
-          // Layer procedural lavfi transition SFX at exact cut timestamps without altering original music
+          // Layer richer procedural lavfi transition SFX synced cleanly to cuts & transitions
+          // with minimum 0.45s de-clutter spacing so soundtrack never gets crowded!
           const sfxLabels: string[] = [];
           const renderTimings = computeTimelineTimings(
             resolvedClips.map((r) => r.clip),
             safeFps
           ).items;
-          for (let i = 1; i < renderTimings.length; i++) {
+          let lastSfxMs = -1000;
+          const maxSfxHits = 14;
+          for (let i = 1; i < renderTimings.length && sfxLabels.length < maxSfxHits; i++) {
             const c = renderTimings[i].clip;
-            const sfx = c.aiTransition?.enabled ? c.aiTransition.sfx : undefined;
-            if (!sfx || sfx.kind === 'none' || sfx.volume <= 0.02) continue;
+            if (c.blackCard || c.phase === 'outro') continue;
+            let sfxKind = c.aiTransition?.enabled ? c.aiTransition.sfx?.kind : undefined;
+            let sfxVol = c.aiTransition?.enabled ? (c.aiTransition.sfx?.volume ?? 0.65) : 0.56;
+            const sfxOffsetSec = c.aiTransition?.enabled ? (c.aiTransition.sfx?.timingOffsetSec ?? -0.02) : -0.02;
+
+            // Smart fallback SFX for significant visual transition events even when aiTransition is absent
+            if (!sfxKind || sfxKind === 'none') {
+              if (c.transitionIn === 'whip_left' || c.transitionIn === 'whip_right' || c.transitionIn === 'whip_up' || c.transitionIn === 'whip_down') {
+                sfxKind = 'whoosh';
+                sfxVol = 0.58;
+              } else if (c.transitionIn === 'manga_split' || c.transitionIn === 'zoom_punch' || c.transitionIn === 'impact_bw') {
+                sfxKind = c.phase === 'climax' || c.phase === 'drop' ? 'bass_hit' : 'impact';
+                sfxVol = c.phase === 'climax' ? 0.72 : 0.58;
+              } else if (c.transitionIn === 'glitch') {
+                sfxKind = 'glitch';
+                sfxVol = 0.54;
+              } else if (c.transitionIn === 'iris_portal' || c.transitionIn === 'ghost_dissolve') {
+                sfxKind = 'swish';
+                sfxVol = 0.5;
+              } else if (c.transitionIn === 'exposure_flash' && (c.phase === 'drop' || c.phase === 'climax')) {
+                sfxKind = 'riser';
+                sfxVol = 0.52;
+              }
+            }
+            if (!sfxKind || sfxKind === 'none' || sfxVol <= 0.02) continue;
+
             const cutMs = Math.max(
               0,
-              Math.round((renderTimings[i].start + (c.aiTransition!.duration || 0.36) * 0.35 + (sfx.timingOffsetSec || 0)) * 1000)
+              Math.round((renderTimings[i].start + (c.aiTransition?.duration || 0.24) * 0.3 + sfxOffsetSec) * 1000)
             );
-            const gVol = Math.max(0.05, Math.min(0.45, sfx.volume * 0.38)).toFixed(3);
+            if (cutMs - lastSfxMs < 450) continue; // De-clutter spacing guard
+            lastSfxMs = cutMs;
+
+            const gVol = Math.max(0.05, Math.min(0.42, sfxVol * 0.36)).toFixed(3);
             const lbl = `asfx_${i}`;
-            if (sfx.kind === 'whoosh' || sfx.kind === 'swish') {
-              const d = sfx.kind === 'whoosh' ? '0.34' : '0.22';
-              const f0 = sfx.kind === 'whoosh' ? '920' : '1650';
+            if (sfxKind === 'whoosh') {
               filters.push(
-                `anoisesrc=color=pink:duration=${d}:sample_rate=44100,bandpass=f=${f0}:w=650,afade=t=in:st=0:d=0.10,afade=t=out:st=0.14:d=0.18,volume=${gVol},adelay=${cutMs}|${cutMs}[${lbl}]`
+                `anoisesrc=color=pink:duration=0.34:sample_rate=44100,highpass=f=220,lowpass=f=2600,afade=t=in:st=0:d=0.11,afade=t=out:st=0.14:d=0.19,volume=${gVol},adelay=${cutMs}|${cutMs}[${lbl}]`
               );
               sfxLabels.push(`[${lbl}]`);
-            } else if (sfx.kind === 'impact' || sfx.kind === 'bass_hit') {
-              const f = sfx.kind === 'bass_hit' ? '64' : '92';
+            } else if (sfxKind === 'swish') {
               filters.push(
-                `sine=frequency=${f}:duration=0.28:sample_rate=44100,afade=t=out:st=0.02:d=0.26,volume=${gVol},adelay=${cutMs}|${cutMs}[${lbl}]`
+                `anoisesrc=color=white:duration=0.20:sample_rate=44100,bandpass=f=2200:w=1400,afade=t=in:st=0:d=0.05,afade=t=out:st=0.07:d=0.12,volume=${(Number(gVol) * 0.78).toFixed(3)},adelay=${cutMs}|${cutMs}[${lbl}]`
               );
               sfxLabels.push(`[${lbl}]`);
-            } else if (sfx.kind === 'riser' || sfx.kind === 'glitch') {
-              const f = sfx.kind === 'riser' ? '440' : '880';
+            } else if (sfxKind === 'bass_hit' || sfxKind === 'impact') {
+              const subFreq = sfxKind === 'bass_hit' ? '55' : '82';
+              const clickFreq = sfxKind === 'bass_hit' ? '155' : '240';
               filters.push(
-                `sine=frequency=${f}:duration=0.26:sample_rate=44100,afade=t=in:st=0:d=0.18,afade=t=out:st=0.20:d=0.06,volume=${(Number(gVol) * 0.7).toFixed(3)},adelay=${cutMs}|${cutMs}[${lbl}]`
+                `aevalsrc='0.75*sin(2*PI*${subFreq}*t)*exp(-9*t)+0.25*sin(2*PI*${clickFreq}*t)*exp(-34*t)':d=0.32:s=44100,lowpass=f=600,volume=${gVol},adelay=${cutMs}|${cutMs}[${lbl}]`
+              );
+              sfxLabels.push(`[${lbl}]`);
+            } else if (sfxKind === 'riser') {
+              const riserMs = Math.max(0, cutMs - 480);
+              filters.push(
+                `aevalsrc='0.6*sin(2*PI*(180+900*t*t)*t)':d=0.52:s=44100,highpass=f=260,afade=t=in:st=0:d=0.40,afade=t=out:st=0.44:d=0.08,volume=${(Number(gVol) * 0.65).toFixed(3)},adelay=${riserMs}|${riserMs}[${lbl}]`
+              );
+              sfxLabels.push(`[${lbl}]`);
+            } else if (sfxKind === 'glitch') {
+              filters.push(
+                `anoisesrc=color=white:duration=0.14:sample_rate=44100,bandpass=f=1800:w=2200,tremolo=f=36:d=0.95,volume=${(Number(gVol) * 0.62).toFixed(3)},adelay=${cutMs}|${cutMs}[${lbl}]`
               );
               sfxLabels.push(`[${lbl}]`);
             }

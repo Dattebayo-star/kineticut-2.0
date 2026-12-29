@@ -338,15 +338,144 @@ export async function renderTextOverlayPng(
 
   if (!raw) return canvas.toDataURL('image/png');
 
-  const posX = Math.max(0.14, Math.min(0.86, overlay.positionX ?? 0.5));
-  const posY = Math.max(0.14, Math.min(0.88, overlay.positionY || 0.5));
+  const isFrameBleed = overlay.kineticLayout === 'frame_bleed' || overlay.style === 'bg_giant_name';
+  const posX = isFrameBleed
+    ? Math.max(-0.25, Math.min(1.25, overlay.positionX ?? 0.5))
+    : Math.max(0.08, Math.min(0.92, overlay.positionX ?? 0.5));
+  const posY = isFrameBleed
+    ? Math.max(-0.15, Math.min(1.15, overlay.positionY ?? 0.5))
+    : Math.max(0.08, Math.min(0.92, overlay.positionY ?? 0.5));
   const cx = width * posX;
   const cy = height * posY;
   const tiltRad = ((overlay.tiltDeg ?? 0) * Math.PI) / 180;
   const useChromatic = overlay.chromatic !== false;
+  const sizeScale = Math.max(0.5, Math.min(3.2, overlay.fontSizeScale ?? 1));
+  const extraTrackingPx = (overlay.letterSpacing ?? 0) * s;
+  const baseOpacity = Math.max(0.08, Math.min(1, overlay.opacity ?? 1));
+  const customHex = overlay.customColor && /^#[0-9a-f]{6}$/i.test(overlay.customColor.trim())
+    ? overlay.customColor.trim()
+    : null;
+  if (baseOpacity < 0.999) {
+    ctx.globalAlpha = baseOpacity;
+  }
 
-  // 2. SCENE_INK — Reference Screenshot 2 ("WAS / FOR YOU TO"):
-  //    Asymmetric staggered kinetic ink lockup tilted with architectural perspective + vivid cyan/red lens aberration!
+  // 1B. SPLIT_LETTERS — Kinetic separated/offset letterforms with prismatic fringes
+  if (overlay.kineticLayout === 'split_letters' && overlay.style !== 'echo_serif') {
+    const word = raw.toUpperCase().replace(/\s+/g, ' ').trim();
+    const chars = Array.from(word);
+    const px = Math.round(Math.min(height * 0.34, 138 * s) * Math.min(sizeScale, 2.2));
+    const stepBase = px * 0.72 + Math.max(4 * s, extraTrackingPx * 0.85);
+    const totalW = Math.max(1, (chars.length - 1) * stepBase);
+    const fitScale = totalW > width * 1.18 ? (width * 1.18) / totalW : 1;
+
+    ctx.save();
+    ctx.translate(cx, cy);
+    if (tiltRad !== 0) ctx.rotate(tiltRad);
+    ctx.scale(fitScale, fitScale);
+    ctx.font = `400 ${px}px "Anton", "Bebas Neue", sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+
+    const drawSplitGlyphs = (strokeOnly = false, xShift = 0, yShift = 0) => {
+      chars.forEach((ch, idx) => {
+        if (ch === ' ') return;
+        const xOff = (idx - (chars.length - 1) / 2) * stepBase + xShift;
+        const yOff = (idx % 2 === 0 ? -1 : 1) * 18 * s + yShift;
+        const rOff = (idx % 2 === 0 ? -2.8 : 2.8) * (Math.PI / 180);
+        ctx.save();
+        ctx.translate(xOff, yOff);
+        ctx.rotate(rOff);
+        ctx.scale(0.92, 1.24);
+        if (strokeOnly) {
+          ctx.strokeText(ch, 0, 0);
+        } else {
+          ctx.fillText(ch, 0, 0);
+        }
+        ctx.restore();
+      });
+    };
+
+    if (overlay.outlineEcho) {
+      ctx.save();
+      ctx.strokeStyle = customHex || palette.top;
+      ctx.lineWidth = Math.max(1.6, 2.4 * s);
+      ctx.globalAlpha = baseOpacity * 0.42;
+      drawSplitGlyphs(true, 10 * s, 10 * s);
+      ctx.globalAlpha = baseOpacity * 0.2;
+      drawSplitGlyphs(true, -12 * s, -8 * s);
+      ctx.restore();
+    }
+
+    if (useChromatic) {
+      drawChromaticFringes(ctx, () => drawSplitGlyphs(false), 4.6 * s, 0.72 * baseOpacity);
+    }
+    ctx.save();
+    ctx.shadowColor = 'rgba(0,0,0,0.68)';
+    ctx.shadowBlur = 18 * s;
+    ctx.fillStyle = customHex || (overlay.tone === 'white' ? '#FFFFFF' : palette.top);
+    ctx.globalAlpha = baseOpacity * (overlay.behindSubject ? 0.84 : 0.96);
+    drawSplitGlyphs(false);
+    ctx.restore();
+    ctx.save();
+    ctx.shadowColor = customHex ? `${customHex}AA` : palette.glow;
+    ctx.shadowBlur = 24 * s;
+    ctx.fillStyle = 'rgba(255,255,255,0.22)';
+    drawSplitGlyphs(false);
+    ctx.restore();
+    ctx.restore();
+    return canvas.toDataURL('image/png');
+  }
+
+  // 1C. STACKED_EDGE — Staggered multi-row oversized editorial lockup
+  if (overlay.kineticLayout === 'stacked_edge' && overlay.style !== 'echo_serif') {
+    const words = raw.toUpperCase().split(/\s+/).filter(Boolean).slice(0, 4);
+    const px = Math.round(92 * s * Math.min(sizeScale, 2.2));
+    const tracking = Math.round((4 * s) + extraTrackingPx);
+    const alignLeft = posX <= 0.5;
+
+    ctx.save();
+    ctx.translate(cx, cy);
+    if (tiltRad !== 0) ctx.rotate(tiltRad);
+    ctx.font = `400 ${px}px "Bebas Neue", "Barlow Condensed", sans-serif`;
+    ctx.textAlign = alignLeft ? 'left' : 'right';
+    ctx.textBaseline = 'middle';
+    setTracking(ctx, tracking);
+
+    const drawStacked = (strokeOnly = false, xOff = 0, yOff = 0) => {
+      words.forEach((w, idx) => {
+        const y = (idx - (words.length - 1) / 2) * px * 0.84 + yOff;
+        const stagger = (alignLeft ? 1 : -1) * idx * 28 * s + xOff;
+        if (strokeOnly) {
+          ctx.strokeText(w, stagger, y);
+        } else {
+          ctx.fillText(w, stagger, y);
+        }
+      });
+    };
+
+    if (overlay.outlineEcho) {
+      ctx.save();
+      ctx.strokeStyle = customHex || palette.top;
+      ctx.lineWidth = Math.max(1.4, 2.0 * s);
+      ctx.globalAlpha = baseOpacity * 0.36;
+      drawStacked(true, 8 * s, 8 * s);
+      ctx.restore();
+    }
+
+    if (useChromatic) {
+      drawChromaticFringes(ctx, () => drawStacked(false), 3.2 * s, 0.65 * baseOpacity);
+    }
+    ctx.save();
+    ctx.shadowColor = 'rgba(0,0,0,0.75)';
+    ctx.shadowBlur = 16 * s;
+    ctx.fillStyle = customHex || (overlay.tone === 'white' ? '#FFFFFF' : palette.spec);
+    drawStacked(false);
+    ctx.restore();
+    ctx.restore();
+    return canvas.toDataURL('image/png');
+  }
+
+  // 2. SCENE_INK — Asymmetric staggered kinetic ink lockup tilted with architectural perspective + lens aberration!
   if (overlay.style === 'scene_ink') {
     const words = raw.toUpperCase().split(/\s+/).filter(Boolean);
     const angle = ((overlay.tiltDeg ?? -5) * Math.PI) / 180;
@@ -402,7 +531,7 @@ export async function renderTextOverlayPng(
     drawChromaticFringes(ctx, drawStaggered, 5.5 * s, 0.85);
 
     // Crisp deep ink core (blends into bright highlights via multiply or pops with subtle glow)
-    ctx.fillStyle = overlay.tone === 'crimson' ? '#7F0909' : '#08080B';
+    ctx.fillStyle = customHex || (overlay.tone === 'crimson' ? '#7F0909' : '#08080B');
     drawStaggered();
     ctx.restore();
 
@@ -413,13 +542,14 @@ export async function renderTextOverlayPng(
   //    Ultra-thin tall condensed luminous white text nestled in bokeh negative space + cyan/orange chromatic lens edges!
   if (overlay.style === 'thin_glow') {
     const lines = raw.toUpperCase().split('\n').map((l) => l.trim()).filter(Boolean);
-    const px = Math.round(112 * s);
-    const tracking = Math.round(14 * s);
+    const px = Math.round(112 * s * Math.min(sizeScale, 2.4));
+    const tracking = Math.round(14 * s + extraTrackingPx);
     const fontDecl = `300 ${px}px "Barlow Condensed", "Oswald", sans-serif`;
     ctx.font = fontDecl;
     setTracking(ctx, tracking);
     const widest = Math.max(...lines.map((l) => ctx.measureText(l).width), 1);
-    const ratio = widest > width * 0.68 ? (width * 0.68) / widest : 1;
+    const maxW = isFrameBleed ? width * 1.45 : width * 0.86;
+    const ratio = widest > maxW ? maxW / widest : 1;
 
     const lineStep = px * 1.04;
     const firstY = -((lines.length - 1) * lineStep) / 2;
@@ -436,10 +566,20 @@ export async function renderTextOverlayPng(
     ctx.textBaseline = 'middle';
     setTracking(ctx, tracking);
 
+    // Contrast-safe dark feathered scrim halo so ultra-thin kickers remain legible over white foam / lightning
+    ctx.save();
+    ctx.shadowColor = 'rgba(0,0,0,0.88)';
+    ctx.shadowBlur = 20 * s;
+    ctx.shadowOffsetY = 2 * s;
+    ctx.globalAlpha = 0.82;
+    ctx.fillStyle = 'rgba(0,0,0,0.72)';
+    drawLines();
+    ctx.restore();
+
     // Subtle soft atmospheric bokeh halo behind the glowing letters
     ctx.save();
     ctx.shadowColor = overlay.tone === 'white' ? 'rgba(255,255,255,0.88)' : palette.glow;
-    ctx.shadowBlur = 32 * s;
+    ctx.shadowBlur = 28 * s;
     ctx.globalAlpha = 0.52;
     ctx.fillStyle = overlay.tone === 'white' ? '#FFFFFF' : palette.top;
     drawLines();
@@ -447,13 +587,13 @@ export async function renderTextOverlayPng(
 
     // Lens-matched cyan-left / warm-orange-right chromatic aberration edges!
     if (useChromatic) {
-      drawChromaticFringes(ctx, drawLines, 3.8 * s, 0.72);
+      drawChromaticFringes(ctx, drawLines, 3.4 * s, 0.68);
     }
 
     // Crisp luminous thin white core
     ctx.save();
     ctx.shadowColor = 'rgba(255,255,255,0.92)';
-    ctx.shadowBlur = 10 * s;
+    ctx.shadowBlur = 9 * s;
     ctx.fillStyle = '#FFFFFF';
     drawLines();
     ctx.restore();
@@ -462,48 +602,78 @@ export async function renderTextOverlayPng(
     return canvas.toDataURL('image/png');
   }
 
-  // 4. BG GIANT NAME — Reference Screenshot 1 ("SAVE ME"):
-  //    Massive towering ultra-condensed crimson/tinted block blended deeply into smoky scene background!
+  // 4. BG GIANT NAME — Oversized 45–80% frame-height architectural display word bleeding beyond frame behind subjects!
   if (overlay.style === 'bg_giant_name') {
     const word = raw.toUpperCase();
-    let px = Math.round(height * 0.62);
+    let px = Math.round(height * 0.72 * Math.min(sizeScale, 2.8));
+    const tracking = Math.round(px * 0.015 + extraTrackingPx);
     ctx.font = `400 ${px}px "Anton", "Bebas Neue", sans-serif`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    setTracking(ctx, Math.round(px * 0.02));
+    setTracking(ctx, tracking);
     const mw = ctx.measureText(word).width;
-    if (mw > width * 0.92 && mw > 0) {
-      px = Math.max(Math.round(height * 0.24), Math.floor(px * ((width * 0.92) / mw)));
+    const maxGiantW = overlay.kineticLayout === 'frame_bleed' || sizeScale > 1.15 ? width * 1.62 : width * 1.16;
+    if (mw > maxGiantW && mw > 0) {
+      px = Math.max(Math.round(height * 0.34), Math.floor(px * (maxGiantW / mw)));
       ctx.font = `400 ${px}px "Anton", "Bebas Neue", sans-serif`;
-      setTracking(ctx, Math.round(px * 0.02));
+      setTracking(ctx, Math.round(px * 0.015 + extraTrackingPx));
     }
 
     ctx.save();
     ctx.translate(cx, cy);
     if (tiltRad !== 0) ctx.rotate(tiltRad);
-    ctx.scale(0.96, 1.32);
+    ctx.scale(0.98, 1.34);
 
-    const g = ctx.createLinearGradient(0, -px * 0.45, 0, px * 0.48);
-    if (overlay.tone === 'crimson') {
-      g.addColorStop(0, 'rgba(185, 22, 22, 0.72)');
-      g.addColorStop(0.55, 'rgba(148, 16, 18, 0.54)');
-      g.addColorStop(1, 'rgba(90, 10, 14, 0.26)');
-    } else if (overlay.tone === 'cyan') {
-      g.addColorStop(0, 'rgba(14, 165, 233, 0.62)');
-      g.addColorStop(1, 'rgba(12, 74, 110, 0.22)');
-    } else if (overlay.tone === 'gold') {
-      g.addColorStop(0, 'rgba(217, 119, 6, 0.64)');
-      g.addColorStop(1, 'rgba(120, 53, 15, 0.22)');
-    } else {
-      g.addColorStop(0, 'rgba(248, 250, 252, 0.44)');
-      g.addColorStop(1, 'rgba(148, 163, 184, 0.14)');
+    // Layered hollow architectural outline echo behind solid giant display word
+    if (overlay.outlineEcho !== false) {
+      ctx.save();
+      ctx.lineWidth = Math.max(1.8, 2.6 * s);
+      ctx.strokeStyle = customHex ? `${customHex}AA` : overlay.tone === 'white' ? 'rgba(255,255,255,0.44)' : `${palette.top}99`;
+      ctx.globalAlpha = baseOpacity * 0.42;
+      ctx.strokeText(word, 0, -px * 0.11);
+      ctx.globalAlpha = baseOpacity * 0.24;
+      ctx.strokeText(word, 0, px * 0.11);
+      ctx.restore();
     }
 
-    // Soft depth-of-field atmospheric bleed so it sits INSIDE the background smoke
-    ctx.shadowColor = overlay.tone === 'crimson' ? 'rgba(220, 38, 38, 0.48)' : palette.glow;
-    ctx.shadowBlur = 34 * s;
+    const g = ctx.createLinearGradient(0, -px * 0.48, 0, px * 0.48);
+    if (customHex) {
+      g.addColorStop(0, `${customHex}EE`);
+      g.addColorStop(0.5, `${customHex}B0`);
+      g.addColorStop(1, `${customHex}3D`);
+    } else if (overlay.tone === 'crimson') {
+      g.addColorStop(0, 'rgba(235, 38, 38, 0.90)');
+      g.addColorStop(0.52, 'rgba(165, 18, 22, 0.68)');
+      g.addColorStop(1, 'rgba(90, 10, 14, 0.26)');
+    } else if (overlay.tone === 'cyan') {
+      g.addColorStop(0, 'rgba(56, 189, 248, 0.86)');
+      g.addColorStop(0.55, 'rgba(14, 116, 168, 0.58)');
+      g.addColorStop(1, 'rgba(12, 74, 110, 0.22)');
+    } else if (overlay.tone === 'gold') {
+      g.addColorStop(0, 'rgba(245, 158, 11, 0.82)');
+      g.addColorStop(1, 'rgba(120, 53, 15, 0.24)');
+    } else {
+      g.addColorStop(0, 'rgba(248, 250, 252, 0.72)');
+      g.addColorStop(1, 'rgba(148, 163, 184, 0.18)');
+    }
+
+    if (useChromatic) {
+      drawChromaticFringes(ctx, () => ctx.fillText(word, 0, 0), 4.0 * s, 0.34 * baseOpacity);
+    }
+
+    // Crisp rim highlight stroke + rich atmospheric fill so giant text reads like motion design
+    ctx.save();
+    ctx.shadowColor = customHex ? `${customHex}88` : overlay.tone === 'crimson' ? 'rgba(220, 38, 38, 0.58)' : palette.glow;
+    ctx.shadowBlur = 30 * s;
     ctx.fillStyle = g;
     ctx.fillText(word, 0, 0);
+    ctx.restore();
+
+    ctx.save();
+    ctx.lineWidth = Math.max(1, 1.3 * s);
+    ctx.strokeStyle = 'rgba(255,255,255,0.22)';
+    ctx.strokeText(word, 0, 0);
+    ctx.restore();
     ctx.restore();
 
     return canvas.toDataURL('image/png');
@@ -638,8 +808,8 @@ export async function renderTextOverlayPng(
     const isChrome = overlay.style === 'chrome_impact';
     const lines = raw.toUpperCase().split('\n').map((l) => l.trim()).filter(Boolean);
 
-    const px = Math.round((isTechnique ? 76 : isChrome ? 92 : 102) * s);
-    const tracking = Math.round((isTechnique ? 12 : isChrome ? 10 : 5) * s);
+    const px = Math.round((isTechnique ? 76 : isChrome ? 92 : 102) * s * Math.min(sizeScale, 2.2));
+    const tracking = Math.round((isTechnique ? 12 : isChrome ? 10 : 5) * s + extraTrackingPx);
     const fontFamily = isTechnique
       ? '"Cormorant Garamond", "Cinzel", serif'
       : isChrome
@@ -651,7 +821,8 @@ export async function renderTextOverlayPng(
     ctx.font = `${fontStyle}${weight} ${px}px ${fontFamily}`;
     setTracking(ctx, tracking);
     const widest = Math.max(...lines.map((l) => ctx.measureText(l).width), 1);
-    const scaleClamp = widest > width * 0.82 ? (width * 0.82) / widest : 1;
+    const maxW = isFrameBleed ? width * 1.4 : width * 0.88;
+    const scaleClamp = widest > maxW ? maxW / widest : 1;
 
     ctx.save();
     ctx.translate(cx, cy);
@@ -901,11 +1072,14 @@ export async function renderTextOverlayPng(
     tracking = 2 * s;
   }
 
-  const fontDecl = `${fontStyle ? fontStyle + ' ' : ''}${weight} ${Math.round(px)}px ${fontFamily}`;
+  const scaledPx = px * Math.min(sizeScale, 2.4);
+  const finalTracking = tracking + extraTrackingPx;
+  const fontDecl = `${fontStyle ? fontStyle + ' ' : ''}${weight} ${Math.round(scaledPx)}px ${fontFamily}`;
   ctx.font = fontDecl;
-  setTracking(ctx, tracking);
+  setTracking(ctx, finalTracking);
   const widest = Math.max(...lines.map((l) => ctx.measureText(l).width), 1);
-  const ratio = widest > width * 0.82 ? (width * 0.82) / widest : 1;
+  const maxW = isFrameBleed ? width * 1.4 : width * 0.86;
+  const ratio = widest > maxW ? maxW / widest : 1;
 
   ctx.save();
   ctx.translate(cx, cy);
@@ -914,9 +1088,9 @@ export async function renderTextOverlayPng(
   ctx.font = fontDecl;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  setTracking(ctx, tracking);
+  setTracking(ctx, finalTracking);
 
-  const lineStep = px * (overlay.style === 'stacked_dialogue' ? 1.16 : 1.12);
+  const lineStep = scaledPx * (overlay.style === 'stacked_dialogue' ? 1.16 : 1.12);
   const firstY = -((lines.length - 1) * lineStep) / 2;
 
   if (useChromatic && overlay.style !== 'clean_dialogue') {
@@ -951,9 +1125,9 @@ export async function renderTextOverlayPng(
       ctx,
       line,
       overlay.accentWord,
-      palette.accent,
+      customHex || palette.accent,
       palette.glow,
-      overlay.tone === 'white' ? '#FFFFFF' : palette.top,
+      customHex || (overlay.tone === 'white' ? '#FFFFFF' : palette.top),
       s
     );
     ctx.restore();

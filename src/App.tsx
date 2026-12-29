@@ -471,9 +471,12 @@ export default function App() {
             ]);
             return { index, pngDataUrl: echoPng, fgPngDataUrl: fgPng };
           }
+          const resolvedOv = ov.style === 'bg_giant_name' && ov.behindSubject === undefined
+            ? { ...ov, behindSubject: true }
+            : ov;
           return {
             index,
-            pngDataUrl: await renderTextOverlayPng(ov, dims.w, dims.h, proj.avatarUrl || DEFAULT_AVATAR_URL),
+            pngDataUrl: await renderTextOverlayPng(resolvedOv, dims.w, dims.h, proj.avatarUrl || DEFAULT_AVATAR_URL),
           };
         })
       );
@@ -1266,6 +1269,7 @@ export default function App() {
           videoIds: chosenIds,
           audioId: project?.audio.mediaId || null,
           style,
+          editingStyle: project?.editingStyle,
           targetDuration: project?.desiredLength || 30,
           theme: project?.theme || '',
           customLyrics,

@@ -1,0 +1,7071 @@
+{
+  "name": "Aggressive Character Showcase Edit",
+  "theme": "Uchiha Character Showcase — Itachi & Sasuke",
+  "desiredLength": 24,
+  "editingStyle": "aggressive_character_showcase",
+  "creativeDirection": {
+    "styleId": "aggressive_character_showcase",
+    "styleName": "Aggressive Character Showcase",
+    "intendedEmotion": "ferocious charisma, iconic presence, and high-impact editorial swagger",
+    "pacingSummary": "Hybrid showcase rhythm: punchy 0.5–0.75s beat-locked action shots anchored by breathing 1.0–2.0s cinematic hero holds.",
+    "narrativeArc": [
+      "Attention-grabbing cold open",
+      "Character identity reveal (giant behind-subject type)",
+      "Rhythmic beat-locked build-up",
+      "First major impact hit (whip / eye-match)",
+      "Escalating action & split-letter intensity",
+      "Climactic showcase sequence (manga split / double-exposure)",
+      "Satisfying integrated resolution"
+    ],
+    "visualConsistency": "Character-aware contrast grading (Itachi crimson/charcoal, Sasuke electric blue/crimson, Madara deep red/black) with layered depth typography.",
+    "transitionIntensity": "aggressive",
+    "effectsStrategy": "Choreographed directional whips, zoom-throughs, selective manga 3-strip panels, eye-matches, double-exposures, chromatic hits, and crisp SFX synced to beats and vocals.",
+    "rules": {
+      "minClipDurSec": 0.42,
+      "maxClipDurSec": 1.98,
+      "targetAvgDurSec": 0.72,
+      "targetHardCutRatio": 0.62,
+      "maxEffectsPerClip": 3,
+      "allowShakeMax": 0.68,
+      "allowZoomMax": 1.28,
+      "speedRampProbability": 0.72,
+      "allowSlowTransitionsInCalm": false,
+      "cutOnlyOnStrongBeats": true,
+      "pauseWeight": 0.52,
+      "aiTransitionBudgetRatio": 0.24,
+      "allowedTransitions": [
+        "cut",
+        "whip_left",
+        "whip_right",
+        "zoom_punch",
+        "depth_push_3d",
+        "manga_split",
+        "iris_portal",
+        "ghost_dissolve",
+        "glitch",
+        "exposure_flash",
+        "impact_bw",
+        "light_leak",
+        "fade"
+      ],
+      "blockedTransitions": [
+        "strobe_finale",
+        "pixel_pop",
+        "vhs_crt"
+      ],
+      "preferredBlueprints": [
+        "character_mask_reveal",
+        "cinematic_zoom_overlay",
+        "rotational_impact",
+        "warp_impact",
+        "double_exposure_flow",
+        "eye_match"
+      ],
+      "colorMood": {
+        "contrastBias": 0.14,
+        "saturationBias": 0.08,
+        "warmthBias": 0.02,
+        "halationBias": 0.3,
+        "vignetteBias": 0.24
+      },
+      "textDensity": "expressive"
+    },
+    "theme": "Uchiha Character Showcase — Itachi & Sasuke",
+    "directorBlueprint": {
+      "openingConcept": "Open on action (handheld) from \"Itachi Uchiha Naruto Shippuden\" @ 2.8s",
+      "narrativeProgression": "Attention-grabbing cold open -> Character identity reveal (giant behind-subject type) -> Rhythmic beat-locked build-up -> First major impact hit (whip / eye-match) -> Escalating action & split-letter intensity -> Climactic showcase sequence (manga split / double-exposure) -> Satisfying integrated resolution",
+      "climaxConcept": "Peak intensity on action (action, intensity=0.865) from \"Sasuke Naruto Shippuden\" @ 70.3s",
+      "endingConcept": "Resolve on action from \"Sasuke Naruto Shippuden\" @ 67.3s into branded outro",
+      "sceneSequencingIntent": [
+        "Prioritize 81/93 usable scenes with distinct dHash fingerprints",
+        "Anchor key transitions to 1 drop(s) and 12 downbeat(s)"
+      ],
+      "groundedInRealScenes": true
+    }
+  },
+  "musicTimeline": {
+    "mediaId": "asset_1b51920ac5",
+    "durationSec": 193.04,
+    "windowStartSec": 15,
+    "windowEndSec": 41,
+    "bpm": 109,
+    "bpmConfidence": 0.37,
+    "beatSec": 0.5505,
+    "dropOffset": 15,
+    "dropRelSec": 2.25,
+    "beats": [
+      {
+        "timeSec": 0.05,
+        "strength": 0.986,
+        "bassEnergy": 0.758,
+        "midEnergy": 0.061,
+        "highEnergy": 0.206,
+        "isDownbeat": true,
+        "isStrongBeat": true,
+        "kind": "downbeat"
+      },
+      {
+        "timeSec": 0.6,
+        "strength": 0.184,
+        "bassEnergy": 0.096,
+        "midEnergy": 0.285,
+        "highEnergy": 0.478,
+        "isDownbeat": false,
+        "isStrongBeat": false,
+        "kind": "beat"
+      },
+      {
+        "timeSec": 1.15,
+        "strength": 0.443,
+        "bassEnergy": 0.017,
+        "midEnergy": 0.87,
+        "highEnergy": 1,
+        "isDownbeat": false,
+        "isStrongBeat": false,
+        "kind": "snare"
+      },
+      {
+        "timeSec": 1.7,
+        "strength": 0.161,
+        "bassEnergy": 0.01,
+        "midEnergy": 0.34,
+        "highEnergy": 0.544,
+        "isDownbeat": false,
+        "isStrongBeat": false,
+        "kind": "beat"
+      },
+      {
+        "timeSec": 2.25,
+        "strength": 1,
+        "bassEnergy": 1,
+        "midEnergy": 0.722,
+        "highEnergy": 0.342,
+        "isDownbeat": true,
+        "isStrongBeat": true,
+        "kind": "downbeat"
+      },
+      {
+        "timeSec": 2.8,
+        "strength": 0.56,
+        "bassEnergy": 0.767,
+        "midEnergy": 0.473,
+        "highEnergy": 0.468,
+        "isDownbeat": false,
+        "isStrongBeat": true,
+        "kind": "kick"
+      },
+      {
+        "timeSec": 3.35,
+        "strength": 0.465,
+        "bassEnergy": 0.022,
+        "midEnergy": 0.596,
+        "highEnergy": 1,
+        "isDownbeat": false,
+        "isStrongBeat": false,
+        "kind": "snare"
+      },
+      {
+        "timeSec": 3.9,
+        "strength": 1,
+        "bassEnergy": 1,
+        "midEnergy": 0.406,
+        "highEnergy": 0.586,
+        "isDownbeat": false,
+        "isStrongBeat": true,
+        "kind": "kick"
+      },
+      {
+        "timeSec": 4.45,
+        "strength": 0.469,
+        "bassEnergy": 0.685,
+        "midEnergy": 0.221,
+        "highEnergy": 0.341,
+        "isDownbeat": true,
+        "isStrongBeat": true,
+        "kind": "downbeat"
+      },
+      {
+        "timeSec": 5,
+        "strength": 0.178,
+        "bassEnergy": 0.025,
+        "midEnergy": 0.405,
+        "highEnergy": 0.573,
+        "isDownbeat": false,
+        "isStrongBeat": false,
+        "kind": "beat"
+      },
+      {
+        "timeSec": 5.55,
+        "strength": 0.106,
+        "bassEnergy": 0.009,
+        "midEnergy": 0.204,
+        "highEnergy": 0.408,
+        "isDownbeat": false,
+        "isStrongBeat": false,
+        "kind": "beat"
+      },
+      {
+        "timeSec": 6.1,
+        "strength": 0.135,
+        "bassEnergy": 0.01,
+        "midEnergy": 0.34,
+        "highEnergy": 0.477,
+        "isDownbeat": false,
+        "isStrongBeat": false,
+        "kind": "beat"
+      },
+      {
+        "timeSec": 6.65,
+        "strength": 0.735,
+        "bassEnergy": 0.962,
+        "midEnergy": 0.857,
+        "highEnergy": 0.621,
+        "isDownbeat": true,
+        "isStrongBeat": true,
+        "kind": "downbeat"
+      },
+      {
+        "timeSec": 7.2,
+        "strength": 0.483,
+        "bassEnergy": 0.603,
+        "midEnergy": 0.473,
+        "highEnergy": 0.478,
+        "isDownbeat": false,
+        "isStrongBeat": true,
+        "kind": "strong"
+      },
+      {
+        "timeSec": 7.75,
+        "strength": 0.218,
+        "bassEnergy": 0.062,
+        "midEnergy": 0.707,
+        "highEnergy": 0.53,
+        "isDownbeat": false,
+        "isStrongBeat": false,
+        "kind": "beat"
+      },
+      {
+        "timeSec": 8.3,
+        "strength": 0.626,
+        "bassEnergy": 1,
+        "midEnergy": 0.117,
+        "highEnergy": 0.057,
+        "isDownbeat": false,
+        "isStrongBeat": true,
+        "kind": "kick"
+      },
+      {
+        "timeSec": 8.85,
+        "strength": 0.506,
+        "bassEnergy": 0.562,
+        "midEnergy": 0.704,
+        "highEnergy": 0.506,
+        "isDownbeat": true,
+        "isStrongBeat": true,
+        "kind": "downbeat"
+      },
+      {
+        "timeSec": 9.4,
+        "strength": 0.274,
+        "bassEnergy": 0.076,
+        "midEnergy": 0.623,
+        "highEnergy": 0.656,
+        "isDownbeat": false,
+        "isStrongBeat": false,
+        "kind": "beat"
+      },
+      {
+        "timeSec": 9.95,
+        "strength": 0.225,
+        "bassEnergy": 0.049,
+        "midEnergy": 0.344,
+        "highEnergy": 0.379,
+        "isDownbeat": false,
+        "isStrongBeat": false,
+        "kind": "beat"
+      },
+      {
+        "timeSec": 10.5,
+        "strength": 0.163,
+        "bassEnergy": 0.013,
+        "midEnergy": 0.246,
+        "highEnergy": 0.566,
+        "isDownbeat": false,
+        "isStrongBeat": false,
+        "kind": "beat"
+      },
+      {
+        "timeSec": 11.05,
+        "strength": 0.743,
+        "bassEnergy": 0.989,
+        "midEnergy": 0.378,
+        "highEnergy": 0.403,
+        "isDownbeat": true,
+        "isStrongBeat": true,
+        "kind": "downbeat"
+      },
+      {
+        "timeSec": 11.6,
+        "strength": 0.557,
+        "bassEnergy": 0.464,
+        "midEnergy": 0.606,
+        "highEnergy": 0.86,
+        "isDownbeat": false,
+        "isStrongBeat": true,
+        "kind": "snare"
+      },
+      {
+        "timeSec": 12.15,
+        "strength": 0.189,
+        "bassEnergy": 0.059,
+        "midEnergy": 0.529,
+        "highEnergy": 0.514,
+        "isDownbeat": false,
+        "isStrongBeat": false,
+        "kind": "beat"
+      },
+      {
+        "timeSec": 12.7,
+        "strength": 0.682,
+        "bassEnergy": 1,
+        "midEnergy": 0.21,
+        "highEnergy": 0.365,
+        "isDownbeat": false,
+        "isStrongBeat": true,
+        "kind": "kick"
+      },
+      {
+        "timeSec": 13.25,
+        "strength": 0.34,
+        "bassEnergy": 0.401,
+        "midEnergy": 0.385,
+        "highEnergy": 0.504,
+        "isDownbeat": true,
+        "isStrongBeat": true,
+        "kind": "downbeat"
+      },
+      {
+        "timeSec": 13.8,
+        "strength": 0.422,
+        "bassEnergy": 0.095,
+        "midEnergy": 0.593,
+        "highEnergy": 1,
+        "isDownbeat": false,
+        "isStrongBeat": false,
+        "kind": "snare"
+      },
+      {
+        "timeSec": 14.375,
+        "strength": 0.231,
+        "bassEnergy": 0.062,
+        "midEnergy": 0.934,
+        "highEnergy": 0.728,
+        "isDownbeat": false,
+        "isStrongBeat": false,
+        "kind": "snare"
+      },
+      {
+        "timeSec": 14.925,
+        "strength": 0.075,
+        "bassEnergy": 0.017,
+        "midEnergy": 0.208,
+        "highEnergy": 0.203,
+        "isDownbeat": false,
+        "isStrongBeat": false,
+        "kind": "beat"
+      },
+      {
+        "timeSec": 15.475,
+        "strength": 0.663,
+        "bassEnergy": 0.872,
+        "midEnergy": 0.549,
+        "highEnergy": 0.699,
+        "isDownbeat": true,
+        "isStrongBeat": true,
+        "kind": "downbeat"
+      },
+      {
+        "timeSec": 16.025,
+        "strength": 0.344,
+        "bassEnergy": 0.266,
+        "midEnergy": 0.403,
+        "highEnergy": 0.871,
+        "isDownbeat": false,
+        "isStrongBeat": false,
+        "kind": "snare"
+      },
+      {
+        "timeSec": 16.575,
+        "strength": 0.059,
+        "bassEnergy": 0.05,
+        "midEnergy": 0.118,
+        "highEnergy": 0.147,
+        "isDownbeat": false,
+        "isStrongBeat": false,
+        "kind": "beat"
+      },
+      {
+        "timeSec": 17.125,
+        "strength": 0.723,
+        "bassEnergy": 0.941,
+        "midEnergy": 0.617,
+        "highEnergy": 0.203,
+        "isDownbeat": false,
+        "isStrongBeat": true,
+        "kind": "kick"
+      },
+      {
+        "timeSec": 17.675,
+        "strength": 0.314,
+        "bassEnergy": 0.194,
+        "midEnergy": 0.39,
+        "highEnergy": 0.78,
+        "isDownbeat": true,
+        "isStrongBeat": true,
+        "kind": "downbeat"
+      },
+      {
+        "timeSec": 18.225,
+        "strength": 0.337,
+        "bassEnergy": 0.071,
+        "midEnergy": 0.444,
+        "highEnergy": 0.537,
+        "isDownbeat": false,
+        "isStrongBeat": false,
+        "kind": "beat"
+      },
+      {
+        "timeSec": 18.775,
+        "strength": 0.341,
+        "bassEnergy": 0.058,
+        "midEnergy": 0.434,
+        "highEnergy": 1,
+        "isDownbeat": false,
+        "isStrongBeat": false,
+        "kind": "snare"
+      },
+      {
+        "timeSec": 19.325,
+        "strength": 0.848,
+        "bassEnergy": 0.381,
+        "midEnergy": 0.236,
+        "highEnergy": 0.594,
+        "isDownbeat": false,
+        "isStrongBeat": true,
+        "kind": "strong"
+      },
+      {
+        "timeSec": 19.875,
+        "strength": 0.593,
+        "bassEnergy": 0.802,
+        "midEnergy": 0.272,
+        "highEnergy": 0.45,
+        "isDownbeat": true,
+        "isStrongBeat": true,
+        "kind": "downbeat"
+      },
+      {
+        "timeSec": 20.425,
+        "strength": 0.426,
+        "bassEnergy": 0.103,
+        "midEnergy": 0.568,
+        "highEnergy": 1,
+        "isDownbeat": false,
+        "isStrongBeat": false,
+        "kind": "snare"
+      },
+      {
+        "timeSec": 20.975,
+        "strength": 1,
+        "bassEnergy": 1,
+        "midEnergy": 0.662,
+        "highEnergy": 0.609,
+        "isDownbeat": false,
+        "isStrongBeat": true,
+        "kind": "kick"
+      },
+      {
+        "timeSec": 21.525,
+        "strength": 0.565,
+        "bassEnergy": 0.744,
+        "midEnergy": 0.806,
+        "highEnergy": 0.496,
+        "isDownbeat": false,
+        "isStrongBeat": true,
+        "kind": "kick"
+      },
+      {
+        "timeSec": 22.075,
+        "strength": 0.232,
+        "bassEnergy": 0.045,
+        "midEnergy": 0.89,
+        "highEnergy": 0.681,
+        "isDownbeat": true,
+        "isStrongBeat": true,
+        "kind": "downbeat"
+      },
+      {
+        "timeSec": 22.625,
+        "strength": 0.39,
+        "bassEnergy": 0.055,
+        "midEnergy": 1,
+        "highEnergy": 1,
+        "isDownbeat": false,
+        "isStrongBeat": false,
+        "kind": "snare"
+      },
+      {
+        "timeSec": 23.175,
+        "strength": 0.125,
+        "bassEnergy": 0.04,
+        "midEnergy": 0.417,
+        "highEnergy": 0.367,
+        "isDownbeat": false,
+        "isStrongBeat": false,
+        "kind": "beat"
+      },
+      {
+        "timeSec": 23.725,
+        "strength": 1,
+        "bassEnergy": 1,
+        "midEnergy": 0.634,
+        "highEnergy": 0.403,
+        "isDownbeat": false,
+        "isStrongBeat": true,
+        "kind": "kick"
+      },
+      {
+        "timeSec": 24.275,
+        "strength": 0.468,
+        "bassEnergy": 0.722,
+        "midEnergy": 0.305,
+        "highEnergy": 0.269,
+        "isDownbeat": true,
+        "isStrongBeat": true,
+        "kind": "downbeat"
+      },
+      {
+        "timeSec": 24.825,
+        "strength": 0.33,
+        "bassEnergy": 0.062,
+        "midEnergy": 0.211,
+        "highEnergy": 0.734,
+        "isDownbeat": false,
+        "isStrongBeat": false,
+        "kind": "snare"
+      },
+      {
+        "timeSec": 25.375,
+        "strength": 0.731,
+        "bassEnergy": 0.994,
+        "midEnergy": 0.273,
+        "highEnergy": 0.282,
+        "isDownbeat": false,
+        "isStrongBeat": true,
+        "kind": "kick"
+      },
+      {
+        "timeSec": 25.925,
+        "strength": 0.455,
+        "bassEnergy": 0.608,
+        "midEnergy": 0.277,
+        "highEnergy": 0.395,
+        "isDownbeat": false,
+        "isStrongBeat": false,
+        "kind": "beat"
+      }
+    ],
+    "downbeats": [
+      0.05,
+      2.25,
+      4.45,
+      6.65,
+      8.85,
+      11.05,
+      13.25,
+      15.475,
+      17.675,
+      19.875,
+      22.075,
+      24.275
+    ],
+    "strongBeats": [
+      0.05,
+      2.25,
+      2.8,
+      3.9,
+      4.45,
+      6.65,
+      7.2,
+      8.3,
+      8.85,
+      11.05,
+      11.6,
+      12.7,
+      13.25,
+      15.475,
+      17.125,
+      17.675,
+      19.325,
+      19.875,
+      20.975,
+      21.525,
+      22.075,
+      23.725,
+      24.275,
+      25.375
+    ],
+    "drops": [
+      2.25
+    ],
+    "pauses": [
+      {
+        "startSec": 1.23,
+        "endSec": 1.75,
+        "durationSec": 0.52
+      },
+      {
+        "startSec": 1.8,
+        "endSec": 2.23,
+        "durationSec": 0.43
+      },
+      {
+        "startSec": 3.38,
+        "endSec": 3.83,
+        "durationSec": 0.45
+      },
+      {
+        "startSec": 5.5,
+        "endSec": 5.95,
+        "durationSec": 0.45
+      },
+      {
+        "startSec": 6.1,
+        "endSec": 6.53,
+        "durationSec": 0.42
+      },
+      {
+        "startSec": 10.33,
+        "endSec": 10.78,
+        "durationSec": 0.45
+      },
+      {
+        "startSec": 14.75,
+        "endSec": 15.08,
+        "durationSec": 0.33
+      },
+      {
+        "startSec": 18.88,
+        "endSec": 19.2,
+        "durationSec": 0.33
+      },
+      {
+        "startSec": 20.7,
+        "endSec": 20.98,
+        "durationSec": 0.27
+      },
+      {
+        "startSec": 23.18,
+        "endSec": 23.6,
+        "durationSec": 0.43
+      }
+    ],
+    "vocalRanges": [
+      {
+        "startSec": 6.32,
+        "endSec": 24.04,
+        "source": "transcript"
+      }
+    ],
+    "instrumentalRanges": [
+      {
+        "startSec": 0,
+        "endSec": 6.32
+      },
+      {
+        "startSec": 24.04,
+        "endSec": 26
+      }
+    ],
+    "changePoints": [
+      2,
+      6,
+      9.75,
+      15,
+      19.25,
+      23.5
+    ],
+    "sections": [
+      {
+        "id": "sec_01",
+        "kind": "intro",
+        "startSec": 0,
+        "endSec": 2.6,
+        "durationSec": 2.6,
+        "avgEnergy": 0.262,
+        "peakEnergy": 0.644,
+        "vocalLikely": true,
+        "suggestedPacing": "slow",
+        "description": "Establishing musical intro"
+      },
+      {
+        "id": "sec_02",
+        "kind": "breakdown",
+        "startSec": 2.6,
+        "endSec": 7.8,
+        "durationSec": 5.2,
+        "avgEnergy": 0.323,
+        "peakEnergy": 0.677,
+        "vocalLikely": true,
+        "suggestedPacing": "slow",
+        "description": "Low-energy breakdown / breather pocket"
+      },
+      {
+        "id": "sec_03",
+        "kind": "chorus",
+        "startSec": 7.8,
+        "endSec": 10.4,
+        "durationSec": 2.6,
+        "avgEnergy": 0.387,
+        "peakEnergy": 0.619,
+        "vocalLikely": true,
+        "suggestedPacing": "fast",
+        "description": "Sustained high-energy chorus"
+      },
+      {
+        "id": "sec_04",
+        "kind": "breakdown",
+        "startSec": 10.4,
+        "endSec": 15.6,
+        "durationSec": 5.2,
+        "avgEnergy": 0.414,
+        "peakEnergy": 0.71,
+        "vocalLikely": true,
+        "suggestedPacing": "slow",
+        "description": "Low-energy breakdown / breather pocket"
+      },
+      {
+        "id": "sec_05",
+        "kind": "climax",
+        "startSec": 15.6,
+        "endSec": 18.2,
+        "durationSec": 2.6,
+        "avgEnergy": 0.388,
+        "peakEnergy": 0.572,
+        "vocalLikely": true,
+        "suggestedPacing": "burst",
+        "description": "High-intensity climax section"
+      },
+      {
+        "id": "sec_06",
+        "kind": "breakdown",
+        "startSec": 18.2,
+        "endSec": 26,
+        "durationSec": 7.8,
+        "avgEnergy": 0.401,
+        "peakEnergy": 0.708,
+        "vocalLikely": true,
+        "suggestedPacing": "slow",
+        "description": "Low-energy breakdown / breather pocket"
+      }
+    ],
+    "energyCurve": [
+      {
+        "t": 0,
+        "rms": 0.305,
+        "low": 0.501,
+        "mid": 0.119,
+        "high": 0.136
+      },
+      {
+        "t": 0.25,
+        "rms": 0.257,
+        "low": 0.386,
+        "mid": 0.13,
+        "high": 0.153
+      },
+      {
+        "t": 0.5,
+        "rms": 0.169,
+        "low": 0.056,
+        "mid": 0.26,
+        "high": 0.298
+      },
+      {
+        "t": 0.75,
+        "rms": 0.204,
+        "low": 0.027,
+        "mid": 0.367,
+        "high": 0.371
+      },
+      {
+        "t": 1,
+        "rms": 0.236,
+        "low": 0.014,
+        "mid": 0.448,
+        "high": 0.43
+      },
+      {
+        "t": 1.25,
+        "rms": 0.099,
+        "low": 0.007,
+        "mid": 0.198,
+        "high": 0.157
+      },
+      {
+        "t": 1.5,
+        "rms": 0.139,
+        "low": 0.009,
+        "mid": 0.248,
+        "high": 0.281
+      },
+      {
+        "t": 1.75,
+        "rms": 0.166,
+        "low": 0.009,
+        "mid": 0.269,
+        "high": 0.391
+      },
+      {
+        "t": 2,
+        "rms": 0.076,
+        "low": 0.027,
+        "mid": 0.107,
+        "high": 0.145
+      },
+      {
+        "t": 2.25,
+        "rms": 0.644,
+        "low": 0.908,
+        "mid": 0.475,
+        "high": 0.257
+      },
+      {
+        "t": 2.5,
+        "rms": 0.586,
+        "low": 0.856,
+        "mid": 0.394,
+        "high": 0.23
+      },
+      {
+        "t": 2.75,
+        "rms": 0.472,
+        "low": 0.597,
+        "mid": 0.38,
+        "high": 0.313
+      },
+      {
+        "t": 3,
+        "rms": 0.268,
+        "low": 0.285,
+        "mid": 0.252,
+        "high": 0.254
+      },
+      {
+        "t": 3.25,
+        "rms": 0.197,
+        "low": 0.019,
+        "mid": 0.365,
+        "high": 0.354
+      },
+      {
+        "t": 3.5,
+        "rms": 0.076,
+        "low": 0.009,
+        "mid": 0.149,
+        "high": 0.117
+      },
+      {
+        "t": 3.75,
+        "rms": 0.43,
+        "low": 0.537,
+        "mid": 0.33,
+        "high": 0.332
+      },
+      {
+        "t": 4,
+        "rms": 0.529,
+        "low": 0.941,
+        "mid": 0.154,
+        "high": 0.137
+      },
+      {
+        "t": 4.25,
+        "rms": 0.431,
+        "low": 0.728,
+        "mid": 0.138,
+        "high": 0.192
+      },
+      {
+        "t": 4.5,
+        "rms": 0.301,
+        "low": 0.44,
+        "mid": 0.142,
+        "high": 0.231
+      },
+      {
+        "t": 4.75,
+        "rms": 0.173,
+        "low": 0.088,
+        "mid": 0.223,
+        "high": 0.306
+      },
+      {
+        "t": 5,
+        "rms": 0.213,
+        "low": 0.027,
+        "mid": 0.378,
+        "high": 0.398
+      },
+      {
+        "t": 5.25,
+        "rms": 0.217,
+        "low": 0.015,
+        "mid": 0.397,
+        "high": 0.416
+      },
+      {
+        "t": 5.5,
+        "rms": 0.112,
+        "low": 0.007,
+        "mid": 0.22,
+        "high": 0.186
+      },
+      {
+        "t": 5.75,
+        "rms": 0.164,
+        "low": 0.009,
+        "mid": 0.299,
+        "high": 0.32
+      },
+      {
+        "t": 6,
+        "rms": 0.191,
+        "low": 0.009,
+        "mid": 0.357,
+        "high": 0.364
+      },
+      {
+        "t": 6.25,
+        "rms": 0.076,
+        "low": 0.009,
+        "mid": 0.121,
+        "high": 0.171
+      },
+      {
+        "t": 6.5,
+        "rms": 0.652,
+        "low": 0.763,
+        "mid": 0.64,
+        "high": 0.381
+      },
+      {
+        "t": 6.75,
+        "rms": 0.677,
+        "low": 0.865,
+        "mid": 0.588,
+        "high": 0.343
+      },
+      {
+        "t": 7,
+        "rms": 0.573,
+        "low": 0.611,
+        "mid": 0.532,
+        "high": 0.547
+      },
+      {
+        "t": 7.25,
+        "rms": 0.479,
+        "low": 0.324,
+        "mid": 0.672,
+        "high": 0.526
+      },
+      {
+        "t": 7.5,
+        "rms": 0.33,
+        "low": 0.063,
+        "mid": 0.636,
+        "high": 0.464
+      },
+      {
+        "t": 7.75,
+        "rms": 0.232,
+        "low": 0.057,
+        "mid": 0.428,
+        "high": 0.33
+      },
+      {
+        "t": 8,
+        "rms": 0.46,
+        "low": 0.388,
+        "mid": 0.575,
+        "high": 0.435
+      },
+      {
+        "t": 8.25,
+        "rms": 0.523,
+        "low": 0.936,
+        "mid": 0.155,
+        "high": 0.116
+      },
+      {
+        "t": 8.5,
+        "rms": 0.619,
+        "low": 0.738,
+        "mid": 0.562,
+        "high": 0.412
+      },
+      {
+        "t": 8.75,
+        "rms": 0.475,
+        "low": 0.463,
+        "mid": 0.57,
+        "high": 0.329
+      },
+      {
+        "t": 9,
+        "rms": 0.309,
+        "low": 0.144,
+        "mid": 0.533,
+        "high": 0.324
+      },
+      {
+        "t": 9.25,
+        "rms": 0.357,
+        "low": 0.061,
+        "mid": 0.685,
+        "high": 0.525
+      },
+      {
+        "t": 9.5,
+        "rms": 0.342,
+        "low": 0.042,
+        "mid": 0.727,
+        "high": 0.414
+      },
+      {
+        "t": 9.75,
+        "rms": 0.293,
+        "low": 0.036,
+        "mid": 0.617,
+        "high": 0.365
+      },
+      {
+        "t": 10,
+        "rms": 0.309,
+        "low": 0.055,
+        "mid": 0.666,
+        "high": 0.31
+      },
+      {
+        "t": 10.25,
+        "rms": 0.183,
+        "low": 0.02,
+        "mid": 0.351,
+        "high": 0.3
+      },
+      {
+        "t": 10.5,
+        "rms": 0.106,
+        "low": 0.011,
+        "mid": 0.206,
+        "high": 0.168
+      },
+      {
+        "t": 10.75,
+        "rms": 0.542,
+        "low": 0.601,
+        "mid": 0.575,
+        "high": 0.323
+      },
+      {
+        "t": 11,
+        "rms": 0.69,
+        "low": 0.849,
+        "mid": 0.675,
+        "high": 0.296
+      },
+      {
+        "t": 11.25,
+        "rms": 0.545,
+        "low": 0.655,
+        "mid": 0.489,
+        "high": 0.355
+      },
+      {
+        "t": 11.5,
+        "rms": 0.479,
+        "low": 0.377,
+        "mid": 0.608,
+        "high": 0.505
+      },
+      {
+        "t": 11.75,
+        "rms": 0.281,
+        "low": 0.071,
+        "mid": 0.452,
+        "high": 0.519
+      },
+      {
+        "t": 12,
+        "rms": 0.201,
+        "low": 0.047,
+        "mid": 0.367,
+        "high": 0.298
+      },
+      {
+        "t": 12.25,
+        "rms": 0.368,
+        "low": 0.297,
+        "mid": 0.497,
+        "high": 0.315
+      },
+      {
+        "t": 12.5,
+        "rms": 0.525,
+        "low": 0.939,
+        "mid": 0.158,
+        "high": 0.115
+      },
+      {
+        "t": 12.75,
+        "rms": 0.606,
+        "low": 0.781,
+        "mid": 0.538,
+        "high": 0.271
+      },
+      {
+        "t": 13,
+        "rms": 0.539,
+        "low": 0.51,
+        "mid": 0.659,
+        "high": 0.39
+      },
+      {
+        "t": 13.25,
+        "rms": 0.34,
+        "low": 0.188,
+        "mid": 0.559,
+        "high": 0.335
+      },
+      {
+        "t": 13.5,
+        "rms": 0.277,
+        "low": 0.047,
+        "mid": 0.545,
+        "high": 0.385
+      },
+      {
+        "t": 13.75,
+        "rms": 0.327,
+        "low": 0.067,
+        "mid": 0.636,
+        "high": 0.439
+      },
+      {
+        "t": 14,
+        "rms": 0.324,
+        "low": 0.054,
+        "mid": 0.614,
+        "high": 0.499
+      },
+      {
+        "t": 14.25,
+        "rms": 0.371,
+        "low": 0.057,
+        "mid": 0.759,
+        "high": 0.478
+      },
+      {
+        "t": 14.5,
+        "rms": 0.317,
+        "low": 0.039,
+        "mid": 0.698,
+        "high": 0.342
+      },
+      {
+        "t": 14.75,
+        "rms": 0.129,
+        "low": 0.017,
+        "mid": 0.267,
+        "high": 0.163
+      },
+      {
+        "t": 15,
+        "rms": 0.479,
+        "low": 0.51,
+        "mid": 0.497,
+        "high": 0.363
+      },
+      {
+        "t": 15.25,
+        "rms": 0.71,
+        "low": 0.854,
+        "mid": 0.668,
+        "high": 0.409
+      },
+      {
+        "t": 15.5,
+        "rms": 0.52,
+        "low": 0.685,
+        "mid": 0.407,
+        "high": 0.29
+      },
+      {
+        "t": 15.75,
+        "rms": 0.499,
+        "low": 0.428,
+        "mid": 0.539,
+        "high": 0.615
+      },
+      {
+        "t": 16,
+        "rms": 0.319,
+        "low": 0.103,
+        "mid": 0.502,
+        "high": 0.549
+      },
+      {
+        "t": 16.25,
+        "rms": 0.252,
+        "low": 0.052,
+        "mid": 0.448,
+        "high": 0.417
+      },
+      {
+        "t": 16.5,
+        "rms": 0.266,
+        "low": 0.151,
+        "mid": 0.474,
+        "high": 0.178
+      },
+      {
+        "t": 16.75,
+        "rms": 0.525,
+        "low": 0.934,
+        "mid": 0.155,
+        "high": 0.133
+      },
+      {
+        "t": 17,
+        "rms": 0.572,
+        "low": 0.84,
+        "mid": 0.395,
+        "high": 0.193
+      },
+      {
+        "t": 17.25,
+        "rms": 0.533,
+        "low": 0.552,
+        "mid": 0.612,
+        "high": 0.333
+      },
+      {
+        "t": 17.5,
+        "rms": 0.325,
+        "low": 0.219,
+        "mid": 0.482,
+        "high": 0.312
+      },
+      {
+        "t": 17.75,
+        "rms": 0.317,
+        "low": 0.042,
+        "mid": 0.679,
+        "high": 0.366
+      },
+      {
+        "t": 18,
+        "rms": 0.273,
+        "low": 0.05,
+        "mid": 0.543,
+        "high": 0.359
+      },
+      {
+        "t": 18.25,
+        "rms": 0.347,
+        "low": 0.051,
+        "mid": 0.702,
+        "high": 0.468
+      },
+      {
+        "t": 18.5,
+        "rms": 0.268,
+        "low": 0.05,
+        "mid": 0.567,
+        "high": 0.287
+      },
+      {
+        "t": 18.75,
+        "rms": 0.222,
+        "low": 0.028,
+        "mid": 0.416,
+        "high": 0.372
+      },
+      {
+        "t": 19,
+        "rms": 0.175,
+        "low": 0.024,
+        "mid": 0.307,
+        "high": 0.327
+      },
+      {
+        "t": 19.25,
+        "rms": 0.412,
+        "low": 0.367,
+        "mid": 0.528,
+        "high": 0.31
+      },
+      {
+        "t": 19.5,
+        "rms": 0.708,
+        "low": 0.862,
+        "mid": 0.688,
+        "high": 0.334
+      },
+      {
+        "t": 19.75,
+        "rms": 0.57,
+        "low": 0.713,
+        "mid": 0.538,
+        "high": 0.25
+      },
+      {
+        "t": 20,
+        "rms": 0.422,
+        "low": 0.461,
+        "mid": 0.432,
+        "high": 0.299
+      },
+      {
+        "t": 20.25,
+        "rms": 0.344,
+        "low": 0.142,
+        "mid": 0.577,
+        "high": 0.442
+      },
+      {
+        "t": 20.5,
+        "rms": 0.177,
+        "low": 0.034,
+        "mid": 0.343,
+        "high": 0.242
+      },
+      {
+        "t": 20.75,
+        "rms": 0.134,
+        "low": 0.04,
+        "mid": 0.226,
+        "high": 0.209
+      },
+      {
+        "t": 21,
+        "rms": 0.557,
+        "low": 0.905,
+        "mid": 0.297,
+        "high": 0.122
+      },
+      {
+        "t": 21.25,
+        "rms": 0.65,
+        "low": 0.839,
+        "mid": 0.608,
+        "high": 0.225
+      },
+      {
+        "t": 21.5,
+        "rms": 0.567,
+        "low": 0.575,
+        "mid": 0.65,
+        "high": 0.386
+      },
+      {
+        "t": 21.75,
+        "rms": 0.404,
+        "low": 0.273,
+        "mid": 0.621,
+        "high": 0.345
+      },
+      {
+        "t": 22,
+        "rms": 0.319,
+        "low": 0.038,
+        "mid": 0.661,
+        "high": 0.425
+      },
+      {
+        "t": 22.25,
+        "rms": 0.278,
+        "low": 0.048,
+        "mid": 0.524,
+        "high": 0.429
+      },
+      {
+        "t": 22.5,
+        "rms": 0.356,
+        "low": 0.037,
+        "mid": 0.715,
+        "high": 0.53
+      },
+      {
+        "t": 22.75,
+        "rms": 0.347,
+        "low": 0.042,
+        "mid": 0.739,
+        "high": 0.424
+      },
+      {
+        "t": 23,
+        "rms": 0.264,
+        "low": 0.038,
+        "mid": 0.579,
+        "high": 0.27
+      },
+      {
+        "t": 23.25,
+        "rms": 0.147,
+        "low": 0.02,
+        "mid": 0.302,
+        "high": 0.191
+      },
+      {
+        "t": 23.5,
+        "rms": 0.331,
+        "low": 0.278,
+        "mid": 0.438,
+        "high": 0.269
+      },
+      {
+        "t": 23.75,
+        "rms": 0.671,
+        "low": 0.884,
+        "mid": 0.568,
+        "high": 0.297
+      },
+      {
+        "t": 24,
+        "rms": 0.603,
+        "low": 0.77,
+        "mid": 0.544,
+        "high": 0.269
+      },
+      {
+        "t": 24.25,
+        "rms": 0.395,
+        "low": 0.508,
+        "mid": 0.308,
+        "high": 0.257
+      },
+      {
+        "t": 24.5,
+        "rms": 0.214,
+        "low": 0.173,
+        "mid": 0.277,
+        "high": 0.204
+      },
+      {
+        "t": 24.75,
+        "rms": 0.229,
+        "low": 0.051,
+        "mid": 0.416,
+        "high": 0.349
+      },
+      {
+        "t": 25,
+        "rms": 0.203,
+        "low": 0.046,
+        "mid": 0.416,
+        "high": 0.218
+      },
+      {
+        "t": 25.25,
+        "rms": 0.589,
+        "low": 0.787,
+        "mid": 0.473,
+        "high": 0.279
+      },
+      {
+        "t": 25.5,
+        "rms": 0.603,
+        "low": 0.87,
+        "mid": 0.383,
+        "high": 0.305
+      },
+      {
+        "t": 25.75,
+        "rms": 0.53,
+        "low": 0.629,
+        "mid": 0.529,
+        "high": 0.267
+      }
+    ],
+    "analysisSource": "ffmpeg_triband"
+  },
+  "sceneCount": 93,
+  "clips": [
+    {
+      "id": "intel_aggressive_character_showcase_0_f38d",
+      "mediaId": "asset_f19be07400",
+      "shotId": "asset_f19be07400_s01",
+      "shotType": "wide",
+      "phase": "opening",
+      "beatTime": 0,
+      "label": "wide pan_right",
+      "sourceStart": 0.29,
+      "sourceEnd": 1.478,
+      "speed": 1,
+      "velocityCurve": "flat",
+      "transitionIn": "cut",
+      "transitionDuration": 0.08,
+      "shake": 0,
+      "cutInZoom": 1,
+      "cutoutMode": "none",
+      "nodes": [],
+      "brightnessLift": 0,
+      "blackCard": false,
+      "muted": true,
+      "volume": 0,
+      "editingPurpose": "establish world, tone & subject",
+      "musicalRef": "intro:downbeat@0.05s",
+      "motionMatchNote": "opener cam=pan_right peak@92%",
+      "boundaryValidated": true,
+      "narrativeAct": "OPENING",
+      "transitionTier": "hard_cut",
+      "characterPalette": "sasuke",
+      "compositionTemplate": "cinematic_reveal",
+      "atmosphere": "none"
+    },
+    {
+      "id": "intel_aggressive_character_showcase_1_2c98",
+      "mediaId": "asset_b1af8ac179",
+      "shotId": "asset_b1af8ac179_s04",
+      "shotType": "action",
+      "phase": "opening",
+      "beatTime": 1.188,
+      "label": "Breather Hold",
+      "sourceStart": 6.602,
+      "sourceEnd": 8.085,
+      "speed": 0.92,
+      "velocityCurve": "flat",
+      "transitionIn": "cut",
+      "transitionDuration": 0.08,
+      "shake": 0,
+      "cutInZoom": 1,
+      "cutoutMode": "none",
+      "nodes": [],
+      "brightnessLift": 0.15,
+      "blackCard": false,
+      "muted": true,
+      "volume": 0,
+      "editingPurpose": "establish world, tone & subject",
+      "musicalRef": "intro:snare@1.15s",
+      "motionMatchNote": "dirΔ=16° lumaΔ=96 cam=pan_right->handheld",
+      "boundaryValidated": true,
+      "narrativeAct": "OPENING",
+      "transitionTier": "hard_cut",
+      "adjacentCompatibility": 0.684,
+      "transitionReason": "clean hard cut (wide→medium, lumaΔ=102)",
+      "characterPalette": "itachi",
+      "compositionTemplate": "giant_typography",
+      "atmosphere": "none"
+    },
+    {
+      "id": "intel_card_2_5a51",
+      "mediaId": "asset_b1af8ac179",
+      "shotId": "card_3",
+      "shotType": "wide",
+      "phase": "breather",
+      "beatTime": 2.8,
+      "label": "Black Intertitle",
+      "sourceStart": 0,
+      "sourceEnd": 0.85,
+      "speed": 1,
+      "velocityCurve": "flat",
+      "transitionIn": "cut",
+      "transitionDuration": 0.08,
+      "shake": 0,
+      "cutInZoom": 1,
+      "brightnessLift": 0,
+      "blackCard": true,
+      "muted": true,
+      "volume": 0,
+      "editingPurpose": "intentional dramatic intertitle pause before act shift",
+      "musicalRef": "breakdown:pause",
+      "boundaryValidated": true,
+      "transitionTier": "hard_cut",
+      "nodes": []
+    },
+    {
+      "id": "intel_aggressive_character_showcase_3_b1c6",
+      "mediaId": "asset_f19be07400",
+      "shotId": "asset_f19be07400_s55",
+      "shotType": "reaction",
+      "phase": "dialogue",
+      "beatTime": 3.65,
+      "label": "Breather Hold",
+      "sourceStart": 61.608,
+      "sourceEnd": 62.344,
+      "speed": 0.92,
+      "velocityCurve": "flat",
+      "transitionIn": "cut",
+      "transitionDuration": 0.08,
+      "shake": 0,
+      "cutInZoom": 1,
+      "cutoutMode": "none",
+      "nodes": [],
+      "brightnessLift": 0,
+      "blackCard": false,
+      "muted": true,
+      "volume": 0,
+      "editingPurpose": "escalate anticipation toward first impact",
+      "musicalRef": "breakdown:kick@3.90s",
+      "motionMatchNote": "opener cam=handheld peak@8%",
+      "boundaryValidated": true,
+      "narrativeAct": "BUILD_UP",
+      "transitionTier": "hard_cut",
+      "characterPalette": "sasuke",
+      "atmosphere": "none"
+    },
+    {
+      "id": "intel_aggressive_character_showcase_4_3670",
+      "mediaId": "asset_53fab72fa9",
+      "shotId": "asset_53fab72fa9_s03",
+      "shotType": "action",
+      "phase": "dialogue",
+      "beatTime": 4.45,
+      "label": "Breather Hold",
+      "sourceStart": 6.36,
+      "sourceEnd": 6.94,
+      "speed": 0.92,
+      "velocityCurve": "flat",
+      "transitionIn": "cut",
+      "transitionDuration": 0.08,
+      "shake": 0,
+      "cutInZoom": 1,
+      "cutoutMode": "none",
+      "nodes": [],
+      "brightnessLift": 0.01,
+      "blackCard": false,
+      "muted": true,
+      "volume": 0,
+      "editingPurpose": "escalate anticipation toward first impact",
+      "musicalRef": "breakdown:downbeat@4.45s",
+      "motionMatchNote": "dirΔ=10° lumaΔ=61 cam=handheld->pan_left",
+      "boundaryValidated": true,
+      "narrativeAct": "BUILD_UP",
+      "transitionTier": "match_cut",
+      "adjacentCompatibility": 0.826,
+      "transitionReason": "eye/subject match cut (medium→closeup, posΔ=0.11)",
+      "characterPalette": "sasuke",
+      "atmosphere": "none"
+    },
+    {
+      "id": "intel_aggressive_character_showcase_5_e03b",
+      "mediaId": "asset_b1af8ac179",
+      "shotId": "asset_b1af8ac179_s06",
+      "shotType": "action",
+      "phase": "dialogue",
+      "beatTime": 5.08,
+      "label": "Breather Hold",
+      "sourceStart": 11.656,
+      "sourceEnd": 13.1,
+      "speed": 0.92,
+      "velocityCurve": "flat",
+      "transitionIn": "cut",
+      "transitionDuration": 0.08,
+      "shake": 0,
+      "cutInZoom": 1,
+      "cutoutMode": "none",
+      "nodes": [],
+      "brightnessLift": 0.09,
+      "blackCard": false,
+      "muted": true,
+      "volume": 0,
+      "editingPurpose": "escalate anticipation toward first impact",
+      "musicalRef": "breakdown:beat@5.00s",
+      "motionMatchNote": "dirΔ=96° lumaΔ=34 cam=pan_left->handheld",
+      "boundaryValidated": true,
+      "narrativeAct": "BUILD_UP",
+      "transitionTier": "hard_cut",
+      "adjacentCompatibility": 0.703,
+      "transitionReason": "clean hard cut (closeup→medium, lumaΔ=24)",
+      "characterPalette": "itachi",
+      "compositionTemplate": "giant_typography",
+      "atmosphere": "none"
+    },
+    {
+      "id": "intel_aggressive_character_showcase_6_bf08",
+      "mediaId": "asset_b1af8ac179",
+      "shotId": "asset_b1af8ac179_s08",
+      "shotType": "action",
+      "phase": "dialogue",
+      "beatTime": 6.65,
+      "label": "Breather Hold",
+      "sourceStart": 14.4,
+      "sourceEnd": 14.906,
+      "speed": 0.92,
+      "velocityCurve": "flat",
+      "transitionIn": "cut",
+      "transitionDuration": 0.08,
+      "shake": 0,
+      "cutInZoom": 1,
+      "cutoutMode": "none",
+      "nodes": [],
+      "brightnessLift": 0.09,
+      "blackCard": false,
+      "muted": true,
+      "volume": 0,
+      "editingPurpose": "escalate anticipation toward first impact",
+      "musicalRef": "breakdown:downbeat@6.65s",
+      "motionMatchNote": "dirΔ=90° lumaΔ=3 cam=handheld->zoom_out",
+      "boundaryValidated": true,
+      "narrativeAct": "BUILD_UP",
+      "transitionTier": "match_cut",
+      "adjacentCompatibility": 0.816,
+      "transitionReason": "eye/subject match cut (medium→reveal, posΔ=0.05)",
+      "characterPalette": "itachi",
+      "atmosphere": "none"
+    },
+    {
+      "id": "intel_aggressive_character_showcase_7_b5b2",
+      "mediaId": "asset_b1af8ac179",
+      "shotId": "asset_b1af8ac179_s02",
+      "shotType": "action",
+      "phase": "dialogue",
+      "beatTime": 7.2,
+      "label": "Breather Hold",
+      "sourceStart": 4.338,
+      "sourceEnd": 5.35,
+      "speed": 0.92,
+      "velocityCurve": "flat",
+      "transitionIn": "cut",
+      "transitionDuration": 0.08,
+      "shake": 0,
+      "cutInZoom": 1,
+      "cutoutMode": "none",
+      "nodes": [],
+      "brightnessLift": 0.1,
+      "blackCard": false,
+      "muted": true,
+      "volume": 0,
+      "editingPurpose": "escalate anticipation toward first impact",
+      "musicalRef": "breakdown:strong@7.20s",
+      "motionMatchNote": "dirΔ=60° lumaΔ=6 cam=zoom_out->handheld",
+      "boundaryValidated": true,
+      "narrativeAct": "BUILD_UP",
+      "transitionTier": "hard_cut",
+      "adjacentCompatibility": 0.732,
+      "transitionReason": "clean hard cut (reveal→medium, lumaΔ=17)",
+      "characterPalette": "itachi",
+      "atmosphere": "none"
+    },
+    {
+      "id": "intel_aggressive_character_showcase_8_a63f",
+      "mediaId": "asset_b1af8ac179",
+      "shotId": "asset_b1af8ac179_s13",
+      "shotType": "action",
+      "phase": "volley",
+      "beatTime": 8.3,
+      "label": "action tilt_down",
+      "sourceStart": 21.567,
+      "sourceEnd": 22.117,
+      "speed": 1,
+      "velocityCurve": "flat",
+      "transitionIn": "cut",
+      "transitionDuration": 0.08,
+      "shake": 0,
+      "cutInZoom": 1,
+      "cutoutMode": "none",
+      "nodes": [],
+      "brightnessLift": 0.07,
+      "blackCard": false,
+      "muted": true,
+      "volume": 0,
+      "editingPurpose": "advance visual sequence with varied framing",
+      "musicalRef": "chorus:kick@8.30s",
+      "motionMatchNote": "dirΔ=14° lumaΔ=14 cam=handheld->tilt_down",
+      "boundaryValidated": true,
+      "narrativeAct": "MAIN",
+      "transitionTier": "match_cut",
+      "adjacentCompatibility": 0.886,
+      "transitionReason": "eye/subject match cut (medium→closeup, posΔ=0.02)",
+      "characterPalette": "itachi",
+      "atmosphere": "none"
+    },
+    {
+      "id": "intel_aggressive_character_showcase_9_9f77",
+      "mediaId": "asset_f19be07400",
+      "shotId": "asset_f19be07400_s58",
+      "shotType": "action",
+      "phase": "volley",
+      "beatTime": 8.85,
+      "label": "reaction handheld",
+      "sourceStart": 67.305,
+      "sourceEnd": 68.485,
+      "speed": 1,
+      "velocityCurve": "flat",
+      "transitionIn": "cut",
+      "transitionDuration": 0.08,
+      "shake": 0,
+      "cutInZoom": 1,
+      "cutoutMode": "none",
+      "nodes": [],
+      "brightnessLift": 0,
+      "blackCard": false,
+      "muted": true,
+      "volume": 0,
+      "editingPurpose": "advance visual sequence with varied framing",
+      "musicalRef": "chorus:downbeat@8.85s",
+      "motionMatchNote": "dirΔ=12° lumaΔ=14 cam=tilt_down->handheld",
+      "boundaryValidated": true,
+      "narrativeAct": "MAIN",
+      "transitionTier": "hard_cut",
+      "adjacentCompatibility": 0.84,
+      "transitionReason": "clean hard cut (closeup→extreme_closeup, lumaΔ=15)",
+      "characterPalette": "sasuke",
+      "compositionTemplate": "giant_typography",
+      "atmosphere": "none"
+    },
+    {
+      "id": "intel_aggressive_character_showcase_10_d864",
+      "mediaId": "asset_b1af8ac179",
+      "shotId": "asset_b1af8ac179_s16",
+      "shotType": "reaction",
+      "phase": "volley",
+      "beatTime": 10.03,
+      "label": "reaction handheld",
+      "sourceStart": 29.6,
+      "sourceEnd": 30.62,
+      "speed": 1,
+      "velocityCurve": "flat",
+      "transitionIn": "cut",
+      "transitionDuration": 0.08,
+      "shake": 0,
+      "cutInZoom": 1,
+      "cutoutMode": "none",
+      "nodes": [],
+      "brightnessLift": 0.07,
+      "blackCard": false,
+      "muted": true,
+      "volume": 0,
+      "editingPurpose": "advance visual sequence with varied framing",
+      "musicalRef": "chorus:beat@9.95s",
+      "motionMatchNote": "dirΔ=40° lumaΔ=13 cam=handheld->handheld",
+      "boundaryValidated": true,
+      "narrativeAct": "MAIN",
+      "transitionTier": "hard_cut",
+      "adjacentCompatibility": 0.776,
+      "transitionReason": "clean hard cut (extreme_closeup→closeup, lumaΔ=24)",
+      "characterPalette": "itachi",
+      "atmosphere": "none"
+    },
+    {
+      "id": "intel_aggressive_character_showcase_11_d542",
+      "mediaId": "asset_53fab72fa9",
+      "shotId": "asset_53fab72fa9_s06",
+      "shotType": "action",
+      "phase": "dialogue",
+      "beatTime": 11.05,
+      "label": "Breather Hold",
+      "sourceStart": 9.943,
+      "sourceEnd": 10.449,
+      "speed": 0.92,
+      "velocityCurve": "flat",
+      "transitionIn": "cut",
+      "transitionDuration": 0.08,
+      "shake": 0,
+      "cutInZoom": 1,
+      "cutoutMode": "none",
+      "nodes": [],
+      "brightnessLift": 0.07,
+      "blackCard": false,
+      "muted": true,
+      "volume": 0,
+      "editingPurpose": "advance visual sequence with varied framing",
+      "musicalRef": "breakdown:downbeat@11.05s",
+      "motionMatchNote": "dirΔ=108° lumaΔ=0 cam=handheld->handheld",
+      "boundaryValidated": true,
+      "narrativeAct": "MAIN",
+      "transitionTier": "match_cut",
+      "adjacentCompatibility": 0.747,
+      "transitionReason": "eye/subject match cut (closeup→extreme_closeup, posΔ=0.08)",
+      "characterPalette": "sasuke",
+      "atmosphere": "none"
+    },
+    {
+      "id": "intel_aggressive_character_showcase_12_ff72",
+      "mediaId": "asset_b1af8ac179",
+      "shotId": "asset_b1af8ac179_s12",
+      "shotType": "action",
+      "phase": "dialogue",
+      "beatTime": 11.6,
+      "label": "Breather Hold",
+      "sourceStart": 21,
+      "sourceEnd": 21.567,
+      "speed": 0.57,
+      "velocityCurve": "flat",
+      "transitionIn": "cut",
+      "transitionDuration": 0.08,
+      "shake": 0,
+      "cutInZoom": 1,
+      "cutoutMode": "none",
+      "nodes": [],
+      "brightnessLift": 0,
+      "blackCard": false,
+      "muted": true,
+      "volume": 0,
+      "editingPurpose": "advance visual sequence with varied framing",
+      "musicalRef": "breakdown:snare@11.60s",
+      "motionMatchNote": "dirΔ=105° lumaΔ=31 cam=handheld->tilt_down",
+      "boundaryValidated": true,
+      "narrativeAct": "MAIN",
+      "transitionTier": "hard_cut",
+      "adjacentCompatibility": 0.654,
+      "transitionReason": "clean hard cut (extreme_closeup→medium, lumaΔ=66)",
+      "characterPalette": "itachi",
+      "atmosphere": "none"
+    },
+    {
+      "id": "intel_aggressive_character_showcase_13_a8df",
+      "mediaId": "asset_f19be07400",
+      "shotId": "asset_f19be07400_s36",
+      "shotType": "action",
+      "phase": "dialogue",
+      "beatTime": 12.59,
+      "label": "Breather Hold",
+      "sourceStart": 37.828,
+      "sourceEnd": 38.435,
+      "speed": 0.92,
+      "velocityCurve": "flat",
+      "transitionIn": "cut",
+      "transitionDuration": 0.08,
+      "shake": 0,
+      "cutInZoom": 1,
+      "cutoutMode": "none",
+      "nodes": [],
+      "brightnessLift": 0,
+      "blackCard": false,
+      "muted": true,
+      "volume": 0,
+      "editingPurpose": "advance visual sequence with varied framing",
+      "musicalRef": "breakdown:kick@12.70s",
+      "motionMatchNote": "dirΔ=28° lumaΔ=38 cam=tilt_down->zoom_out",
+      "boundaryValidated": true,
+      "narrativeAct": "MAIN",
+      "transitionTier": "hard_cut",
+      "adjacentCompatibility": 0.684,
+      "transitionReason": "clean hard cut (medium→closeup, lumaΔ=76)",
+      "characterPalette": "sasuke",
+      "atmosphere": "none"
+    },
+    {
+      "id": "intel_aggressive_character_showcase_14_4481",
+      "mediaId": "asset_f19be07400",
+      "shotId": "asset_f19be07400_s37",
+      "shotType": "action",
+      "phase": "dialogue",
+      "beatTime": 13.25,
+      "label": "Breather Hold",
+      "sourceStart": 38.468,
+      "sourceEnd": 39.13,
+      "speed": 0.92,
+      "velocityCurve": "flat",
+      "transitionIn": "cut",
+      "transitionDuration": 0.08,
+      "shake": 0,
+      "cutInZoom": 1,
+      "cutoutMode": "none",
+      "nodes": [],
+      "brightnessLift": 0,
+      "blackCard": false,
+      "muted": true,
+      "volume": 0,
+      "editingPurpose": "advance visual sequence with varied framing",
+      "musicalRef": "breakdown:downbeat@13.25s",
+      "motionMatchNote": "dirΔ=155° lumaΔ=14 cam=zoom_out->tilt_up",
+      "boundaryValidated": true,
+      "narrativeAct": "MAIN",
+      "transitionTier": "match_cut",
+      "adjacentCompatibility": 0.777,
+      "transitionReason": "eye/subject match cut (closeup→wide, posΔ=0.00)",
+      "characterPalette": "sasuke",
+      "atmosphere": "none"
+    },
+    {
+      "id": "intel_aggressive_character_showcase_15_0b73",
+      "mediaId": "asset_b1af8ac179",
+      "shotId": "asset_b1af8ac179_s19",
+      "shotType": "reaction",
+      "phase": "dialogue",
+      "beatTime": 13.97,
+      "label": "Breather Hold",
+      "sourceStart": 36.717,
+      "sourceEnd": 37.213,
+      "speed": 0.92,
+      "velocityCurve": "flat",
+      "transitionIn": "cut",
+      "transitionDuration": 0.08,
+      "shake": 0,
+      "cutInZoom": 1,
+      "cutoutMode": "none",
+      "nodes": [],
+      "brightnessLift": 0,
+      "blackCard": false,
+      "muted": true,
+      "volume": 0,
+      "editingPurpose": "advance visual sequence with varied framing",
+      "musicalRef": "breakdown:snare@13.80s",
+      "motionMatchNote": "dirΔ=57° lumaΔ=55 cam=tilt_up->pan_left",
+      "boundaryValidated": true,
+      "narrativeAct": "MAIN",
+      "transitionTier": "hard_cut",
+      "adjacentCompatibility": 0.725,
+      "transitionReason": "clean hard cut (wide→closeup, lumaΔ=61)",
+      "characterPalette": "itachi",
+      "atmosphere": "none"
+    },
+    {
+      "id": "intel_aggressive_character_showcase_16_6b53",
+      "mediaId": "asset_b1af8ac179",
+      "shotId": "asset_b1af8ac179_s03",
+      "shotType": "action",
+      "phase": "dialogue",
+      "beatTime": 14.51,
+      "label": "Breather Hold",
+      "sourceStart": 5.479,
+      "sourceEnd": 6.367,
+      "speed": 0.92,
+      "velocityCurve": "flat",
+      "transitionIn": "cut",
+      "transitionDuration": 0.08,
+      "shake": 0,
+      "cutInZoom": 1,
+      "cutoutMode": "none",
+      "nodes": [],
+      "brightnessLift": 0.05,
+      "blackCard": false,
+      "muted": true,
+      "volume": 0,
+      "editingPurpose": "advance visual sequence with varied framing",
+      "musicalRef": "breakdown:snare@14.38s",
+      "motionMatchNote": "dirΔ=5° lumaΔ=19 cam=pan_left->pan_left",
+      "boundaryValidated": true,
+      "narrativeAct": "MAIN",
+      "transitionTier": "hard_cut",
+      "adjacentCompatibility": 0.841,
+      "transitionReason": "clean hard cut (closeup→medium, lumaΔ=13)",
+      "characterPalette": "itachi",
+      "atmosphere": "none"
+    },
+    {
+      "id": "intel_aggressive_character_showcase_17_b7c7",
+      "mediaId": "asset_f19be07400",
+      "shotId": "asset_f19be07400_s52",
+      "shotType": "action",
+      "phase": "dialogue",
+      "beatTime": 15.475,
+      "label": "Breather Hold",
+      "sourceStart": 55.783,
+      "sourceEnd": 57.301,
+      "speed": 0.92,
+      "velocityCurve": "flat",
+      "transitionIn": "cut",
+      "transitionDuration": 0.08,
+      "shake": 0,
+      "cutInZoom": 1,
+      "cutoutMode": "none",
+      "nodes": [],
+      "brightnessLift": 0,
+      "blackCard": false,
+      "muted": true,
+      "volume": 0,
+      "editingPurpose": "advance visual sequence with varied framing",
+      "musicalRef": "breakdown:downbeat@15.47s",
+      "motionMatchNote": "dirΔ=74° lumaΔ=63 cam=pan_left->handheld",
+      "boundaryValidated": true,
+      "narrativeAct": "MAIN",
+      "transitionTier": "hard_cut",
+      "adjacentCompatibility": 0.725,
+      "transitionReason": "clean hard cut (medium→wide, lumaΔ=42)",
+      "characterPalette": "sasuke",
+      "atmosphere": "none"
+    },
+    {
+      "id": "intel_aggressive_character_showcase_18_7b26",
+      "mediaId": "asset_f19be07400",
+      "shotId": "asset_f19be07400_s09",
+      "shotType": "action",
+      "phase": "climax",
+      "beatTime": 17.125,
+      "label": "Climax Peak",
+      "sourceStart": 11.48,
+      "sourceEnd": 12.008,
+      "speed": 0.96,
+      "velocityCurve": "impact_ramp",
+      "transitionIn": "manga_split",
+      "transitionDuration": 0.22,
+      "shake": 0.53,
+      "cutInZoom": 1.16,
+      "cutoutMode": "none",
+      "nodes": [
+        {
+          "id": "fx_18_zoom_kick",
+          "kind": "zoom_kick",
+          "enabled": true,
+          "strength": 0.48
+        },
+        {
+          "id": "fx_18_shake_rot",
+          "kind": "shake_rot",
+          "enabled": true,
+          "strength": 0.53
+        }
+      ],
+      "brightnessLift": 0,
+      "blackCard": false,
+      "muted": true,
+      "volume": 0,
+      "editingPurpose": "unleash peak climax hero shots",
+      "musicalRef": "climax:kick@17.13s",
+      "motionMatchNote": "dirΔ=23° lumaΔ=18 cam=handheld->zoom_in | tier=speed_based:camera push speed-ramp bridge",
+      "boundaryValidated": true,
+      "narrativeAct": "CLIMAX",
+      "transitionTier": "speed_based",
+      "adjacentCompatibility": 0.764,
+      "transitionReason": "camera push speed-ramp bridge",
+      "keyframes": {
+        "scaleStart": 1.16,
+        "scaleEnd": 1,
+        "curve": "ease_out_exp"
+      },
+      "characterPalette": "sasuke",
+      "compositionTemplate": "manga_panel",
+      "atmosphere": "anamorphic_streak"
+    },
+    {
+      "id": "intel_aggressive_character_showcase_19_27c2",
+      "mediaId": "asset_f19be07400",
+      "shotId": "asset_f19be07400_s08",
+      "shotType": "action",
+      "phase": "climax",
+      "beatTime": 17.675,
+      "label": "Climax Peak",
+      "sourceStart": 10,
+      "sourceEnd": 10.799,
+      "speed": 0.96,
+      "velocityCurve": "impact_ramp",
+      "transitionIn": "cut",
+      "transitionDuration": 0.08,
+      "shake": 0.53,
+      "cutInZoom": 1.16,
+      "cutoutMode": "none",
+      "nodes": [
+        {
+          "id": "fx_19_zoom_kick",
+          "kind": "zoom_kick",
+          "enabled": true,
+          "strength": 0.48
+        },
+        {
+          "id": "fx_19_shake_rot",
+          "kind": "shake_rot",
+          "enabled": true,
+          "strength": 0.53
+        },
+        {
+          "id": "fx_19_glow_bloom",
+          "kind": "glow_bloom",
+          "enabled": true,
+          "strength": 0.32
+        }
+      ],
+      "brightnessLift": 0,
+      "blackCard": false,
+      "muted": true,
+      "volume": 0,
+      "editingPurpose": "unleash peak climax hero shots",
+      "musicalRef": "climax:downbeat@17.68s",
+      "motionMatchNote": "dirΔ=104° lumaΔ=34 cam=zoom_in->pan_right",
+      "boundaryValidated": true,
+      "narrativeAct": "CLIMAX",
+      "transitionTier": "speed_based",
+      "adjacentCompatibility": 0.649,
+      "transitionReason": "camera push speed-ramp bridge",
+      "keyframes": {
+        "scaleStart": 1.16,
+        "scaleEnd": 1,
+        "curve": "ease_out_exp"
+      },
+      "characterPalette": "sasuke",
+      "atmosphere": "anamorphic_streak"
+    },
+    {
+      "id": "intel_aggressive_character_showcase_20_6e9f",
+      "mediaId": "asset_f19be07400",
+      "shotId": "asset_f19be07400_s57",
+      "shotType": "action",
+      "phase": "climax",
+      "beatTime": 18.507,
+      "label": "Climax Peak",
+      "sourceStart": 66.392,
+      "sourceEnd": 67.177,
+      "speed": 0.96,
+      "velocityCurve": "impact_ramp",
+      "transitionIn": "cut",
+      "transitionDuration": 0.08,
+      "shake": 0.53,
+      "cutInZoom": 1.16,
+      "cutoutMode": "none",
+      "nodes": [
+        {
+          "id": "fx_20_zoom_kick",
+          "kind": "zoom_kick",
+          "enabled": true,
+          "strength": 0.48
+        },
+        {
+          "id": "fx_20_shake_rot",
+          "kind": "shake_rot",
+          "enabled": true,
+          "strength": 0.53
+        },
+        {
+          "id": "fx_20_glow_bloom",
+          "kind": "glow_bloom",
+          "enabled": true,
+          "strength": 0.32
+        }
+      ],
+      "brightnessLift": 0,
+      "blackCard": false,
+      "muted": true,
+      "volume": 0,
+      "editingPurpose": "unleash peak climax hero shots",
+      "musicalRef": "breakdown:snare@18.77s",
+      "motionMatchNote": "dirΔ=163° lumaΔ=24 cam=pan_right->zoom_in",
+      "boundaryValidated": true,
+      "narrativeAct": "CLIMAX",
+      "transitionTier": "match_cut",
+      "adjacentCompatibility": 0.738,
+      "transitionReason": "eye/subject match cut (wide→medium, posΔ=0.08)",
+      "keyframes": {
+        "scaleStart": 1.16,
+        "scaleEnd": 1,
+        "curve": "ease_out_exp"
+      },
+      "characterPalette": "sasuke",
+      "atmosphere": "anamorphic_streak"
+    },
+    {
+      "id": "intel_aggressive_character_showcase_21_dd09",
+      "mediaId": "asset_f19be07400",
+      "shotId": "asset_f19be07400_s21",
+      "shotType": "action",
+      "phase": "climax",
+      "beatTime": 19.325,
+      "label": "Climax Peak",
+      "sourceStart": 25.478,
+      "sourceEnd": 25.957,
+      "speed": 0.87,
+      "velocityCurve": "flat",
+      "transitionIn": "cut",
+      "transitionDuration": 0.08,
+      "shake": 0.53,
+      "cutInZoom": 1.16,
+      "cutoutMode": "none",
+      "nodes": [
+        {
+          "id": "fx_21_zoom_kick",
+          "kind": "zoom_kick",
+          "enabled": true,
+          "strength": 0.48
+        },
+        {
+          "id": "fx_21_shake_rot",
+          "kind": "shake_rot",
+          "enabled": true,
+          "strength": 0.53
+        },
+        {
+          "id": "fx_21_glow_bloom",
+          "kind": "glow_bloom",
+          "enabled": true,
+          "strength": 0.32
+        }
+      ],
+      "brightnessLift": 0,
+      "blackCard": false,
+      "muted": true,
+      "volume": 0,
+      "editingPurpose": "unleash peak climax hero shots",
+      "musicalRef": "breakdown:strong@19.32s",
+      "motionMatchNote": "dirΔ=10° lumaΔ=9 cam=zoom_in->pan_left",
+      "boundaryValidated": true,
+      "narrativeAct": "CLIMAX",
+      "transitionTier": "match_cut",
+      "adjacentCompatibility": 0.846,
+      "transitionReason": "eye/subject match cut (medium→wide, posΔ=0.03)",
+      "keyframes": {
+        "scaleStart": 1.16,
+        "scaleEnd": 1,
+        "curve": "ease_out_exp"
+      },
+      "characterPalette": "sasuke",
+      "compositionTemplate": "character_split_screen",
+      "atmosphere": "anamorphic_streak"
+    },
+    {
+      "id": "intel_aggressive_character_showcase_22_34b7",
+      "mediaId": "asset_f19be07400",
+      "shotId": "asset_f19be07400_s60",
+      "shotType": "action",
+      "phase": "climax",
+      "beatTime": 19.875,
+      "label": "Climax Peak",
+      "sourceStart": 70.305,
+      "sourceEnd": 70.957,
+      "speed": 0.6,
+      "velocityCurve": "impact_ramp",
+      "transitionIn": "cut",
+      "transitionDuration": 0.08,
+      "shake": 0.53,
+      "cutInZoom": 1.16,
+      "cutoutMode": "none",
+      "nodes": [
+        {
+          "id": "fx_22_zoom_kick",
+          "kind": "zoom_kick",
+          "enabled": true,
+          "strength": 0.48
+        }
+      ],
+      "brightnessLift": 0,
+      "blackCard": false,
+      "muted": true,
+      "volume": 0,
+      "editingPurpose": "unleash peak climax hero shots",
+      "musicalRef": "breakdown:downbeat@19.88s",
+      "motionMatchNote": "dirΔ=18° lumaΔ=15 cam=pan_left->handheld",
+      "boundaryValidated": true,
+      "narrativeAct": "CLIMAX",
+      "transitionTier": "hard_cut",
+      "adjacentCompatibility": 0.837,
+      "transitionReason": "clean hard cut (wide→medium, lumaΔ=3)",
+      "keyframes": {
+        "scaleStart": 1.16,
+        "scaleEnd": 1,
+        "curve": "ease_out_exp"
+      },
+      "characterPalette": "sasuke",
+      "atmosphere": "anamorphic_streak"
+    },
+    {
+      "id": "intel_aggressive_character_showcase_23_9718",
+      "mediaId": "asset_f19be07400",
+      "shotId": "asset_f19be07400_s23",
+      "shotType": "action",
+      "phase": "climax",
+      "beatTime": 20.955,
+      "label": "Breather Hold",
+      "sourceStart": 26.435,
+      "sourceEnd": 27.262,
+      "speed": 0.74,
+      "velocityCurve": "impact_ramp",
+      "transitionIn": "cut",
+      "transitionDuration": 0.08,
+      "shake": 0.53,
+      "cutInZoom": 1.16,
+      "cutoutMode": "none",
+      "nodes": [
+        {
+          "id": "fx_23_zoom_kick",
+          "kind": "zoom_kick",
+          "enabled": true,
+          "strength": 0.48
+        },
+        {
+          "id": "fx_23_shake_rot",
+          "kind": "shake_rot",
+          "enabled": true,
+          "strength": 0.53
+        },
+        {
+          "id": "fx_23_glow_bloom",
+          "kind": "glow_bloom",
+          "enabled": true,
+          "strength": 0.32
+        }
+      ],
+      "brightnessLift": 0,
+      "blackCard": false,
+      "muted": true,
+      "volume": 0,
+      "editingPurpose": "unleash peak climax hero shots",
+      "musicalRef": "breakdown:kick@20.98s",
+      "motionMatchNote": "dirΔ=29° lumaΔ=33 cam=handheld->tilt_up",
+      "boundaryValidated": true,
+      "narrativeAct": "CLIMAX",
+      "transitionTier": "hard_cut",
+      "adjacentCompatibility": 0.791,
+      "transitionReason": "clean hard cut (medium→wide, lumaΔ=27)",
+      "keyframes": {
+        "scaleStart": 1.16,
+        "scaleEnd": 1,
+        "curve": "ease_out_exp"
+      },
+      "characterPalette": "sasuke",
+      "atmosphere": "anamorphic_streak"
+    },
+    {
+      "id": "intel_aggressive_character_showcase_24_146d",
+      "mediaId": "asset_f19be07400",
+      "shotId": "asset_f19be07400_s41",
+      "shotType": "action",
+      "phase": "climax",
+      "beatTime": 22.075,
+      "label": "Climax Peak",
+      "sourceStart": 42.699,
+      "sourceEnd": 43.217,
+      "speed": 0.96,
+      "velocityCurve": "flat",
+      "transitionIn": "cut",
+      "transitionDuration": 0.08,
+      "shake": 0.53,
+      "cutInZoom": 1.16,
+      "cutoutMode": "none",
+      "nodes": [
+        {
+          "id": "fx_24_zoom_kick",
+          "kind": "zoom_kick",
+          "enabled": true,
+          "strength": 0.48
+        },
+        {
+          "id": "fx_24_shake_rot",
+          "kind": "shake_rot",
+          "enabled": true,
+          "strength": 0.53
+        }
+      ],
+      "brightnessLift": 0,
+      "blackCard": false,
+      "muted": true,
+      "volume": 0,
+      "editingPurpose": "unleash peak climax hero shots",
+      "musicalRef": "breakdown:downbeat@22.07s",
+      "motionMatchNote": "dirΔ=64° lumaΔ=31 cam=tilt_up->zoom_out",
+      "boundaryValidated": true,
+      "narrativeAct": "CLIMAX",
+      "transitionTier": "match_cut",
+      "adjacentCompatibility": 0.796,
+      "transitionReason": "eye/subject match cut (wide→reveal, posΔ=0.10)",
+      "keyframes": {
+        "scaleStart": 1.16,
+        "scaleEnd": 1,
+        "curve": "ease_out_exp"
+      },
+      "characterPalette": "sasuke",
+      "compositionTemplate": "character_split_screen",
+      "atmosphere": "anamorphic_streak"
+    },
+    {
+      "id": "intel_aggressive_character_showcase_25_4646",
+      "mediaId": "asset_f19be07400",
+      "shotId": "asset_f19be07400_s06",
+      "shotType": "action",
+      "phase": "climax",
+      "beatTime": 22.615,
+      "label": "Climax Peak",
+      "sourceStart": 5.305,
+      "sourceEnd": 6.347,
+      "speed": 0.84,
+      "velocityCurve": "ramp_down",
+      "transitionIn": "cut",
+      "transitionDuration": 0.08,
+      "shake": 0.53,
+      "cutInZoom": 1.16,
+      "cutoutMode": "none",
+      "nodes": [
+        {
+          "id": "fx_25_zoom_kick",
+          "kind": "zoom_kick",
+          "enabled": true,
+          "strength": 0.48
+        },
+        {
+          "id": "fx_25_shake_rot",
+          "kind": "shake_rot",
+          "enabled": true,
+          "strength": 0.53
+        },
+        {
+          "id": "fx_25_glow_bloom",
+          "kind": "glow_bloom",
+          "enabled": true,
+          "strength": 0.32
+        }
+      ],
+      "brightnessLift": 0,
+      "blackCard": false,
+      "muted": true,
+      "volume": 0,
+      "editingPurpose": "unleash peak climax hero shots",
+      "musicalRef": "breakdown:snare@22.63s",
+      "motionMatchNote": "dirΔ=4° lumaΔ=35 cam=zoom_out->handheld",
+      "boundaryValidated": true,
+      "narrativeAct": "CLIMAX",
+      "transitionTier": "hard_cut",
+      "adjacentCompatibility": 0.837,
+      "transitionReason": "clean hard cut (reveal→wide, lumaΔ=29)",
+      "keyframes": {
+        "scaleStart": 1.16,
+        "scaleEnd": 1,
+        "curve": "ease_out_exp"
+      },
+      "characterPalette": "sasuke",
+      "atmosphere": "anamorphic_streak"
+    },
+    {
+      "id": "intel_outro_c819",
+      "mediaId": "asset_b1af8ac179",
+      "shotId": "outro_card",
+      "shotType": "wide",
+      "phase": "outro",
+      "narrativeAct": "ENDING",
+      "beatTime": 23.7,
+      "label": "Outro Card",
+      "sourceStart": 0,
+      "sourceEnd": 2.3,
+      "speed": 1,
+      "velocityCurve": "flat",
+      "transitionIn": "fade",
+      "transitionDuration": 0.62,
+      "transitionTier": "dissolve",
+      "transitionReason": "integrated musical-phrase fade resolve",
+      "outroAccentHex": "#7B9CAF",
+      "outroRevealMode": "fade_resolve",
+      "shake": 0,
+      "cutInZoom": 1,
+      "brightnessLift": 0,
+      "blackCard": true,
+      "muted": true,
+      "volume": 0,
+      "editingPurpose": "integrated palette-matched ending resolve",
+      "musicalRef": "outro",
+      "nodes": []
+    }
+  ],
+  "texts": [
+    {
+      "id": "ai_rel_0_a772",
+      "clipIndex": 0,
+      "text": "UCHIHA CHARACTER",
+      "subtext": "ITACHI · SASUKE",
+      "style": "character_title",
+      "anim": "pop",
+      "tone": "white",
+      "blendMode": "screen",
+      "chromatic": true,
+      "tiltDeg": 0,
+      "positionX": 0.3,
+      "positionY": 0.8,
+      "delayIn": 0.04,
+      "tailPad": 0.03,
+      "startFrame": 0,
+      "endFrame": 35,
+      "keyframes": [
+        {
+          "frame_offset": 0,
+          "scale": 115,
+          "opacity": 0,
+          "blur": 10,
+          "tracking": 300
+        },
+        {
+          "frame_offset": 4,
+          "scale": 100,
+          "opacity": 255,
+          "blur": 0,
+          "tracking": 200
+        }
+      ]
+    },
+    {
+      "id": "cap_title_26e2",
+      "clipIndex": 2,
+      "text": "ITACHI",
+      "subtext": "AGGRESSIVE CHARACTER SHOWCASE",
+      "style": "character_title",
+      "anim": "pop",
+      "tone": "white",
+      "positionY": 0.5,
+      "delayIn": 0.04,
+      "tailPad": 0.02,
+      "startFrame": 85,
+      "endFrame": 108,
+      "keyframes": [
+        {
+          "frame_offset": 0,
+          "scale": 115,
+          "opacity": 0,
+          "blur": 10,
+          "tracking": 300
+        },
+        {
+          "frame_offset": 4,
+          "scale": 100,
+          "opacity": 255,
+          "blur": 0,
+          "tracking": 200
+        }
+      ],
+      "positionX": 0.5,
+      "chromatic": false,
+      "letterSpacing": 3
+    },
+    {
+      "id": "ai_rel_5_4d5a",
+      "clipIndex": 5,
+      "text": "ITACHI",
+      "style": "bg_giant_name",
+      "anim": "fade",
+      "tone": "crimson",
+      "blendMode": "screen",
+      "chromatic": true,
+      "tiltDeg": 0,
+      "fontSizeScale": 1.38,
+      "letterSpacing": 6,
+      "opacity": 0.86,
+      "customColor": "#DC2626",
+      "kineticLayout": "frame_bleed",
+      "scaleEnd": 1.09,
+      "behindSubject": true,
+      "positionX": 0.5,
+      "positionY": 0.5,
+      "delayIn": 0.04,
+      "tailPad": 0.03,
+      "startFrame": 152,
+      "endFrame": 198,
+      "keyframes": [
+        {
+          "frame_offset": 0,
+          "scale": 100,
+          "opacity": 210,
+          "blur": 0
+        },
+        {
+          "frame_offset": 24,
+          "scale": 105,
+          "opacity": 210,
+          "blur": 0
+        }
+      ]
+    },
+    {
+      "id": "ai_rel_5_eea0",
+      "clipIndex": 5,
+      "text": "MANGEKYOU",
+      "style": "thin_glow",
+      "anim": "pop",
+      "tone": "white",
+      "blendMode": "screen",
+      "chromatic": true,
+      "tiltDeg": 0,
+      "fontSizeScale": 0.54,
+      "letterSpacing": 10,
+      "opacity": 0.92,
+      "scaleEnd": 1.04,
+      "positionX": 0.24,
+      "positionY": 0.82,
+      "delayIn": 0.04,
+      "tailPad": 0.03,
+      "startFrame": 152,
+      "endFrame": 198,
+      "keyframes": [
+        {
+          "frame_offset": 0,
+          "scale": 130,
+          "opacity": 0,
+          "blur": 8
+        },
+        {
+          "frame_offset": 2,
+          "scale": 105,
+          "opacity": 255,
+          "blur": 0
+        },
+        {
+          "frame_offset": 5,
+          "scale": 100,
+          "opacity": 255,
+          "blur": 0
+        }
+      ]
+    },
+    {
+      "id": "ai_echo_0_eacd",
+      "clipIndex": 8,
+      "text": "TURNED",
+      "style": "echo_serif",
+      "anim": "pop",
+      "tone": "white",
+      "blendMode": "normal",
+      "chromatic": false,
+      "positionX": 0.5,
+      "positionY": 0.5,
+      "echoBack": false,
+      "delayIn": 0.133,
+      "tailPad": 0.067,
+      "startFrame": 253,
+      "endFrame": 263,
+      "whisperStartFrame": 253,
+      "keyframes": [
+        {
+          "frame_offset": 0,
+          "scale": 106,
+          "opacity": 0,
+          "blur": 5,
+          "shake_x": 0,
+          "shake_y": 0,
+          "rgb_split": 0
+        },
+        {
+          "frame_offset": 3,
+          "scale": 100,
+          "opacity": 255,
+          "blur": 0,
+          "shake_x": 0,
+          "shake_y": 0,
+          "rgb_split": 0
+        }
+      ]
+    },
+    {
+      "id": "ai_rel_9_c5dc",
+      "clipIndex": 9,
+      "text": "SASUKE",
+      "style": "bg_giant_name",
+      "anim": "fade",
+      "tone": "cyan",
+      "blendMode": "screen",
+      "chromatic": true,
+      "tiltDeg": 0,
+      "fontSizeScale": 1.38,
+      "letterSpacing": 6,
+      "opacity": 0.86,
+      "customColor": "#38BDF8",
+      "kineticLayout": "frame_bleed",
+      "scaleEnd": 1.09,
+      "behindSubject": true,
+      "positionX": 0.5,
+      "positionY": 0.5,
+      "delayIn": 0.04,
+      "tailPad": 0.03,
+      "startFrame": 265,
+      "endFrame": 300,
+      "keyframes": [
+        {
+          "frame_offset": 0,
+          "scale": 100,
+          "opacity": 210,
+          "blur": 0
+        },
+        {
+          "frame_offset": 24,
+          "scale": 105,
+          "opacity": 210,
+          "blur": 0
+        }
+      ]
+    },
+    {
+      "id": "ai_rel_9_8d58",
+      "clipIndex": 9,
+      "text": "CHIDORI",
+      "style": "thin_glow",
+      "anim": "pop",
+      "tone": "white",
+      "blendMode": "screen",
+      "chromatic": true,
+      "tiltDeg": 0,
+      "fontSizeScale": 0.54,
+      "letterSpacing": 10,
+      "opacity": 0.92,
+      "scaleEnd": 1.04,
+      "positionX": 0.76,
+      "positionY": 0.82,
+      "delayIn": 0.04,
+      "tailPad": 0.03,
+      "startFrame": 265,
+      "endFrame": 300,
+      "keyframes": [
+        {
+          "frame_offset": 0,
+          "scale": 130,
+          "opacity": 0,
+          "blur": 8
+        },
+        {
+          "frame_offset": 2,
+          "scale": 105,
+          "opacity": 255,
+          "blur": 0
+        },
+        {
+          "frame_offset": 5,
+          "scale": 100,
+          "opacity": 255,
+          "blur": 0
+        }
+      ]
+    },
+    {
+      "id": "ai_echo_1_f136",
+      "clipIndex": 9,
+      "text": "BROKE",
+      "style": "echo_serif",
+      "anim": "pop",
+      "tone": "white",
+      "blendMode": "normal",
+      "chromatic": false,
+      "positionX": 0.5,
+      "positionY": 0.5,
+      "echoBack": false,
+      "delayIn": 1.1,
+      "tailPad": 0,
+      "startFrame": 298,
+      "endFrame": 304,
+      "whisperStartFrame": 298,
+      "keyframes": [
+        {
+          "frame_offset": 0,
+          "scale": 106,
+          "opacity": 0,
+          "blur": 5,
+          "shake_x": 0,
+          "shake_y": 0,
+          "rgb_split": 0
+        },
+        {
+          "frame_offset": 3,
+          "scale": 100,
+          "opacity": 255,
+          "blur": 0,
+          "shake_x": 0,
+          "shake_y": 0,
+          "rgb_split": 0
+        }
+      ]
+    },
+    {
+      "id": "ai_echo_2_9824",
+      "clipIndex": 10,
+      "text": "OUT",
+      "style": "echo_serif",
+      "anim": "pop",
+      "tone": "white",
+      "blendMode": "normal",
+      "chromatic": false,
+      "positionX": 0.5,
+      "positionY": 0.5,
+      "echoBack": false,
+      "delayIn": 0.2,
+      "tailPad": 0.633,
+      "startFrame": 307,
+      "endFrame": 312,
+      "whisperStartFrame": 307,
+      "keyframes": [
+        {
+          "frame_offset": 0,
+          "scale": 106,
+          "opacity": 0,
+          "blur": 5,
+          "shake_x": 0,
+          "shake_y": 0,
+          "rgb_split": 0
+        },
+        {
+          "frame_offset": 3,
+          "scale": 100,
+          "opacity": 255,
+          "blur": 0,
+          "shake_x": 0,
+          "shake_y": 0,
+          "rgb_split": 0
+        }
+      ]
+    },
+    {
+      "id": "ai_echo_3_8170",
+      "clipIndex": 10,
+      "text": "THE",
+      "style": "echo_serif",
+      "anim": "pop",
+      "tone": "white",
+      "blendMode": "normal",
+      "chromatic": false,
+      "positionX": 0.5,
+      "positionY": 0.5,
+      "echoBack": false,
+      "delayIn": 0.367,
+      "tailPad": 0.467,
+      "startFrame": 312,
+      "endFrame": 317,
+      "whisperStartFrame": 312,
+      "keyframes": [
+        {
+          "frame_offset": 0,
+          "scale": 106,
+          "opacity": 0,
+          "blur": 5,
+          "shake_x": 0,
+          "shake_y": 0,
+          "rgb_split": 0
+        },
+        {
+          "frame_offset": 3,
+          "scale": 100,
+          "opacity": 255,
+          "blur": 0,
+          "shake_x": 0,
+          "shake_y": 0,
+          "rgb_split": 0
+        }
+      ]
+    },
+    {
+      "id": "ai_echo_4_b8bc",
+      "clipIndex": 10,
+      "text": "NACH.",
+      "style": "echo_serif",
+      "anim": "pop",
+      "tone": "white",
+      "blendMode": "normal",
+      "chromatic": false,
+      "positionX": 0.5,
+      "positionY": 0.5,
+      "echoBack": false,
+      "delayIn": 0.7,
+      "tailPad": 0.033,
+      "startFrame": 322,
+      "endFrame": 330,
+      "whisperStartFrame": 322,
+      "keyframes": [
+        {
+          "frame_offset": 0,
+          "scale": 106,
+          "opacity": 0,
+          "blur": 5,
+          "shake_x": 0,
+          "shake_y": 0,
+          "rgb_split": 0
+        },
+        {
+          "frame_offset": 3,
+          "scale": 100,
+          "opacity": 255,
+          "blur": 0,
+          "shake_x": 0,
+          "shake_y": 0,
+          "rgb_split": 0
+        }
+      ]
+    },
+    {
+      "id": "ai_echo_5_0fc5",
+      "clipIndex": 18,
+      "text": "ENDED",
+      "style": "echo_serif",
+      "anim": "pop",
+      "tone": "crimson",
+      "blendMode": "normal",
+      "chromatic": true,
+      "positionX": 0.5,
+      "positionY": 0.5,
+      "echoBack": true,
+      "delayIn": 0.3,
+      "tailPad": 0.1,
+      "startFrame": 516,
+      "endFrame": 521,
+      "whisperStartFrame": 516,
+      "keyframes": [
+        {
+          "frame_offset": 0,
+          "scale": 106,
+          "opacity": 0,
+          "blur": 5,
+          "shake_x": 0,
+          "shake_y": 0,
+          "rgb_split": 0
+        },
+        {
+          "frame_offset": 3,
+          "scale": 100,
+          "opacity": 255,
+          "blur": 0,
+          "shake_x": 0,
+          "shake_y": 0,
+          "rgb_split": 0
+        }
+      ]
+    },
+    {
+      "id": "ai_echo_6_88cf",
+      "clipIndex": 18,
+      "text": "ON",
+      "style": "echo_serif",
+      "anim": "pop",
+      "tone": "white",
+      "blendMode": "normal",
+      "chromatic": false,
+      "positionX": 0.5,
+      "positionY": 0.5,
+      "echoBack": false,
+      "delayIn": 0.467,
+      "tailPad": 0,
+      "startFrame": 521,
+      "endFrame": 526,
+      "whisperStartFrame": 521,
+      "keyframes": [
+        {
+          "frame_offset": 0,
+          "scale": 106,
+          "opacity": 0,
+          "blur": 5,
+          "shake_x": 0,
+          "shake_y": 0,
+          "rgb_split": 0
+        },
+        {
+          "frame_offset": 3,
+          "scale": 100,
+          "opacity": 255,
+          "blur": 0,
+          "shake_x": 0,
+          "shake_y": 0,
+          "rgb_split": 0
+        }
+      ]
+    },
+    {
+      "id": "ai_echo_7_8e55",
+      "clipIndex": 19,
+      "text": "FOX.",
+      "style": "echo_serif",
+      "anim": "pop",
+      "tone": "crimson",
+      "blendMode": "normal",
+      "chromatic": true,
+      "positionX": 0.5,
+      "positionY": 0.5,
+      "echoBack": true,
+      "delayIn": 0.367,
+      "tailPad": 0.233,
+      "startFrame": 535,
+      "endFrame": 542,
+      "whisperStartFrame": 535,
+      "keyframes": [
+        {
+          "frame_offset": 0,
+          "scale": 106,
+          "opacity": 0,
+          "blur": 5,
+          "shake_x": 0,
+          "shake_y": 0,
+          "rgb_split": 0
+        },
+        {
+          "frame_offset": 3,
+          "scale": 100,
+          "opacity": 255,
+          "blur": 0,
+          "shake_x": 0,
+          "shake_y": 0,
+          "rgb_split": 0
+        }
+      ]
+    },
+    {
+      "id": "ai_echo_8_dc65",
+      "clipIndex": 19,
+      "text": "WE",
+      "style": "echo_serif",
+      "anim": "pop",
+      "tone": "white",
+      "blendMode": "normal",
+      "chromatic": false,
+      "positionX": 0.5,
+      "positionY": 0.5,
+      "echoBack": false,
+      "delayIn": 0.7,
+      "tailPad": 0,
+      "startFrame": 545,
+      "endFrame": 550,
+      "whisperStartFrame": 545,
+      "keyframes": [
+        {
+          "frame_offset": 0,
+          "scale": 106,
+          "opacity": 0,
+          "blur": 5,
+          "shake_x": 0,
+          "shake_y": 0,
+          "rgb_split": 0
+        },
+        {
+          "frame_offset": 3,
+          "scale": 100,
+          "opacity": 255,
+          "blur": 0,
+          "shake_x": 0,
+          "shake_y": 0,
+          "rgb_split": 0
+        }
+      ]
+    },
+    {
+      "id": "ai_echo_9_e52a",
+      "clipIndex": 20,
+      "text": "CALL",
+      "style": "echo_serif",
+      "anim": "pop",
+      "tone": "crimson",
+      "blendMode": "normal",
+      "chromatic": true,
+      "positionX": 0.5,
+      "positionY": 0.5,
+      "echoBack": true,
+      "delayIn": 0.067,
+      "tailPad": 0.567,
+      "startFrame": 551,
+      "endFrame": 556,
+      "whisperStartFrame": 551,
+      "keyframes": [
+        {
+          "frame_offset": 0,
+          "scale": 106,
+          "opacity": 0,
+          "blur": 5,
+          "shake_x": 0,
+          "shake_y": 0,
+          "rgb_split": 0
+        },
+        {
+          "frame_offset": 3,
+          "scale": 100,
+          "opacity": 255,
+          "blur": 0,
+          "shake_x": 0,
+          "shake_y": 0,
+          "rgb_split": 0
+        }
+      ]
+    },
+    {
+      "id": "ai_echo_10_bbe6",
+      "clipIndex": 20,
+      "text": "THEM",
+      "style": "echo_serif",
+      "anim": "pop",
+      "tone": "white",
+      "blendMode": "normal",
+      "chromatic": false,
+      "positionX": 0.5,
+      "positionY": 0.5,
+      "echoBack": false,
+      "delayIn": 0.267,
+      "tailPad": 0.367,
+      "startFrame": 557,
+      "endFrame": 562,
+      "whisperStartFrame": 557,
+      "keyframes": [
+        {
+          "frame_offset": 0,
+          "scale": 106,
+          "opacity": 0,
+          "blur": 5,
+          "shake_x": 0,
+          "shake_y": 0,
+          "rgb_split": 0
+        },
+        {
+          "frame_offset": 3,
+          "scale": 100,
+          "opacity": 255,
+          "blur": 0,
+          "shake_x": 0,
+          "shake_y": 0,
+          "rgb_split": 0
+        }
+      ]
+    },
+    {
+      "id": "ai_echo_11_ebbb",
+      "clipIndex": 20,
+      "text": "CHOC",
+      "style": "echo_serif",
+      "anim": "pop",
+      "tone": "white",
+      "blendMode": "normal",
+      "chromatic": false,
+      "positionX": 0.5,
+      "positionY": 0.5,
+      "echoBack": false,
+      "delayIn": 0.533,
+      "tailPad": 0.033,
+      "startFrame": 565,
+      "endFrame": 572,
+      "whisperStartFrame": 565,
+      "keyframes": [
+        {
+          "frame_offset": 0,
+          "scale": 106,
+          "opacity": 0,
+          "blur": 5,
+          "shake_x": 0,
+          "shake_y": 0,
+          "rgb_split": 0
+        },
+        {
+          "frame_offset": 3,
+          "scale": 100,
+          "opacity": 255,
+          "blur": 0,
+          "shake_x": 0,
+          "shake_y": 0,
+          "rgb_split": 0
+        }
+      ]
+    },
+    {
+      "id": "ai_echo_12_eafd",
+      "clipIndex": 21,
+      "text": "STICK",
+      "style": "echo_serif",
+      "anim": "pop",
+      "tone": "crimson",
+      "blendMode": "normal",
+      "chromatic": true,
+      "positionX": 0.5,
+      "positionY": 0.5,
+      "echoBack": true,
+      "delayIn": 0.033,
+      "tailPad": 0.333,
+      "startFrame": 574,
+      "endFrame": 580,
+      "whisperStartFrame": 574,
+      "keyframes": [
+        {
+          "frame_offset": 0,
+          "scale": 106,
+          "opacity": 0,
+          "blur": 5,
+          "shake_x": 0,
+          "shake_y": 0,
+          "rgb_split": 0
+        },
+        {
+          "frame_offset": 3,
+          "scale": 100,
+          "opacity": 255,
+          "blur": 0,
+          "shake_x": 0,
+          "shake_y": 0,
+          "rgb_split": 0
+        }
+      ]
+    },
+    {
+      "id": "ai_echo_13_a92e",
+      "clipIndex": 21,
+      "text": "CUZ",
+      "style": "echo_serif",
+      "anim": "pop",
+      "tone": "white",
+      "blendMode": "normal",
+      "chromatic": false,
+      "positionX": 0.5,
+      "positionY": 0.5,
+      "echoBack": false,
+      "delayIn": 0.3,
+      "tailPad": 0.1,
+      "startFrame": 582,
+      "endFrame": 587,
+      "whisperStartFrame": 582,
+      "keyframes": [
+        {
+          "frame_offset": 0,
+          "scale": 106,
+          "opacity": 0,
+          "blur": 5,
+          "shake_x": 0,
+          "shake_y": 0,
+          "rgb_split": 0
+        },
+        {
+          "frame_offset": 3,
+          "scale": 100,
+          "opacity": 255,
+          "blur": 0,
+          "shake_x": 0,
+          "shake_y": 0,
+          "rgb_split": 0
+        }
+      ]
+    },
+    {
+      "id": "ai_echo_14_573b",
+      "clipIndex": 21,
+      "text": "THEY",
+      "style": "echo_serif",
+      "anim": "pop",
+      "tone": "white",
+      "blendMode": "normal",
+      "chromatic": false,
+      "positionX": 0.5,
+      "positionY": 0.5,
+      "echoBack": false,
+      "delayIn": 0.467,
+      "tailPad": 0,
+      "startFrame": 587,
+      "endFrame": 592,
+      "whisperStartFrame": 587,
+      "keyframes": [
+        {
+          "frame_offset": 0,
+          "scale": 106,
+          "opacity": 0,
+          "blur": 5,
+          "shake_x": 0,
+          "shake_y": 0,
+          "rgb_split": 0
+        },
+        {
+          "frame_offset": 3,
+          "scale": 100,
+          "opacity": 255,
+          "blur": 0,
+          "shake_x": 0,
+          "shake_y": 0,
+          "rgb_split": 0
+        }
+      ]
+    },
+    {
+      "id": "ai_echo_15_d4b5",
+      "clipIndex": 22,
+      "text": "GONNA",
+      "style": "echo_serif",
+      "anim": "pop",
+      "tone": "crimson",
+      "blendMode": "normal",
+      "chromatic": true,
+      "positionX": 0.5,
+      "positionY": 0.5,
+      "echoBack": true,
+      "delayIn": 0.1,
+      "tailPad": 0.767,
+      "startFrame": 593,
+      "endFrame": 599,
+      "whisperStartFrame": 593,
+      "keyframes": [
+        {
+          "frame_offset": 0,
+          "scale": 106,
+          "opacity": 0,
+          "blur": 5,
+          "shake_x": 0,
+          "shake_y": 0,
+          "rgb_split": 0
+        },
+        {
+          "frame_offset": 3,
+          "scale": 100,
+          "opacity": 255,
+          "blur": 0,
+          "shake_x": 0,
+          "shake_y": 0,
+          "rgb_split": 0
+        }
+      ]
+    },
+    {
+      "id": "ai_echo_16_ec7d",
+      "clipIndex": 22,
+      "text": "CHOP.",
+      "style": "echo_serif",
+      "anim": "pop",
+      "tone": "crimson",
+      "blendMode": "normal",
+      "chromatic": true,
+      "positionX": 0.5,
+      "positionY": 0.5,
+      "echoBack": true,
+      "delayIn": 0.7,
+      "tailPad": 0.133,
+      "startFrame": 611,
+      "endFrame": 618,
+      "whisperStartFrame": 611,
+      "keyframes": [
+        {
+          "frame_offset": 0,
+          "scale": 106,
+          "opacity": 0,
+          "blur": 5,
+          "shake_x": 0,
+          "shake_y": 0,
+          "rgb_split": 0
+        },
+        {
+          "frame_offset": 3,
+          "scale": 100,
+          "opacity": 255,
+          "blur": 0,
+          "shake_x": 0,
+          "shake_y": 0,
+          "rgb_split": 0
+        }
+      ]
+    },
+    {
+      "id": "ai_echo_17_9161",
+      "clipIndex": 23,
+      "text": "TOOK",
+      "style": "echo_serif",
+      "anim": "pop",
+      "tone": "crimson",
+      "blendMode": "normal",
+      "chromatic": true,
+      "positionX": 0.5,
+      "positionY": 0.5,
+      "echoBack": true,
+      "delayIn": 0,
+      "tailPad": 0.967,
+      "startFrame": 622,
+      "endFrame": 627,
+      "whisperStartFrame": 622,
+      "keyframes": [
+        {
+          "frame_offset": 0,
+          "scale": 106,
+          "opacity": 0,
+          "blur": 5,
+          "shake_x": 0,
+          "shake_y": 0,
+          "rgb_split": 0
+        },
+        {
+          "frame_offset": 3,
+          "scale": 100,
+          "opacity": 255,
+          "blur": 0,
+          "shake_x": 0,
+          "shake_y": 0,
+          "rgb_split": 0
+        }
+      ]
+    },
+    {
+      "id": "ai_echo_18_747a",
+      "clipIndex": 23,
+      "text": "ALL",
+      "style": "echo_serif",
+      "anim": "pop",
+      "tone": "white",
+      "blendMode": "normal",
+      "chromatic": false,
+      "positionX": 0.5,
+      "positionY": 0.5,
+      "echoBack": false,
+      "delayIn": 0.233,
+      "tailPad": 0.733,
+      "startFrame": 629,
+      "endFrame": 634,
+      "whisperStartFrame": 629,
+      "keyframes": [
+        {
+          "frame_offset": 0,
+          "scale": 106,
+          "opacity": 0,
+          "blur": 5,
+          "shake_x": 0,
+          "shake_y": 0,
+          "rgb_split": 0
+        },
+        {
+          "frame_offset": 3,
+          "scale": 100,
+          "opacity": 255,
+          "blur": 0,
+          "shake_x": 0,
+          "shake_y": 0,
+          "rgb_split": 0
+        }
+      ]
+    },
+    {
+      "id": "ai_echo_19_1360",
+      "clipIndex": 23,
+      "text": "THE",
+      "style": "echo_serif",
+      "anim": "pop",
+      "tone": "white",
+      "blendMode": "normal",
+      "chromatic": false,
+      "positionX": 0.5,
+      "positionY": 0.5,
+      "echoBack": false,
+      "delayIn": 0.433,
+      "tailPad": 0.533,
+      "startFrame": 635,
+      "endFrame": 640,
+      "whisperStartFrame": 635,
+      "keyframes": [
+        {
+          "frame_offset": 0,
+          "scale": 106,
+          "opacity": 0,
+          "blur": 5,
+          "shake_x": 0,
+          "shake_y": 0,
+          "rgb_split": 0
+        },
+        {
+          "frame_offset": 3,
+          "scale": 100,
+          "opacity": 255,
+          "blur": 0,
+          "shake_x": 0,
+          "shake_y": 0,
+          "rgb_split": 0
+        }
+      ]
+    },
+    {
+      "id": "ai_echo_20_0a46",
+      "clipIndex": 23,
+      "text": "PILOTS",
+      "style": "echo_serif",
+      "anim": "pop",
+      "tone": "white",
+      "blendMode": "normal",
+      "chromatic": false,
+      "positionX": 0.5,
+      "positionY": 0.5,
+      "echoBack": false,
+      "delayIn": 0.767,
+      "tailPad": 0.133,
+      "startFrame": 645,
+      "endFrame": 652,
+      "whisperStartFrame": 645,
+      "keyframes": [
+        {
+          "frame_offset": 0,
+          "scale": 106,
+          "opacity": 0,
+          "blur": 5,
+          "shake_x": 0,
+          "shake_y": 0,
+          "rgb_split": 0
+        },
+        {
+          "frame_offset": 3,
+          "scale": 100,
+          "opacity": 255,
+          "blur": 0,
+          "shake_x": 0,
+          "shake_y": 0,
+          "rgb_split": 0
+        }
+      ]
+    },
+    {
+      "id": "ai_echo_21_12fd",
+      "clipIndex": 23,
+      "text": "CUZ",
+      "style": "echo_serif",
+      "anim": "pop",
+      "tone": "white",
+      "blendMode": "normal",
+      "chromatic": false,
+      "positionX": 0.5,
+      "positionY": 0.5,
+      "echoBack": false,
+      "delayIn": 1.1,
+      "tailPad": 0,
+      "startFrame": 655,
+      "endFrame": 660,
+      "whisperStartFrame": 655,
+      "keyframes": [
+        {
+          "frame_offset": 0,
+          "scale": 106,
+          "opacity": 0,
+          "blur": 5,
+          "shake_x": 0,
+          "shake_y": 0,
+          "rgb_split": 0
+        },
+        {
+          "frame_offset": 3,
+          "scale": 100,
+          "opacity": 255,
+          "blur": 0,
+          "shake_x": 0,
+          "shake_y": 0,
+          "rgb_split": 0
+        }
+      ]
+    },
+    {
+      "id": "ai_echo_22_c387",
+      "clipIndex": 24,
+      "text": "THE",
+      "style": "echo_serif",
+      "anim": "pop",
+      "tone": "white",
+      "blendMode": "normal",
+      "chromatic": false,
+      "positionX": 0.5,
+      "positionY": 0.5,
+      "echoBack": false,
+      "delayIn": 0.133,
+      "tailPad": 0.233,
+      "startFrame": 660,
+      "endFrame": 665,
+      "whisperStartFrame": 659,
+      "keyframes": [
+        {
+          "frame_offset": 0,
+          "scale": 106,
+          "opacity": 0,
+          "blur": 5,
+          "shake_x": 0,
+          "shake_y": 0,
+          "rgb_split": 0
+        },
+        {
+          "frame_offset": 3,
+          "scale": 100,
+          "opacity": 255,
+          "blur": 0,
+          "shake_x": 0,
+          "shake_y": 0,
+          "rgb_split": 0
+        }
+      ]
+    },
+    {
+      "id": "ai_echo_23_aff4",
+      "clipIndex": 24,
+      "text": "PUSSY",
+      "style": "echo_serif",
+      "anim": "pop",
+      "tone": "crimson",
+      "blendMode": "normal",
+      "chromatic": true,
+      "positionX": 0.5,
+      "positionY": 0.5,
+      "echoBack": true,
+      "delayIn": 0.3,
+      "tailPad": 0.067,
+      "startFrame": 665,
+      "endFrame": 670,
+      "whisperStartFrame": 663,
+      "keyframes": [
+        {
+          "frame_offset": 0,
+          "scale": 106,
+          "opacity": 0,
+          "blur": 5,
+          "shake_x": 0,
+          "shake_y": 0,
+          "rgb_split": 0
+        },
+        {
+          "frame_offset": 3,
+          "scale": 100,
+          "opacity": 255,
+          "blur": 0,
+          "shake_x": 0,
+          "shake_y": 0,
+          "rgb_split": 0
+        }
+      ]
+    },
+    {
+      "id": "ai_echo_24_9853",
+      "clipIndex": 25,
+      "text": "POP.",
+      "style": "echo_serif",
+      "anim": "pop",
+      "tone": "crimson",
+      "blendMode": "normal",
+      "chromatic": true,
+      "positionX": 0.5,
+      "positionY": 0.5,
+      "echoBack": true,
+      "delayIn": 0.167,
+      "tailPad": 0.833,
+      "startFrame": 677,
+      "endFrame": 684,
+      "whisperStartFrame": 677,
+      "keyframes": [
+        {
+          "frame_offset": 0,
+          "scale": 106,
+          "opacity": 0,
+          "blur": 5,
+          "shake_x": 0,
+          "shake_y": 0,
+          "rgb_split": 0
+        },
+        {
+          "frame_offset": 3,
+          "scale": 100,
+          "opacity": 255,
+          "blur": 0,
+          "shake_x": 0,
+          "shake_y": 0,
+          "rgb_split": 0
+        }
+      ]
+    },
+    {
+      "id": "ai_outro_3509",
+      "clipIndex": 26,
+      "text": "XADER",
+      "subtext": "@tiktok · @instagram · @youtube",
+      "style": "outro_card",
+      "anim": "fade",
+      "tone": "white",
+      "avatarUrl": "/assets/aistudio/BingAIGC_87f6cdb9.jpg",
+      "positionX": 0.5,
+      "positionY": 0.5,
+      "delayIn": 0.14,
+      "tailPad": 0,
+      "startFrame": 697,
+      "endFrame": 761,
+      "keyframes": [
+        {
+          "frame_offset": 0,
+          "scale": 96,
+          "opacity": 0,
+          "blur": 6
+        },
+        {
+          "frame_offset": 12,
+          "scale": 100,
+          "opacity": 255,
+          "blur": 0
+        }
+      ]
+    }
+  ],
+  "audio": {
+    "mediaId": "asset_1b51920ac5",
+    "startOffset": 15,
+    "volume": 1,
+    "fadeIn": 0.05,
+    "fadeOut": 0.95,
+    "muted": false
+  },
+  "grade": {
+    "brightness": -0.03,
+    "contrast": 1.18,
+    "saturation": 0.92,
+    "gamma": 0.94,
+    "sharpness": 0.32,
+    "vignette": 0.28,
+    "liftR": 0.012,
+    "liftG": -0.008,
+    "liftB": -0.006,
+    "gainR": 1.07,
+    "gainG": 0.94,
+    "gainB": 0.95,
+    "warmth": 0.02,
+    "halation": 0.3,
+    "chromatic": 0.68
+  },
+  "creatorName": "XADER",
+  "socialHandles": "@tiktok · @instagram · @youtube",
+  "avatarUrl": "/assets/aistudio/BingAIGC_87f6cdb9.jpg",
+  "shotList": [
+    {
+      "shot_id": "asset_b1af8ac179_s01",
+      "source_clip": "Itachi Uchiha Naruto Shippuden",
+      "media_id": "asset_b1af8ac179",
+      "start_time": 0.15,
+      "end_time": 2.75,
+      "duration": 2.6,
+      "motion_score": 0.048,
+      "face_present": false,
+      "brightness": 25.1,
+      "saturation": 23.2,
+      "shot_type": "medium"
+    },
+    {
+      "shot_id": "asset_b1af8ac179_s02",
+      "source_clip": "Itachi Uchiha Naruto Shippuden",
+      "media_id": "asset_b1af8ac179",
+      "start_time": 2.75,
+      "end_time": 5.35,
+      "duration": 2.6,
+      "motion_score": 0.425,
+      "face_present": false,
+      "brightness": 36,
+      "saturation": 24.2,
+      "shot_type": "action"
+    },
+    {
+      "shot_id": "asset_b1af8ac179_s03",
+      "source_clip": "Itachi Uchiha Naruto Shippuden",
+      "media_id": "asset_b1af8ac179",
+      "start_time": 5.35,
+      "end_time": 6.367,
+      "duration": 1.017,
+      "motion_score": 0.709,
+      "face_present": false,
+      "brightness": 55.9,
+      "saturation": 22.9,
+      "shot_type": "action"
+    },
+    {
+      "shot_id": "asset_b1af8ac179_s04",
+      "source_clip": "Itachi Uchiha Naruto Shippuden",
+      "media_id": "asset_b1af8ac179",
+      "start_time": 6.367,
+      "end_time": 8.967,
+      "duration": 2.6,
+      "motion_score": 0.35,
+      "face_present": false,
+      "brightness": 49.3,
+      "saturation": 30.5,
+      "shot_type": "action"
+    },
+    {
+      "shot_id": "asset_b1af8ac179_s05",
+      "source_clip": "Itachi Uchiha Naruto Shippuden",
+      "media_id": "asset_b1af8ac179",
+      "start_time": 8.967,
+      "end_time": 10.333,
+      "duration": 1.366,
+      "motion_score": 0.538,
+      "face_present": false,
+      "brightness": 43.8,
+      "saturation": 25.1,
+      "shot_type": "action"
+    },
+    {
+      "shot_id": "asset_b1af8ac179_s06",
+      "source_clip": "Itachi Uchiha Naruto Shippuden",
+      "media_id": "asset_b1af8ac179",
+      "start_time": 10.333,
+      "end_time": 13.1,
+      "duration": 2.767,
+      "motion_score": 0.425,
+      "face_present": false,
+      "brightness": 38.8,
+      "saturation": 23.2,
+      "shot_type": "action"
+    },
+    {
+      "shot_id": "asset_b1af8ac179_s07",
+      "source_clip": "Itachi Uchiha Naruto Shippuden",
+      "media_id": "asset_b1af8ac179",
+      "start_time": 13.1,
+      "end_time": 14.4,
+      "duration": 1.3,
+      "motion_score": 0.67,
+      "face_present": false,
+      "brightness": 46.5,
+      "saturation": 24.5,
+      "shot_type": "action"
+    },
+    {
+      "shot_id": "asset_b1af8ac179_s08",
+      "source_clip": "Itachi Uchiha Naruto Shippuden",
+      "media_id": "asset_b1af8ac179",
+      "start_time": 14.4,
+      "end_time": 15.567,
+      "duration": 1.167,
+      "motion_score": 0.551,
+      "face_present": false,
+      "brightness": 41.8,
+      "saturation": 30.4,
+      "shot_type": "action"
+    },
+    {
+      "shot_id": "asset_b1af8ac179_s09",
+      "source_clip": "Itachi Uchiha Naruto Shippuden",
+      "media_id": "asset_b1af8ac179",
+      "start_time": 15.567,
+      "end_time": 16.633,
+      "duration": 1.066,
+      "motion_score": 0.522,
+      "face_present": false,
+      "brightness": 33.8,
+      "saturation": 22.2,
+      "shot_type": "action"
+    },
+    {
+      "shot_id": "asset_b1af8ac179_s10",
+      "source_clip": "Itachi Uchiha Naruto Shippuden",
+      "media_id": "asset_b1af8ac179",
+      "start_time": 16.633,
+      "end_time": 20.233,
+      "duration": 3.6,
+      "motion_score": 0.447,
+      "face_present": false,
+      "brightness": 50.2,
+      "saturation": 29.3,
+      "shot_type": "action"
+    },
+    {
+      "shot_id": "asset_b1af8ac179_s11",
+      "source_clip": "Itachi Uchiha Naruto Shippuden",
+      "media_id": "asset_b1af8ac179",
+      "start_time": 20.233,
+      "end_time": 21,
+      "duration": 0.767,
+      "motion_score": 1,
+      "face_present": false,
+      "brightness": 131.9,
+      "saturation": 59.1,
+      "shot_type": "action"
+    },
+    {
+      "shot_id": "asset_b1af8ac179_s12",
+      "source_clip": "Itachi Uchiha Naruto Shippuden",
+      "media_id": "asset_b1af8ac179",
+      "start_time": 21,
+      "end_time": 21.567,
+      "duration": 0.567,
+      "motion_score": 0.955,
+      "face_present": false,
+      "brightness": 78.9,
+      "saturation": 64,
+      "shot_type": "action"
+    },
+    {
+      "shot_id": "asset_b1af8ac179_s13",
+      "source_clip": "Itachi Uchiha Naruto Shippuden",
+      "media_id": "asset_b1af8ac179",
+      "start_time": 21.567,
+      "end_time": 24.4,
+      "duration": 2.833,
+      "motion_score": 0.395,
+      "face_present": true,
+      "brightness": 49.6,
+      "saturation": 23.6,
+      "shot_type": "action"
+    },
+    {
+      "shot_id": "asset_b1af8ac179_s14",
+      "source_clip": "Itachi Uchiha Naruto Shippuden",
+      "media_id": "asset_b1af8ac179",
+      "start_time": 24.4,
+      "end_time": 27,
+      "duration": 2.6,
+      "motion_score": 0.175,
+      "face_present": false,
+      "brightness": 29.1,
+      "saturation": 19.5,
+      "shot_type": "medium"
+    },
+    {
+      "shot_id": "asset_b1af8ac179_s15",
+      "source_clip": "Itachi Uchiha Naruto Shippuden",
+      "media_id": "asset_b1af8ac179",
+      "start_time": 27,
+      "end_time": 29.6,
+      "duration": 2.6,
+      "motion_score": 0.126,
+      "face_present": false,
+      "brightness": 31.2,
+      "saturation": 15,
+      "shot_type": "medium"
+    },
+    {
+      "shot_id": "asset_b1af8ac179_s16",
+      "source_clip": "Itachi Uchiha Naruto Shippuden",
+      "media_id": "asset_b1af8ac179",
+      "start_time": 29.6,
+      "end_time": 32.033,
+      "duration": 2.433,
+      "motion_score": 0.199,
+      "face_present": true,
+      "brightness": 47.9,
+      "saturation": 30.1,
+      "shot_type": "reaction"
+    },
+    {
+      "shot_id": "asset_b1af8ac179_s17",
+      "source_clip": "Itachi Uchiha Naruto Shippuden",
+      "media_id": "asset_b1af8ac179",
+      "start_time": 32.033,
+      "end_time": 34.633,
+      "duration": 2.6,
+      "motion_score": 0.065,
+      "face_present": false,
+      "brightness": 31.9,
+      "saturation": 30,
+      "shot_type": "medium"
+    },
+    {
+      "shot_id": "asset_b1af8ac179_s18",
+      "source_clip": "Itachi Uchiha Naruto Shippuden",
+      "media_id": "asset_b1af8ac179",
+      "start_time": 34.633,
+      "end_time": 36.667,
+      "duration": 2.034,
+      "motion_score": 0.127,
+      "face_present": false,
+      "brightness": 39.5,
+      "saturation": 30.9,
+      "shot_type": "medium"
+    },
+    {
+      "shot_id": "asset_b1af8ac179_s19",
+      "source_clip": "Itachi Uchiha Naruto Shippuden",
+      "media_id": "asset_b1af8ac179",
+      "start_time": 36.667,
+      "end_time": 40.267,
+      "duration": 3.6,
+      "motion_score": 0.33,
+      "face_present": true,
+      "brightness": 75.3,
+      "saturation": 28.9,
+      "shot_type": "reaction"
+    },
+    {
+      "shot_id": "asset_b1af8ac179_s20",
+      "source_clip": "Itachi Uchiha Naruto Shippuden",
+      "media_id": "asset_b1af8ac179",
+      "start_time": 40.267,
+      "end_time": 42.867,
+      "duration": 2.6,
+      "motion_score": 0.071,
+      "face_present": false,
+      "brightness": 32.6,
+      "saturation": 32.5,
+      "shot_type": "medium"
+    },
+    {
+      "shot_id": "asset_b1af8ac179_s21",
+      "source_clip": "Itachi Uchiha Naruto Shippuden",
+      "media_id": "asset_b1af8ac179",
+      "start_time": 42.867,
+      "end_time": 45.467,
+      "duration": 2.6,
+      "motion_score": 0.124,
+      "face_present": false,
+      "brightness": 25.4,
+      "saturation": 24.9,
+      "shot_type": "medium"
+    },
+    {
+      "shot_id": "asset_b1af8ac179_s22",
+      "source_clip": "Itachi Uchiha Naruto Shippuden",
+      "media_id": "asset_b1af8ac179",
+      "start_time": 45.467,
+      "end_time": 48.067,
+      "duration": 2.6,
+      "motion_score": 0.035,
+      "face_present": false,
+      "brightness": 29,
+      "saturation": 30,
+      "shot_type": "medium"
+    },
+    {
+      "shot_id": "asset_f19be07400_s01",
+      "source_clip": "Sasuke Naruto Shippuden",
+      "media_id": "asset_f19be07400",
+      "start_time": 0.15,
+      "end_time": 1.478,
+      "duration": 1.328,
+      "motion_score": 0.231,
+      "face_present": true,
+      "brightness": 144.9,
+      "saturation": 46.4,
+      "shot_type": "wide"
+    },
+    {
+      "shot_id": "asset_f19be07400_s02",
+      "source_clip": "Sasuke Naruto Shippuden",
+      "media_id": "asset_f19be07400",
+      "start_time": 1.478,
+      "end_time": 2.305,
+      "duration": 0.827,
+      "motion_score": 0.781,
+      "face_present": true,
+      "brightness": 146.3,
+      "saturation": 45.9,
+      "shot_type": "action"
+    },
+    {
+      "shot_id": "asset_f19be07400_s03",
+      "source_clip": "Sasuke Naruto Shippuden",
+      "media_id": "asset_f19be07400",
+      "start_time": 2.305,
+      "end_time": 2.913,
+      "duration": 0.608,
+      "motion_score": 0.9,
+      "face_present": false,
+      "brightness": 161.5,
+      "saturation": 53.7,
+      "shot_type": "action"
+    },
+    {
+      "shot_id": "asset_f19be07400_s04",
+      "source_clip": "Sasuke Naruto Shippuden",
+      "media_id": "asset_f19be07400",
+      "start_time": 2.913,
+      "end_time": 4.738,
+      "duration": 1.825,
+      "motion_score": 0.891,
+      "face_present": false,
+      "brightness": 161.5,
+      "saturation": 53.1,
+      "shot_type": "action"
+    },
+    {
+      "shot_id": "asset_f19be07400_s05",
+      "source_clip": "Sasuke Naruto Shippuden",
+      "media_id": "asset_f19be07400",
+      "start_time": 4.738,
+      "end_time": 5.305,
+      "duration": 0.567,
+      "motion_score": 1,
+      "face_present": false,
+      "brightness": 158.3,
+      "saturation": 43.4,
+      "shot_type": "action"
+    },
+    {
+      "shot_id": "asset_f19be07400_s06",
+      "source_clip": "Sasuke Naruto Shippuden",
+      "media_id": "asset_f19be07400",
+      "start_time": 5.305,
+      "end_time": 8.957,
+      "duration": 3.652,
+      "motion_score": 0.958,
+      "face_present": false,
+      "brightness": 158.2,
+      "saturation": 51.1,
+      "shot_type": "action"
+    },
+    {
+      "shot_id": "asset_f19be07400_s07",
+      "source_clip": "Sasuke Naruto Shippuden",
+      "media_id": "asset_f19be07400",
+      "start_time": 8.957,
+      "end_time": 10,
+      "duration": 1.043,
+      "motion_score": 0.868,
+      "face_present": true,
+      "brightness": 91,
+      "saturation": 56.1,
+      "shot_type": "action"
+    },
+    {
+      "shot_id": "asset_f19be07400_s08",
+      "source_clip": "Sasuke Naruto Shippuden",
+      "media_id": "asset_f19be07400",
+      "start_time": 10,
+      "end_time": 11,
+      "duration": 1,
+      "motion_score": 0.984,
+      "face_present": true,
+      "brightness": 102.2,
+      "saturation": 51.5,
+      "shot_type": "action"
+    },
+    {
+      "shot_id": "asset_f19be07400_s09",
+      "source_clip": "Sasuke Naruto Shippuden",
+      "media_id": "asset_f19be07400",
+      "start_time": 11,
+      "end_time": 12.957,
+      "duration": 1.957,
+      "motion_score": 0.987,
+      "face_present": false,
+      "brightness": 135.9,
+      "saturation": 47,
+      "shot_type": "action"
+    },
+    {
+      "shot_id": "asset_f19be07400_s10",
+      "source_clip": "Sasuke Naruto Shippuden",
+      "media_id": "asset_f19be07400",
+      "start_time": 12.957,
+      "end_time": 14.522,
+      "duration": 1.565,
+      "motion_score": 0.944,
+      "face_present": false,
+      "brightness": 135.1,
+      "saturation": 47.7,
+      "shot_type": "action"
+    },
+    {
+      "shot_id": "asset_f19be07400_s11",
+      "source_clip": "Sasuke Naruto Shippuden",
+      "media_id": "asset_f19be07400",
+      "start_time": 14.522,
+      "end_time": 16.173,
+      "duration": 1.651,
+      "motion_score": 0.941,
+      "face_present": false,
+      "brightness": 133.3,
+      "saturation": 41.6,
+      "shot_type": "action"
+    },
+    {
+      "shot_id": "asset_f19be07400_s12",
+      "source_clip": "Sasuke Naruto Shippuden",
+      "media_id": "asset_f19be07400",
+      "start_time": 16.173,
+      "end_time": 16.783,
+      "duration": 0.61,
+      "motion_score": 1,
+      "face_present": true,
+      "brightness": 130.8,
+      "saturation": 45.3,
+      "shot_type": "action"
+    },
+    {
+      "shot_id": "asset_f19be07400_s13",
+      "source_clip": "Sasuke Naruto Shippuden",
+      "media_id": "asset_f19be07400",
+      "start_time": 16.783,
+      "end_time": 17.392,
+      "duration": 0.609,
+      "motion_score": 0.661,
+      "face_present": true,
+      "brightness": 143.1,
+      "saturation": 44.7,
+      "shot_type": "action"
+    },
+    {
+      "shot_id": "asset_f19be07400_s14",
+      "source_clip": "Sasuke Naruto Shippuden",
+      "media_id": "asset_f19be07400",
+      "start_time": 17.392,
+      "end_time": 19.217,
+      "duration": 1.825,
+      "motion_score": 0.802,
+      "face_present": true,
+      "brightness": 114.6,
+      "saturation": 32.8,
+      "shot_type": "action"
+    },
+    {
+      "shot_id": "asset_f19be07400_s15",
+      "source_clip": "Sasuke Naruto Shippuden",
+      "media_id": "asset_f19be07400",
+      "start_time": 19.217,
+      "end_time": 20.305,
+      "duration": 1.088,
+      "motion_score": 0.573,
+      "face_present": true,
+      "brightness": 124.6,
+      "saturation": 56.6,
+      "shot_type": "action"
+    },
+    {
+      "shot_id": "asset_f19be07400_s16",
+      "source_clip": "Sasuke Naruto Shippuden",
+      "media_id": "asset_f19be07400",
+      "start_time": 20.305,
+      "end_time": 21.695,
+      "duration": 1.39,
+      "motion_score": 0.518,
+      "face_present": true,
+      "brightness": 130.4,
+      "saturation": 55,
+      "shot_type": "action"
+    },
+    {
+      "shot_id": "asset_f19be07400_s17",
+      "source_clip": "Sasuke Naruto Shippuden",
+      "media_id": "asset_f19be07400",
+      "start_time": 21.695,
+      "end_time": 22.348,
+      "duration": 0.653,
+      "motion_score": 0.908,
+      "face_present": true,
+      "brightness": 152.2,
+      "saturation": 39,
+      "shot_type": "action"
+    },
+    {
+      "shot_id": "asset_f19be07400_s18",
+      "source_clip": "Sasuke Naruto Shippuden",
+      "media_id": "asset_f19be07400",
+      "start_time": 22.348,
+      "end_time": 22.87,
+      "duration": 0.522,
+      "motion_score": 1,
+      "face_present": true,
+      "brightness": 152.9,
+      "saturation": 47.1,
+      "shot_type": "action"
+    },
+    {
+      "shot_id": "asset_f19be07400_s19",
+      "source_clip": "Sasuke Naruto Shippuden",
+      "media_id": "asset_f19be07400",
+      "start_time": 22.87,
+      "end_time": 24.957,
+      "duration": 2.087,
+      "motion_score": 0.62,
+      "face_present": true,
+      "brightness": 148.2,
+      "saturation": 58.7,
+      "shot_type": "action"
+    },
+    {
+      "shot_id": "asset_f19be07400_s20",
+      "source_clip": "Sasuke Naruto Shippuden",
+      "media_id": "asset_f19be07400",
+      "start_time": 24.957,
+      "end_time": 25.478,
+      "duration": 0.521,
+      "motion_score": 1,
+      "face_present": false,
+      "brightness": 141.5,
+      "saturation": 46.4,
+      "shot_type": "action"
+    },
+    {
+      "shot_id": "asset_f19be07400_s21",
+      "source_clip": "Sasuke Naruto Shippuden",
+      "media_id": "asset_f19be07400",
+      "start_time": 25.478,
+      "end_time": 25.957,
+      "duration": 0.479,
+      "motion_score": 1,
+      "face_present": true,
+      "brightness": 135.8,
+      "saturation": 45.5,
+      "shot_type": "action"
+    },
+    {
+      "shot_id": "asset_f19be07400_s22",
+      "source_clip": "Sasuke Naruto Shippuden",
+      "media_id": "asset_f19be07400",
+      "start_time": 25.957,
+      "end_time": 26.435,
+      "duration": 0.478,
+      "motion_score": 1,
+      "face_present": false,
+      "brightness": 140.4,
+      "saturation": 45.9,
+      "shot_type": "action"
+    },
+    {
+      "shot_id": "asset_f19be07400_s23",
+      "source_clip": "Sasuke Naruto Shippuden",
+      "media_id": "asset_f19be07400",
+      "start_time": 26.435,
+      "end_time": 27.262,
+      "duration": 0.827,
+      "motion_score": 0.998,
+      "face_present": false,
+      "brightness": 154.1,
+      "saturation": 50.6,
+      "shot_type": "action"
+    },
+    {
+      "shot_id": "asset_f19be07400_s24",
+      "source_clip": "Sasuke Naruto Shippuden",
+      "media_id": "asset_f19be07400",
+      "start_time": 27.262,
+      "end_time": 27.827,
+      "duration": 0.565,
+      "motion_score": 1,
+      "face_present": false,
+      "brightness": 150.7,
+      "saturation": 52.7,
+      "shot_type": "action"
+    },
+    {
+      "shot_id": "asset_f19be07400_s25",
+      "source_clip": "Sasuke Naruto Shippuden",
+      "media_id": "asset_f19be07400",
+      "start_time": 27.827,
+      "end_time": 28.435,
+      "duration": 0.608,
+      "motion_score": 1,
+      "face_present": false,
+      "brightness": 151.5,
+      "saturation": 52.1,
+      "shot_type": "action"
+    },
+    {
+      "shot_id": "asset_f19be07400_s26",
+      "source_clip": "Sasuke Naruto Shippuden",
+      "media_id": "asset_f19be07400",
+      "start_time": 28.435,
+      "end_time": 28.913,
+      "duration": 0.478,
+      "motion_score": 1,
+      "face_present": true,
+      "brightness": 169,
+      "saturation": 49.4,
+      "shot_type": "action"
+    },
+    {
+      "shot_id": "asset_f19be07400_s27",
+      "source_clip": "Sasuke Naruto Shippuden",
+      "media_id": "asset_f19be07400",
+      "start_time": 28.913,
+      "end_time": 29.435,
+      "duration": 0.522,
+      "motion_score": 0.621,
+      "face_present": true,
+      "brightness": 128.5,
+      "saturation": 33.1,
+      "shot_type": "action"
+    },
+    {
+      "shot_id": "asset_f19be07400_s28",
+      "source_clip": "Sasuke Naruto Shippuden",
+      "media_id": "asset_f19be07400",
+      "start_time": 29.435,
+      "end_time": 29.957,
+      "duration": 0.522,
+      "motion_score": 0.739,
+      "face_present": true,
+      "brightness": 120,
+      "saturation": 34.1,
+      "shot_type": "action"
+    },
+    {
+      "shot_id": "asset_f19be07400_s29",
+      "source_clip": "Sasuke Naruto Shippuden",
+      "media_id": "asset_f19be07400",
+      "start_time": 29.957,
+      "end_time": 30.738,
+      "duration": 0.781,
+      "motion_score": 0.886,
+      "face_present": false,
+      "brightness": 95.7,
+      "saturation": 55.1,
+      "shot_type": "action"
+    },
+    {
+      "shot_id": "asset_f19be07400_s30",
+      "source_clip": "Sasuke Naruto Shippuden",
+      "media_id": "asset_f19be07400",
+      "start_time": 30.738,
+      "end_time": 32.652,
+      "duration": 1.914,
+      "motion_score": 0.214,
+      "face_present": true,
+      "brightness": 74.9,
+      "saturation": 86.7,
+      "shot_type": "closeup"
+    },
+    {
+      "shot_id": "asset_f19be07400_s31",
+      "source_clip": "Sasuke Naruto Shippuden",
+      "media_id": "asset_f19be07400",
+      "start_time": 32.652,
+      "end_time": 33.565,
+      "duration": 0.913,
+      "motion_score": 0.634,
+      "face_present": true,
+      "brightness": 142.6,
+      "saturation": 80.9,
+      "shot_type": "action"
+    },
+    {
+      "shot_id": "asset_f19be07400_s32",
+      "source_clip": "Sasuke Naruto Shippuden",
+      "media_id": "asset_f19be07400",
+      "start_time": 33.565,
+      "end_time": 34.305,
+      "duration": 0.74,
+      "motion_score": 0.992,
+      "face_present": true,
+      "brightness": 124.4,
+      "saturation": 72,
+      "shot_type": "action"
+    },
+    {
+      "shot_id": "asset_f19be07400_s33",
+      "source_clip": "Sasuke Naruto Shippuden",
+      "media_id": "asset_f19be07400",
+      "start_time": 34.305,
+      "end_time": 35.392,
+      "duration": 1.087,
+      "motion_score": 0.824,
+      "face_present": true,
+      "brightness": 168.8,
+      "saturation": 50.8,
+      "shot_type": "action"
+    },
+    {
+      "shot_id": "asset_f19be07400_s34",
+      "source_clip": "Sasuke Naruto Shippuden",
+      "media_id": "asset_f19be07400",
+      "start_time": 35.392,
+      "end_time": 36.043,
+      "duration": 0.651,
+      "motion_score": 0.743,
+      "face_present": true,
+      "brightness": 156,
+      "saturation": 53.1,
+      "shot_type": "action"
+    },
+    {
+      "shot_id": "asset_f19be07400_s35",
+      "source_clip": "Sasuke Naruto Shippuden",
+      "media_id": "asset_f19be07400",
+      "start_time": 36.043,
+      "end_time": 37,
+      "duration": 0.957,
+      "motion_score": 0.526,
+      "face_present": true,
+      "brightness": 197.2,
+      "saturation": 65.1,
+      "shot_type": "action"
+    },
+    {
+      "shot_id": "asset_f19be07400_s36",
+      "source_clip": "Sasuke Naruto Shippuden",
+      "media_id": "asset_f19be07400",
+      "start_time": 37,
+      "end_time": 38.435,
+      "duration": 1.435,
+      "motion_score": 0.568,
+      "face_present": true,
+      "brightness": 116.8,
+      "saturation": 96.9,
+      "shot_type": "action"
+    },
+    {
+      "shot_id": "asset_f19be07400_s37",
+      "source_clip": "Sasuke Naruto Shippuden",
+      "media_id": "asset_f19be07400",
+      "start_time": 38.435,
+      "end_time": 39.13,
+      "duration": 0.695,
+      "motion_score": 0.375,
+      "face_present": true,
+      "brightness": 130.4,
+      "saturation": 50.9,
+      "shot_type": "action"
+    },
+    {
+      "shot_id": "asset_f19be07400_s38",
+      "source_clip": "Sasuke Naruto Shippuden",
+      "media_id": "asset_f19be07400",
+      "start_time": 39.13,
+      "end_time": 39.695,
+      "duration": 0.565,
+      "motion_score": 1,
+      "face_present": true,
+      "brightness": 140.8,
+      "saturation": 38.3,
+      "shot_type": "action"
+    },
+    {
+      "shot_id": "asset_f19be07400_s39",
+      "source_clip": "Sasuke Naruto Shippuden",
+      "media_id": "asset_f19be07400",
+      "start_time": 39.695,
+      "end_time": 41.348,
+      "duration": 1.653,
+      "motion_score": 0.383,
+      "face_present": true,
+      "brightness": 133.7,
+      "saturation": 45.4,
+      "shot_type": "action"
+    },
+    {
+      "shot_id": "asset_f19be07400_s40",
+      "source_clip": "Sasuke Naruto Shippuden",
+      "media_id": "asset_f19be07400",
+      "start_time": 41.348,
+      "end_time": 42.608,
+      "duration": 1.26,
+      "motion_score": 0.84,
+      "face_present": true,
+      "brightness": 98,
+      "saturation": 52.1,
+      "shot_type": "action"
+    },
+    {
+      "shot_id": "asset_f19be07400_s41",
+      "source_clip": "Sasuke Naruto Shippuden",
+      "media_id": "asset_f19be07400",
+      "start_time": 42.608,
+      "end_time": 43.217,
+      "duration": 0.609,
+      "motion_score": 0.953,
+      "face_present": true,
+      "brightness": 123.4,
+      "saturation": 73.5,
+      "shot_type": "action"
+    },
+    {
+      "shot_id": "asset_f19be07400_s42",
+      "source_clip": "Sasuke Naruto Shippuden",
+      "media_id": "asset_f19be07400",
+      "start_time": 43.217,
+      "end_time": 45.043,
+      "duration": 1.826,
+      "motion_score": 0.475,
+      "face_present": true,
+      "brightness": 126.5,
+      "saturation": 68.7,
+      "shot_type": "action"
+    },
+    {
+      "shot_id": "asset_f19be07400_s43",
+      "source_clip": "Sasuke Naruto Shippuden",
+      "media_id": "asset_f19be07400",
+      "start_time": 45.043,
+      "end_time": 45.608,
+      "duration": 0.565,
+      "motion_score": 0.691,
+      "face_present": true,
+      "brightness": 94.2,
+      "saturation": 77.2,
+      "shot_type": "action"
+    },
+    {
+      "shot_id": "asset_f19be07400_s44",
+      "source_clip": "Sasuke Naruto Shippuden",
+      "media_id": "asset_f19be07400",
+      "start_time": 45.608,
+      "end_time": 47.305,
+      "duration": 1.697,
+      "motion_score": 0.347,
+      "face_present": true,
+      "brightness": 111.9,
+      "saturation": 115.7,
+      "shot_type": "action"
+    },
+    {
+      "shot_id": "asset_f19be07400_s45",
+      "source_clip": "Sasuke Naruto Shippuden",
+      "media_id": "asset_f19be07400",
+      "start_time": 47.305,
+      "end_time": 48.392,
+      "duration": 1.087,
+      "motion_score": 0.537,
+      "face_present": true,
+      "brightness": 128.5,
+      "saturation": 88.6,
+      "shot_type": "action"
+    },
+    {
+      "shot_id": "asset_f19be07400_s46",
+      "source_clip": "Sasuke Naruto Shippuden",
+      "media_id": "asset_f19be07400",
+      "start_time": 48.392,
+      "end_time": 49.608,
+      "duration": 1.216,
+      "motion_score": 0.551,
+      "face_present": true,
+      "brightness": 117.6,
+      "saturation": 86.9,
+      "shot_type": "action"
+    },
+    {
+      "shot_id": "asset_f19be07400_s47",
+      "source_clip": "Sasuke Naruto Shippuden",
+      "media_id": "asset_f19be07400",
+      "start_time": 49.608,
+      "end_time": 50.913,
+      "duration": 1.305,
+      "motion_score": 0.562,
+      "face_present": true,
+      "brightness": 116.2,
+      "saturation": 62.9,
+      "shot_type": "action"
+    },
+    {
+      "shot_id": "asset_f19be07400_s48",
+      "source_clip": "Sasuke Naruto Shippuden",
+      "media_id": "asset_f19be07400",
+      "start_time": 50.913,
+      "end_time": 51.522,
+      "duration": 0.609,
+      "motion_score": 0.533,
+      "face_present": true,
+      "brightness": 149.3,
+      "saturation": 39.9,
+      "shot_type": "action"
+    },
+    {
+      "shot_id": "asset_f19be07400_s49",
+      "source_clip": "Sasuke Naruto Shippuden",
+      "media_id": "asset_f19be07400",
+      "start_time": 51.522,
+      "end_time": 52.478,
+      "duration": 0.956,
+      "motion_score": 0.448,
+      "face_present": true,
+      "brightness": 150.3,
+      "saturation": 38.8,
+      "shot_type": "action"
+    },
+    {
+      "shot_id": "asset_f19be07400_s50",
+      "source_clip": "Sasuke Naruto Shippuden",
+      "media_id": "asset_f19be07400",
+      "start_time": 52.478,
+      "end_time": 53.262,
+      "duration": 0.784,
+      "motion_score": 0.982,
+      "face_present": true,
+      "brightness": 154.9,
+      "saturation": 48.5,
+      "shot_type": "action"
+    },
+    {
+      "shot_id": "asset_f19be07400_s51",
+      "source_clip": "Sasuke Naruto Shippuden",
+      "media_id": "asset_f19be07400",
+      "start_time": 53.262,
+      "end_time": 55.783,
+      "duration": 2.521,
+      "motion_score": 0.513,
+      "face_present": false,
+      "brightness": 59.5,
+      "saturation": 64.2,
+      "shot_type": "action"
+    },
+    {
+      "shot_id": "asset_f19be07400_s52",
+      "source_clip": "Sasuke Naruto Shippuden",
+      "media_id": "asset_f19be07400",
+      "start_time": 55.783,
+      "end_time": 57.738,
+      "duration": 1.955,
+      "motion_score": 0.341,
+      "face_present": true,
+      "brightness": 118.4,
+      "saturation": 55.2,
+      "shot_type": "action"
+    },
+    {
+      "shot_id": "asset_f19be07400_s53",
+      "source_clip": "Sasuke Naruto Shippuden",
+      "media_id": "asset_f19be07400",
+      "start_time": 57.738,
+      "end_time": 58.435,
+      "duration": 0.697,
+      "motion_score": 0.529,
+      "face_present": true,
+      "brightness": 150.2,
+      "saturation": 40.9,
+      "shot_type": "action"
+    },
+    {
+      "shot_id": "asset_f19be07400_s54",
+      "source_clip": "Sasuke Naruto Shippuden",
+      "media_id": "asset_f19be07400",
+      "start_time": 58.435,
+      "end_time": 61.608,
+      "duration": 3.173,
+      "motion_score": 0.425,
+      "face_present": true,
+      "brightness": 128.9,
+      "saturation": 63.2,
+      "shot_type": "action"
+    },
+    {
+      "shot_id": "asset_f19be07400_s55",
+      "source_clip": "Sasuke Naruto Shippuden",
+      "media_id": "asset_f19be07400",
+      "start_time": 61.608,
+      "end_time": 64.13,
+      "duration": 2.522,
+      "motion_score": 0.289,
+      "face_present": true,
+      "brightness": 133.3,
+      "saturation": 83.5,
+      "shot_type": "reaction"
+    },
+    {
+      "shot_id": "asset_f19be07400_s56",
+      "source_clip": "Sasuke Naruto Shippuden",
+      "media_id": "asset_f19be07400",
+      "start_time": 64.13,
+      "end_time": 66.392,
+      "duration": 2.262,
+      "motion_score": 0.188,
+      "face_present": false,
+      "brightness": 105.6,
+      "saturation": 75,
+      "shot_type": "medium"
+    },
+    {
+      "shot_id": "asset_f19be07400_s57",
+      "source_clip": "Sasuke Naruto Shippuden",
+      "media_id": "asset_f19be07400",
+      "start_time": 66.392,
+      "end_time": 67.305,
+      "duration": 0.913,
+      "motion_score": 0.937,
+      "face_present": true,
+      "brightness": 126.4,
+      "saturation": 62.8,
+      "shot_type": "action"
+    },
+    {
+      "shot_id": "asset_f19be07400_s58",
+      "source_clip": "Sasuke Naruto Shippuden",
+      "media_id": "asset_f19be07400",
+      "start_time": 67.305,
+      "end_time": 69.827,
+      "duration": 2.522,
+      "motion_score": 0.557,
+      "face_present": false,
+      "brightness": 99.2,
+      "saturation": 91.9,
+      "shot_type": "action"
+    },
+    {
+      "shot_id": "asset_f19be07400_s59",
+      "source_clip": "Sasuke Naruto Shippuden",
+      "media_id": "asset_f19be07400",
+      "start_time": 69.827,
+      "end_time": 70.305,
+      "duration": 0.478,
+      "motion_score": 1,
+      "face_present": false,
+      "brightness": 138.9,
+      "saturation": 25.9,
+      "shot_type": "action"
+    },
+    {
+      "shot_id": "asset_f19be07400_s60",
+      "source_clip": "Sasuke Naruto Shippuden",
+      "media_id": "asset_f19be07400",
+      "start_time": 70.305,
+      "end_time": 70.957,
+      "duration": 0.652,
+      "motion_score": 1,
+      "face_present": false,
+      "brightness": 120.7,
+      "saturation": 33.4,
+      "shot_type": "action"
+    },
+    {
+      "shot_id": "asset_f19be07400_s61",
+      "source_clip": "Sasuke Naruto Shippuden",
+      "media_id": "asset_f19be07400",
+      "start_time": 70.957,
+      "end_time": 71.565,
+      "duration": 0.608,
+      "motion_score": 0.966,
+      "face_present": false,
+      "brightness": 110.9,
+      "saturation": 36.6,
+      "shot_type": "action"
+    },
+    {
+      "shot_id": "asset_53fab72fa9_s01",
+      "source_clip": "Sasuke Naruto Shippuden 1",
+      "media_id": "asset_53fab72fa9",
+      "start_time": 0.15,
+      "end_time": 2.75,
+      "duration": 2.6,
+      "motion_score": 0.129,
+      "face_present": false,
+      "brightness": 24.7,
+      "saturation": 93.1,
+      "shot_type": "medium"
+    },
+    {
+      "shot_id": "asset_53fab72fa9_s02",
+      "source_clip": "Sasuke Naruto Shippuden 1",
+      "media_id": "asset_53fab72fa9",
+      "start_time": 2.75,
+      "end_time": 5.105,
+      "duration": 2.355,
+      "motion_score": 0.202,
+      "face_present": true,
+      "brightness": 28.7,
+      "saturation": 78.9,
+      "shot_type": "closeup"
+    },
+    {
+      "shot_id": "asset_53fab72fa9_s03",
+      "source_clip": "Sasuke Naruto Shippuden 1",
+      "media_id": "asset_53fab72fa9",
+      "start_time": 5.105,
+      "end_time": 6.94,
+      "duration": 1.835,
+      "motion_score": 0.377,
+      "face_present": true,
+      "brightness": 72.3,
+      "saturation": 76.1,
+      "shot_type": "action"
+    },
+    {
+      "shot_id": "asset_53fab72fa9_s04",
+      "source_clip": "Sasuke Naruto Shippuden 1",
+      "media_id": "asset_53fab72fa9",
+      "start_time": 6.94,
+      "end_time": 8.208,
+      "duration": 1.268,
+      "motion_score": 0.525,
+      "face_present": true,
+      "brightness": 47.5,
+      "saturation": 82.3,
+      "shot_type": "action"
+    },
+    {
+      "shot_id": "asset_53fab72fa9_s05",
+      "source_clip": "Sasuke Naruto Shippuden 1",
+      "media_id": "asset_53fab72fa9",
+      "start_time": 8.208,
+      "end_time": 9.943,
+      "duration": 1.735,
+      "motion_score": 0.53,
+      "face_present": true,
+      "brightness": 31.3,
+      "saturation": 81,
+      "shot_type": "action"
+    },
+    {
+      "shot_id": "asset_53fab72fa9_s06",
+      "source_clip": "Sasuke Naruto Shippuden 1",
+      "media_id": "asset_53fab72fa9",
+      "start_time": 9.943,
+      "end_time": 10.944,
+      "duration": 1.001,
+      "motion_score": 0.493,
+      "face_present": true,
+      "brightness": 48.1,
+      "saturation": 79.1,
+      "shot_type": "action"
+    },
+    {
+      "shot_id": "asset_53fab72fa9_s07",
+      "source_clip": "Sasuke Naruto Shippuden 1",
+      "media_id": "asset_53fab72fa9",
+      "start_time": 10.944,
+      "end_time": 13.544,
+      "duration": 2.6,
+      "motion_score": 0.127,
+      "face_present": true,
+      "brightness": 35.2,
+      "saturation": 95.4,
+      "shot_type": "reaction"
+    },
+    {
+      "shot_id": "asset_53fab72fa9_s08",
+      "source_clip": "Sasuke Naruto Shippuden 1",
+      "media_id": "asset_53fab72fa9",
+      "start_time": 13.544,
+      "end_time": 16.144,
+      "duration": 2.6,
+      "motion_score": 0.082,
+      "face_present": false,
+      "brightness": 13.5,
+      "saturation": 106.9,
+      "shot_type": "medium"
+    },
+    {
+      "shot_id": "asset_53fab72fa9_s09",
+      "source_clip": "Sasuke Naruto Shippuden 1",
+      "media_id": "asset_53fab72fa9",
+      "start_time": 16.144,
+      "end_time": 17.384,
+      "duration": 1.24,
+      "motion_score": 0.46,
+      "face_present": false,
+      "brightness": 47.3,
+      "saturation": 86.4,
+      "shot_type": "action"
+    },
+    {
+      "shot_id": "asset_53fab72fa9_s10",
+      "source_clip": "Sasuke Naruto Shippuden 1",
+      "media_id": "asset_53fab72fa9",
+      "start_time": 17.384,
+      "end_time": 19.26,
+      "duration": 1.876,
+      "motion_score": 0.553,
+      "face_present": false,
+      "brightness": 113.4,
+      "saturation": 38.4,
+      "shot_type": "action"
+    }
+  ],
+  "edl": [
+    {
+      "cut_index": 1,
+      "shot_id": "asset_f19be07400_s01",
+      "source_clip": "Sasuke Naruto Shippuden",
+      "media_id": "asset_f19be07400",
+      "source_in": 0.29,
+      "source_out": 1.478,
+      "timeline_start": 0,
+      "timeline_end": 1.188,
+      "duration": 1.188,
+      "start_frame": 0,
+      "end_frame": 36,
+      "beat_time": 0,
+      "beat_delta_sec": 0,
+      "transition_type": "cut",
+      "transition_frames": 0,
+      "phase": "opening",
+      "shot_type": "wide",
+      "velocity_curve": "flat",
+      "black_card": false,
+      "editing_purpose": "establish world, tone & subject",
+      "musical_reference": "intro:downbeat@0.05s",
+      "effects": [],
+      "speed": 1,
+      "color_adjustments": {
+        "brightnessLift": 0,
+        "colorTemp": "warm",
+        "dominantColorHex": "#967A65"
+      },
+      "motion_match_note": "opener cam=pan_right peak@92%",
+      "style_id": "aggressive_character_showcase"
+    },
+    {
+      "cut_index": 2,
+      "shot_id": "asset_b1af8ac179_s04",
+      "source_clip": "Itachi Uchiha Naruto Shippuden",
+      "media_id": "asset_b1af8ac179",
+      "source_in": 6.602,
+      "source_out": 8.085,
+      "timeline_start": 1.188,
+      "timeline_end": 2.8,
+      "duration": 1.612,
+      "start_frame": 36,
+      "end_frame": 84,
+      "beat_time": 1.188,
+      "beat_delta_sec": 0,
+      "transition_type": "cut",
+      "transition_frames": 0,
+      "phase": "opening",
+      "shot_type": "action",
+      "velocity_curve": "flat",
+      "black_card": false,
+      "editing_purpose": "establish world, tone & subject",
+      "musical_reference": "intro:snare@1.15s",
+      "effects": [],
+      "speed": 0.92,
+      "color_adjustments": {
+        "brightnessLift": 0.15,
+        "colorTemp": "neutral",
+        "dominantColorHex": "#3C3935"
+      },
+      "motion_match_note": "dirΔ=16° lumaΔ=96 cam=pan_right->handheld",
+      "style_id": "aggressive_character_showcase"
+    },
+    {
+      "cut_index": 3,
+      "shot_id": "card_3",
+      "source_clip": "Itachi Uchiha Naruto Shippuden",
+      "media_id": "asset_b1af8ac179",
+      "source_in": 0,
+      "source_out": 0.85,
+      "timeline_start": 2.8,
+      "timeline_end": 3.65,
+      "duration": 0.85,
+      "start_frame": 84,
+      "end_frame": 109,
+      "beat_time": 2.8,
+      "beat_delta_sec": 0,
+      "transition_type": "cut",
+      "transition_frames": 0,
+      "phase": "breather",
+      "shot_type": "wide",
+      "velocity_curve": "flat",
+      "black_card": true,
+      "editing_purpose": "intentional dramatic intertitle pause before act shift",
+      "musical_reference": "breakdown:pause",
+      "effects": [],
+      "speed": 1,
+      "color_adjustments": {
+        "brightnessLift": 0
+      },
+      "style_id": "aggressive_character_showcase"
+    },
+    {
+      "cut_index": 4,
+      "shot_id": "asset_f19be07400_s55",
+      "source_clip": "Sasuke Naruto Shippuden",
+      "media_id": "asset_f19be07400",
+      "source_in": 61.608,
+      "source_out": 62.344,
+      "timeline_start": 3.65,
+      "timeline_end": 4.45,
+      "duration": 0.8,
+      "start_frame": 109,
+      "end_frame": 133,
+      "beat_time": 3.65,
+      "beat_delta_sec": 0,
+      "transition_type": "cut",
+      "transition_frames": 0,
+      "phase": "dialogue",
+      "shot_type": "reaction",
+      "velocity_curve": "flat",
+      "black_card": false,
+      "editing_purpose": "escalate anticipation toward first impact",
+      "musical_reference": "breakdown:kick@3.90s",
+      "effects": [],
+      "speed": 0.92,
+      "color_adjustments": {
+        "brightnessLift": 0,
+        "colorTemp": "warm",
+        "dominantColorHex": "#AF7158"
+      },
+      "motion_match_note": "opener cam=handheld peak@8%",
+      "style_id": "aggressive_character_showcase"
+    },
+    {
+      "cut_index": 5,
+      "shot_id": "asset_53fab72fa9_s03",
+      "source_clip": "Sasuke Naruto Shippuden 1",
+      "media_id": "asset_53fab72fa9",
+      "source_in": 6.36,
+      "source_out": 6.94,
+      "timeline_start": 4.45,
+      "timeline_end": 5.08,
+      "duration": 0.63,
+      "start_frame": 133,
+      "end_frame": 152,
+      "beat_time": 4.45,
+      "beat_delta_sec": 0,
+      "transition_type": "cut",
+      "transition_frames": 0,
+      "phase": "dialogue",
+      "shot_type": "action",
+      "velocity_curve": "flat",
+      "black_card": false,
+      "editing_purpose": "escalate anticipation toward first impact",
+      "musical_reference": "breakdown:downbeat@4.45s",
+      "effects": [],
+      "speed": 0.92,
+      "color_adjustments": {
+        "brightnessLift": 0.01,
+        "colorTemp": "warm",
+        "dominantColorHex": "#6D513D"
+      },
+      "motion_match_note": "dirΔ=10° lumaΔ=61 cam=handheld->pan_left",
+      "style_id": "aggressive_character_showcase"
+    },
+    {
+      "cut_index": 6,
+      "shot_id": "asset_b1af8ac179_s06",
+      "source_clip": "Itachi Uchiha Naruto Shippuden",
+      "media_id": "asset_b1af8ac179",
+      "source_in": 11.656,
+      "source_out": 13.1,
+      "timeline_start": 5.08,
+      "timeline_end": 6.65,
+      "duration": 1.57,
+      "start_frame": 152,
+      "end_frame": 199,
+      "beat_time": 5.08,
+      "beat_delta_sec": 0.0004,
+      "transition_type": "cut",
+      "transition_frames": 0,
+      "phase": "dialogue",
+      "shot_type": "action",
+      "velocity_curve": "flat",
+      "black_card": false,
+      "editing_purpose": "escalate anticipation toward first impact",
+      "musical_reference": "breakdown:beat@5.00s",
+      "effects": [],
+      "speed": 0.92,
+      "color_adjustments": {
+        "brightnessLift": 0.09,
+        "colorTemp": "neutral",
+        "dominantColorHex": "#333430"
+      },
+      "motion_match_note": "dirΔ=96° lumaΔ=34 cam=pan_left->handheld",
+      "style_id": "aggressive_character_showcase"
+    },
+    {
+      "cut_index": 7,
+      "shot_id": "asset_b1af8ac179_s08",
+      "source_clip": "Itachi Uchiha Naruto Shippuden",
+      "media_id": "asset_b1af8ac179",
+      "source_in": 14.4,
+      "source_out": 14.906,
+      "timeline_start": 6.65,
+      "timeline_end": 7.2,
+      "duration": 0.55,
+      "start_frame": 199,
+      "end_frame": 216,
+      "beat_time": 6.65,
+      "beat_delta_sec": 0,
+      "transition_type": "cut",
+      "transition_frames": 0,
+      "phase": "dialogue",
+      "shot_type": "action",
+      "velocity_curve": "flat",
+      "black_card": false,
+      "editing_purpose": "escalate anticipation toward first impact",
+      "musical_reference": "breakdown:downbeat@6.65s",
+      "effects": [],
+      "speed": 0.92,
+      "color_adjustments": {
+        "brightnessLift": 0.09,
+        "colorTemp": "neutral",
+        "dominantColorHex": "#30322A"
+      },
+      "motion_match_note": "dirΔ=90° lumaΔ=3 cam=handheld->zoom_out",
+      "style_id": "aggressive_character_showcase"
+    },
+    {
+      "cut_index": 8,
+      "shot_id": "asset_b1af8ac179_s02",
+      "source_clip": "Itachi Uchiha Naruto Shippuden",
+      "media_id": "asset_b1af8ac179",
+      "source_in": 4.338,
+      "source_out": 5.35,
+      "timeline_start": 7.2,
+      "timeline_end": 8.3,
+      "duration": 1.1,
+      "start_frame": 216,
+      "end_frame": 249,
+      "beat_time": 7.2,
+      "beat_delta_sec": 0,
+      "transition_type": "cut",
+      "transition_frames": 0,
+      "phase": "dialogue",
+      "shot_type": "action",
+      "velocity_curve": "flat",
+      "black_card": false,
+      "editing_purpose": "escalate anticipation toward first impact",
+      "musical_reference": "breakdown:strong@7.20s",
+      "effects": [],
+      "speed": 0.92,
+      "color_adjustments": {
+        "brightnessLift": 0.1,
+        "colorTemp": "neutral",
+        "dominantColorHex": "#30302B"
+      },
+      "motion_match_note": "dirΔ=60° lumaΔ=6 cam=zoom_out->handheld",
+      "style_id": "aggressive_character_showcase"
+    },
+    {
+      "cut_index": 9,
+      "shot_id": "asset_b1af8ac179_s13",
+      "source_clip": "Itachi Uchiha Naruto Shippuden",
+      "media_id": "asset_b1af8ac179",
+      "source_in": 21.567,
+      "source_out": 22.117,
+      "timeline_start": 8.3,
+      "timeline_end": 8.85,
+      "duration": 0.55,
+      "start_frame": 249,
+      "end_frame": 265,
+      "beat_time": 8.3,
+      "beat_delta_sec": 0,
+      "transition_type": "cut",
+      "transition_frames": 0,
+      "phase": "volley",
+      "shot_type": "action",
+      "velocity_curve": "flat",
+      "black_card": false,
+      "editing_purpose": "advance visual sequence with varied framing",
+      "musical_reference": "chorus:kick@8.30s",
+      "effects": [],
+      "speed": 1,
+      "color_adjustments": {
+        "brightnessLift": 0.07,
+        "colorTemp": "neutral",
+        "dominantColorHex": "#43403E"
+      },
+      "motion_match_note": "dirΔ=14° lumaΔ=14 cam=handheld->tilt_down",
+      "style_id": "aggressive_character_showcase"
+    },
+    {
+      "cut_index": 10,
+      "shot_id": "asset_f19be07400_s58",
+      "source_clip": "Sasuke Naruto Shippuden",
+      "media_id": "asset_f19be07400",
+      "source_in": 67.305,
+      "source_out": 68.485,
+      "timeline_start": 8.85,
+      "timeline_end": 10.03,
+      "duration": 1.18,
+      "start_frame": 265,
+      "end_frame": 301,
+      "beat_time": 8.85,
+      "beat_delta_sec": 0,
+      "transition_type": "cut",
+      "transition_frames": 0,
+      "phase": "volley",
+      "shot_type": "action",
+      "velocity_curve": "flat",
+      "black_card": false,
+      "editing_purpose": "advance visual sequence with varied framing",
+      "musical_reference": "chorus:downbeat@8.85s",
+      "effects": [],
+      "speed": 1,
+      "color_adjustments": {
+        "brightnessLift": 0,
+        "colorTemp": "cool",
+        "dominantColorHex": "#3B6796"
+      },
+      "motion_match_note": "dirΔ=12° lumaΔ=14 cam=tilt_down->handheld",
+      "style_id": "aggressive_character_showcase"
+    },
+    {
+      "cut_index": 11,
+      "shot_id": "asset_b1af8ac179_s16",
+      "source_clip": "Itachi Uchiha Naruto Shippuden",
+      "media_id": "asset_b1af8ac179",
+      "source_in": 29.6,
+      "source_out": 30.62,
+      "timeline_start": 10.03,
+      "timeline_end": 11.05,
+      "duration": 1.02,
+      "start_frame": 301,
+      "end_frame": 331,
+      "beat_time": 10.03,
+      "beat_delta_sec": 0,
+      "transition_type": "cut",
+      "transition_frames": 0,
+      "phase": "volley",
+      "shot_type": "reaction",
+      "velocity_curve": "flat",
+      "black_card": false,
+      "editing_purpose": "advance visual sequence with varied framing",
+      "musical_reference": "chorus:beat@9.95s",
+      "effects": [],
+      "speed": 1,
+      "color_adjustments": {
+        "brightnessLift": 0.07,
+        "colorTemp": "neutral",
+        "dominantColorHex": "#383831"
+      },
+      "motion_match_note": "dirΔ=40° lumaΔ=13 cam=handheld->handheld",
+      "style_id": "aggressive_character_showcase"
+    },
+    {
+      "cut_index": 12,
+      "shot_id": "asset_53fab72fa9_s06",
+      "source_clip": "Sasuke Naruto Shippuden 1",
+      "media_id": "asset_53fab72fa9",
+      "source_in": 9.943,
+      "source_out": 10.449,
+      "timeline_start": 11.05,
+      "timeline_end": 11.6,
+      "duration": 0.55,
+      "start_frame": 331,
+      "end_frame": 348,
+      "beat_time": 11.05,
+      "beat_delta_sec": 0,
+      "transition_type": "cut",
+      "transition_frames": 0,
+      "phase": "dialogue",
+      "shot_type": "action",
+      "velocity_curve": "flat",
+      "black_card": false,
+      "editing_purpose": "advance visual sequence with varied framing",
+      "musical_reference": "breakdown:downbeat@11.05s",
+      "effects": [],
+      "speed": 0.92,
+      "color_adjustments": {
+        "brightnessLift": 0.07,
+        "colorTemp": "warm",
+        "dominantColorHex": "#5D4737"
+      },
+      "motion_match_note": "dirΔ=108° lumaΔ=0 cam=handheld->handheld",
+      "style_id": "aggressive_character_showcase"
+    },
+    {
+      "cut_index": 13,
+      "shot_id": "asset_b1af8ac179_s12",
+      "source_clip": "Itachi Uchiha Naruto Shippuden",
+      "media_id": "asset_b1af8ac179",
+      "source_in": 21,
+      "source_out": 21.567,
+      "timeline_start": 11.6,
+      "timeline_end": 12.595,
+      "duration": 0.995,
+      "start_frame": 348,
+      "end_frame": 378,
+      "beat_time": 11.6,
+      "beat_delta_sec": 0,
+      "transition_type": "cut",
+      "transition_frames": 0,
+      "phase": "dialogue",
+      "shot_type": "action",
+      "velocity_curve": "flat",
+      "black_card": false,
+      "editing_purpose": "advance visual sequence with varied framing",
+      "musical_reference": "breakdown:snare@11.60s",
+      "effects": [],
+      "speed": 0.57,
+      "color_adjustments": {
+        "brightnessLift": 0,
+        "colorTemp": "cool",
+        "dominantColorHex": "#3A5667"
+      },
+      "motion_match_note": "dirΔ=105° lumaΔ=31 cam=handheld->tilt_down",
+      "style_id": "aggressive_character_showcase"
+    },
+    {
+      "cut_index": 14,
+      "shot_id": "asset_f19be07400_s36",
+      "source_clip": "Sasuke Naruto Shippuden",
+      "media_id": "asset_f19be07400",
+      "source_in": 37.828,
+      "source_out": 38.435,
+      "timeline_start": 12.595,
+      "timeline_end": 13.254,
+      "duration": 0.66,
+      "start_frame": 378,
+      "end_frame": 398,
+      "beat_time": 12.59,
+      "beat_delta_sec": 0.0047,
+      "transition_type": "cut",
+      "transition_frames": 0,
+      "phase": "dialogue",
+      "shot_type": "action",
+      "velocity_curve": "flat",
+      "black_card": false,
+      "editing_purpose": "advance visual sequence with varied framing",
+      "musical_reference": "breakdown:kick@12.70s",
+      "effects": [],
+      "speed": 0.92,
+      "color_adjustments": {
+        "brightnessLift": 0,
+        "colorTemp": "warm",
+        "dominantColorHex": "#A06743"
+      },
+      "motion_match_note": "dirΔ=28° lumaΔ=38 cam=tilt_down->zoom_out",
+      "style_id": "aggressive_character_showcase"
+    },
+    {
+      "cut_index": 15,
+      "shot_id": "asset_f19be07400_s37",
+      "source_clip": "Sasuke Naruto Shippuden",
+      "media_id": "asset_f19be07400",
+      "source_in": 38.468,
+      "source_out": 39.13,
+      "timeline_start": 13.254,
+      "timeline_end": 13.974,
+      "duration": 0.72,
+      "start_frame": 398,
+      "end_frame": 419,
+      "beat_time": 13.25,
+      "beat_delta_sec": 0.0045,
+      "transition_type": "cut",
+      "transition_frames": 0,
+      "phase": "dialogue",
+      "shot_type": "action",
+      "velocity_curve": "flat",
+      "black_card": false,
+      "editing_purpose": "advance visual sequence with varied framing",
+      "musical_reference": "breakdown:downbeat@13.25s",
+      "effects": [],
+      "speed": 0.92,
+      "color_adjustments": {
+        "brightnessLift": 0,
+        "colorTemp": "warm",
+        "dominantColorHex": "#927F6B"
+      },
+      "motion_match_note": "dirΔ=155° lumaΔ=14 cam=zoom_out->tilt_up",
+      "style_id": "aggressive_character_showcase"
+    },
+    {
+      "cut_index": 16,
+      "shot_id": "asset_b1af8ac179_s19",
+      "source_clip": "Itachi Uchiha Naruto Shippuden",
+      "media_id": "asset_b1af8ac179",
+      "source_in": 36.717,
+      "source_out": 37.213,
+      "timeline_start": 13.974,
+      "timeline_end": 14.513,
+      "duration": 0.539,
+      "start_frame": 419,
+      "end_frame": 435,
+      "beat_time": 13.97,
+      "beat_delta_sec": 0.004,
+      "transition_type": "cut",
+      "transition_frames": 0,
+      "phase": "dialogue",
+      "shot_type": "reaction",
+      "velocity_curve": "flat",
+      "black_card": false,
+      "editing_purpose": "advance visual sequence with varied framing",
+      "musical_reference": "breakdown:snare@13.80s",
+      "effects": [],
+      "speed": 0.92,
+      "color_adjustments": {
+        "brightnessLift": 0,
+        "colorTemp": "neutral",
+        "dominantColorHex": "#574E4C"
+      },
+      "motion_match_note": "dirΔ=57° lumaΔ=55 cam=tilt_up->pan_left",
+      "style_id": "aggressive_character_showcase"
+    },
+    {
+      "cut_index": 17,
+      "shot_id": "asset_b1af8ac179_s03",
+      "source_clip": "Itachi Uchiha Naruto Shippuden",
+      "media_id": "asset_b1af8ac179",
+      "source_in": 5.479,
+      "source_out": 6.367,
+      "timeline_start": 14.513,
+      "timeline_end": 15.478,
+      "duration": 0.965,
+      "start_frame": 435,
+      "end_frame": 464,
+      "beat_time": 14.51,
+      "beat_delta_sec": 0.0032,
+      "transition_type": "cut",
+      "transition_frames": 0,
+      "phase": "dialogue",
+      "shot_type": "action",
+      "velocity_curve": "flat",
+      "black_card": false,
+      "editing_purpose": "advance visual sequence with varied framing",
+      "musical_reference": "breakdown:snare@14.38s",
+      "effects": [],
+      "speed": 0.92,
+      "color_adjustments": {
+        "brightnessLift": 0.05,
+        "colorTemp": "neutral",
+        "dominantColorHex": "#434143"
+      },
+      "motion_match_note": "dirΔ=5° lumaΔ=19 cam=pan_left->pan_left",
+      "style_id": "aggressive_character_showcase"
+    },
+    {
+      "cut_index": 18,
+      "shot_id": "asset_f19be07400_s52",
+      "source_clip": "Sasuke Naruto Shippuden",
+      "media_id": "asset_f19be07400",
+      "source_in": 55.783,
+      "source_out": 57.301,
+      "timeline_start": 15.478,
+      "timeline_end": 17.128,
+      "duration": 1.65,
+      "start_frame": 464,
+      "end_frame": 514,
+      "beat_time": 15.475,
+      "beat_delta_sec": 0.0034,
+      "transition_type": "cut",
+      "transition_frames": 0,
+      "phase": "dialogue",
+      "shot_type": "action",
+      "velocity_curve": "flat",
+      "black_card": false,
+      "editing_purpose": "advance visual sequence with varied framing",
+      "musical_reference": "breakdown:downbeat@15.47s",
+      "effects": [],
+      "speed": 0.92,
+      "color_adjustments": {
+        "brightnessLift": 0,
+        "colorTemp": "cool",
+        "dominantColorHex": "#667386"
+      },
+      "motion_match_note": "dirΔ=74° lumaΔ=63 cam=pan_left->handheld",
+      "style_id": "aggressive_character_showcase"
+    },
+    {
+      "cut_index": 19,
+      "shot_id": "asset_f19be07400_s09",
+      "source_clip": "Sasuke Naruto Shippuden",
+      "media_id": "asset_f19be07400",
+      "source_in": 11.48,
+      "source_out": 12.008,
+      "timeline_start": 16.908,
+      "timeline_end": 17.458,
+      "duration": 0.55,
+      "start_frame": 507,
+      "end_frame": 524,
+      "beat_time": 17.125,
+      "beat_delta_sec": 0.2166,
+      "transition_type": "manga_split",
+      "transition_frames": 7,
+      "phase": "climax",
+      "shot_type": "action",
+      "velocity_curve": "impact_ramp",
+      "black_card": false,
+      "editing_purpose": "unleash peak climax hero shots",
+      "musical_reference": "climax:kick@17.13s",
+      "effects": [
+        {
+          "kind": "zoom_kick",
+          "strength": 0.48
+        },
+        {
+          "kind": "shake_rot",
+          "strength": 0.53
+        }
+      ],
+      "speed": 0.96,
+      "color_adjustments": {
+        "brightnessLift": 0,
+        "colorTemp": "cool",
+        "dominantColorHex": "#6F88A5"
+      },
+      "motion_match_note": "dirΔ=23° lumaΔ=18 cam=handheld->zoom_in | tier=speed_based:camera push speed-ramp bridge",
+      "style_id": "aggressive_character_showcase"
+    },
+    {
+      "cut_index": 20,
+      "shot_id": "asset_f19be07400_s08",
+      "source_clip": "Sasuke Naruto Shippuden",
+      "media_id": "asset_f19be07400",
+      "source_in": 10,
+      "source_out": 10.799,
+      "timeline_start": 17.458,
+      "timeline_end": 18.291,
+      "duration": 0.832,
+      "start_frame": 524,
+      "end_frame": 549,
+      "beat_time": 17.675,
+      "beat_delta_sec": 0.2166,
+      "transition_type": "cut",
+      "transition_frames": 0,
+      "phase": "climax",
+      "shot_type": "action",
+      "velocity_curve": "impact_ramp",
+      "black_card": false,
+      "editing_purpose": "unleash peak climax hero shots",
+      "musical_reference": "climax:downbeat@17.68s",
+      "effects": [
+        {
+          "kind": "zoom_kick",
+          "strength": 0.48
+        },
+        {
+          "kind": "shake_rot",
+          "strength": 0.53
+        },
+        {
+          "kind": "glow_bloom",
+          "strength": 0.32
+        }
+      ],
+      "speed": 0.96,
+      "color_adjustments": {
+        "brightnessLift": 0,
+        "colorTemp": "neutral",
+        "dominantColorHex": "#5F594E"
+      },
+      "motion_match_note": "dirΔ=104° lumaΔ=34 cam=zoom_in->pan_right",
+      "style_id": "aggressive_character_showcase"
+    },
+    {
+      "cut_index": 21,
+      "shot_id": "asset_f19be07400_s57",
+      "source_clip": "Sasuke Naruto Shippuden",
+      "media_id": "asset_f19be07400",
+      "source_in": 66.392,
+      "source_out": 67.177,
+      "timeline_start": 18.291,
+      "timeline_end": 19.108,
+      "duration": 0.818,
+      "start_frame": 549,
+      "end_frame": 573,
+      "beat_time": 18.507,
+      "beat_delta_sec": 0.2163,
+      "transition_type": "cut",
+      "transition_frames": 0,
+      "phase": "climax",
+      "shot_type": "action",
+      "velocity_curve": "impact_ramp",
+      "black_card": false,
+      "editing_purpose": "unleash peak climax hero shots",
+      "musical_reference": "breakdown:snare@18.77s",
+      "effects": [
+        {
+          "kind": "zoom_kick",
+          "strength": 0.48
+        },
+        {
+          "kind": "shake_rot",
+          "strength": 0.53
+        },
+        {
+          "kind": "glow_bloom",
+          "strength": 0.32
+        }
+      ],
+      "speed": 0.96,
+      "color_adjustments": {
+        "brightnessLift": 0,
+        "colorTemp": "neutral",
+        "dominantColorHex": "#7F777E"
+      },
+      "motion_match_note": "dirΔ=163° lumaΔ=24 cam=pan_right->zoom_in",
+      "style_id": "aggressive_character_showcase"
+    },
+    {
+      "cut_index": 22,
+      "shot_id": "asset_f19be07400_s21",
+      "source_clip": "Sasuke Naruto Shippuden",
+      "media_id": "asset_f19be07400",
+      "source_in": 25.478,
+      "source_out": 25.957,
+      "timeline_start": 19.108,
+      "timeline_end": 19.659,
+      "duration": 0.551,
+      "start_frame": 573,
+      "end_frame": 590,
+      "beat_time": 19.325,
+      "beat_delta_sec": 0.2166,
+      "transition_type": "cut",
+      "transition_frames": 0,
+      "phase": "climax",
+      "shot_type": "action",
+      "velocity_curve": "flat",
+      "black_card": false,
+      "editing_purpose": "unleash peak climax hero shots",
+      "musical_reference": "breakdown:strong@19.32s",
+      "effects": [
+        {
+          "kind": "zoom_kick",
+          "strength": 0.48
+        },
+        {
+          "kind": "shake_rot",
+          "strength": 0.53
+        },
+        {
+          "kind": "glow_bloom",
+          "strength": 0.32
+        }
+      ],
+      "speed": 0.87,
+      "color_adjustments": {
+        "brightnessLift": 0,
+        "colorTemp": "cool",
+        "dominantColorHex": "#73858E"
+      },
+      "motion_match_note": "dirΔ=10° lumaΔ=9 cam=zoom_in->pan_left",
+      "style_id": "aggressive_character_showcase"
+    },
+    {
+      "cut_index": 23,
+      "shot_id": "asset_f19be07400_s60",
+      "source_clip": "Sasuke Naruto Shippuden",
+      "media_id": "asset_f19be07400",
+      "source_in": 70.305,
+      "source_out": 70.957,
+      "timeline_start": 19.659,
+      "timeline_end": 20.746,
+      "duration": 1.087,
+      "start_frame": 590,
+      "end_frame": 622,
+      "beat_time": 19.875,
+      "beat_delta_sec": 0.216,
+      "transition_type": "cut",
+      "transition_frames": 0,
+      "phase": "climax",
+      "shot_type": "action",
+      "velocity_curve": "impact_ramp",
+      "black_card": false,
+      "editing_purpose": "unleash peak climax hero shots",
+      "musical_reference": "breakdown:downbeat@19.88s",
+      "effects": [
+        {
+          "kind": "zoom_kick",
+          "strength": 0.48
+        }
+      ],
+      "speed": 0.6,
+      "color_adjustments": {
+        "brightnessLift": 0,
+        "colorTemp": "cool",
+        "dominantColorHex": "#3C4D51"
+      },
+      "motion_match_note": "dirΔ=18° lumaΔ=15 cam=pan_left->handheld",
+      "style_id": "aggressive_character_showcase"
+    },
+    {
+      "cut_index": 24,
+      "shot_id": "asset_f19be07400_s23",
+      "source_clip": "Sasuke Naruto Shippuden",
+      "media_id": "asset_f19be07400",
+      "source_in": 26.435,
+      "source_out": 27.262,
+      "timeline_start": 20.746,
+      "timeline_end": 21.863,
+      "duration": 1.118,
+      "start_frame": 622,
+      "end_frame": 656,
+      "beat_time": 20.955,
+      "beat_delta_sec": 0.2094,
+      "transition_type": "cut",
+      "transition_frames": 0,
+      "phase": "climax",
+      "shot_type": "action",
+      "velocity_curve": "impact_ramp",
+      "black_card": false,
+      "editing_purpose": "unleash peak climax hero shots",
+      "musical_reference": "breakdown:kick@20.98s",
+      "effects": [
+        {
+          "kind": "zoom_kick",
+          "strength": 0.48
+        },
+        {
+          "kind": "shake_rot",
+          "strength": 0.53
+        },
+        {
+          "kind": "glow_bloom",
+          "strength": 0.32
+        }
+      ],
+      "speed": 0.74,
+      "color_adjustments": {
+        "brightnessLift": 0,
+        "colorTemp": "cool",
+        "dominantColorHex": "#7D97A9"
+      },
+      "motion_match_note": "dirΔ=29° lumaΔ=33 cam=handheld->tilt_up",
+      "style_id": "aggressive_character_showcase"
+    },
+    {
+      "cut_index": 25,
+      "shot_id": "asset_f19be07400_s41",
+      "source_clip": "Sasuke Naruto Shippuden",
+      "media_id": "asset_f19be07400",
+      "source_in": 42.699,
+      "source_out": 43.217,
+      "timeline_start": 21.863,
+      "timeline_end": 22.403,
+      "duration": 0.54,
+      "start_frame": 656,
+      "end_frame": 672,
+      "beat_time": 22.075,
+      "beat_delta_sec": 0.2118,
+      "transition_type": "cut",
+      "transition_frames": 0,
+      "phase": "climax",
+      "shot_type": "action",
+      "velocity_curve": "flat",
+      "black_card": false,
+      "editing_purpose": "unleash peak climax hero shots",
+      "musical_reference": "breakdown:downbeat@22.07s",
+      "effects": [
+        {
+          "kind": "zoom_kick",
+          "strength": 0.48
+        },
+        {
+          "kind": "shake_rot",
+          "strength": 0.53
+        }
+      ],
+      "speed": 0.96,
+      "color_adjustments": {
+        "brightnessLift": 0,
+        "colorTemp": "warm",
+        "dominantColorHex": "#8D7464"
+      },
+      "motion_match_note": "dirΔ=64° lumaΔ=31 cam=tilt_up->zoom_out",
+      "style_id": "aggressive_character_showcase"
+    },
+    {
+      "cut_index": 26,
+      "shot_id": "asset_f19be07400_s06",
+      "source_clip": "Sasuke Naruto Shippuden",
+      "media_id": "asset_f19be07400",
+      "source_in": 5.305,
+      "source_out": 6.347,
+      "timeline_start": 22.403,
+      "timeline_end": 23.643,
+      "duration": 1.24,
+      "start_frame": 672,
+      "end_frame": 709,
+      "beat_time": 22.615,
+      "beat_delta_sec": 0.2122,
+      "transition_type": "cut",
+      "transition_frames": 0,
+      "phase": "climax",
+      "shot_type": "action",
+      "velocity_curve": "ramp_down",
+      "black_card": false,
+      "editing_purpose": "unleash peak climax hero shots",
+      "musical_reference": "breakdown:snare@22.63s",
+      "effects": [
+        {
+          "kind": "zoom_kick",
+          "strength": 0.48
+        },
+        {
+          "kind": "shake_rot",
+          "strength": 0.53
+        },
+        {
+          "kind": "glow_bloom",
+          "strength": 0.32
+        }
+      ],
+      "speed": 0.84,
+      "color_adjustments": {
+        "brightnessLift": 0,
+        "colorTemp": "cool",
+        "dominantColorHex": "#7B9CAF"
+      },
+      "motion_match_note": "dirΔ=4° lumaΔ=35 cam=zoom_out->handheld",
+      "style_id": "aggressive_character_showcase"
+    },
+    {
+      "cut_index": 27,
+      "shot_id": "outro_card",
+      "source_clip": "Itachi Uchiha Naruto Shippuden",
+      "media_id": "asset_b1af8ac179",
+      "source_in": 0,
+      "source_out": 2.3,
+      "timeline_start": 23.083,
+      "timeline_end": 25.383,
+      "duration": 2.3,
+      "start_frame": 692,
+      "end_frame": 761,
+      "beat_time": 23.7,
+      "beat_delta_sec": 0.6167,
+      "transition_type": "fade",
+      "transition_frames": 9,
+      "phase": "outro",
+      "shot_type": "wide",
+      "velocity_curve": "flat",
+      "black_card": true,
+      "editing_purpose": "integrated palette-matched ending resolve",
+      "musical_reference": "outro",
+      "effects": [],
+      "speed": 1,
+      "color_adjustments": {
+        "brightnessLift": 0
+      },
+      "style_id": "aggressive_character_showcase"
+    }
+  ],
+  "captions": [
+    {
+      "caption_id": 1,
+      "text": "UCHIHA CHARACTER",
+      "subtext": "ITACHI · SASUKE",
+      "start_frame": 0,
+      "end_frame": 35,
+      "whisper_start_frame": 0,
+      "clip_index": 0,
+      "style": "character_title",
+      "tone": "white",
+      "position_y": 0.8,
+      "keyframes": [
+        {
+          "frame_offset": 0,
+          "scale": 115,
+          "opacity": 0,
+          "blur": 10,
+          "tracking": 300
+        },
+        {
+          "frame_offset": 4,
+          "scale": 100,
+          "opacity": 255,
+          "blur": 0,
+          "tracking": 200
+        }
+      ]
+    },
+    {
+      "caption_id": 2,
+      "text": "ITACHI",
+      "subtext": "AGGRESSIVE CHARACTER SHOWCASE",
+      "start_frame": 85,
+      "end_frame": 108,
+      "whisper_start_frame": 85,
+      "clip_index": 2,
+      "style": "character_title",
+      "tone": "white",
+      "position_y": 0.5,
+      "keyframes": [
+        {
+          "frame_offset": 0,
+          "scale": 115,
+          "opacity": 0,
+          "blur": 10,
+          "tracking": 300
+        },
+        {
+          "frame_offset": 4,
+          "scale": 100,
+          "opacity": 255,
+          "blur": 0,
+          "tracking": 200
+        }
+      ]
+    },
+    {
+      "caption_id": 3,
+      "text": "ITACHI",
+      "start_frame": 152,
+      "end_frame": 198,
+      "whisper_start_frame": 152,
+      "clip_index": 5,
+      "style": "bg_giant_name",
+      "tone": "crimson",
+      "position_y": 0.5,
+      "keyframes": [
+        {
+          "frame_offset": 0,
+          "scale": 100,
+          "opacity": 210,
+          "blur": 0
+        },
+        {
+          "frame_offset": 24,
+          "scale": 105,
+          "opacity": 210,
+          "blur": 0
+        }
+      ]
+    },
+    {
+      "caption_id": 4,
+      "text": "MANGEKYOU",
+      "start_frame": 152,
+      "end_frame": 198,
+      "whisper_start_frame": 152,
+      "clip_index": 5,
+      "style": "lyric_box",
+      "tone": "white",
+      "position_y": 0.82,
+      "keyframes": [
+        {
+          "frame_offset": 0,
+          "scale": 130,
+          "opacity": 0,
+          "blur": 8
+        },
+        {
+          "frame_offset": 2,
+          "scale": 105,
+          "opacity": 255,
+          "blur": 0
+        },
+        {
+          "frame_offset": 5,
+          "scale": 100,
+          "opacity": 255,
+          "blur": 0
+        }
+      ]
+    },
+    {
+      "caption_id": 5,
+      "text": "TURNED",
+      "start_frame": 253,
+      "end_frame": 263,
+      "whisper_start_frame": 253,
+      "clip_index": 8,
+      "style": "impact",
+      "tone": "white",
+      "position_y": 0.5,
+      "keyframes": [
+        {
+          "frame_offset": 0,
+          "scale": 106,
+          "opacity": 0,
+          "blur": 5,
+          "shake_x": 0,
+          "shake_y": 0,
+          "rgb_split": 0
+        },
+        {
+          "frame_offset": 3,
+          "scale": 100,
+          "opacity": 255,
+          "blur": 0,
+          "shake_x": 0,
+          "shake_y": 0,
+          "rgb_split": 0
+        }
+      ]
+    },
+    {
+      "caption_id": 6,
+      "text": "SASUKE",
+      "start_frame": 265,
+      "end_frame": 300,
+      "whisper_start_frame": 265,
+      "clip_index": 9,
+      "style": "bg_giant_name",
+      "tone": "cyan",
+      "position_y": 0.5,
+      "keyframes": [
+        {
+          "frame_offset": 0,
+          "scale": 100,
+          "opacity": 210,
+          "blur": 0
+        },
+        {
+          "frame_offset": 24,
+          "scale": 105,
+          "opacity": 210,
+          "blur": 0
+        }
+      ]
+    },
+    {
+      "caption_id": 7,
+      "text": "CHIDORI",
+      "start_frame": 265,
+      "end_frame": 300,
+      "whisper_start_frame": 265,
+      "clip_index": 9,
+      "style": "lyric_box",
+      "tone": "white",
+      "position_y": 0.82,
+      "keyframes": [
+        {
+          "frame_offset": 0,
+          "scale": 130,
+          "opacity": 0,
+          "blur": 8
+        },
+        {
+          "frame_offset": 2,
+          "scale": 105,
+          "opacity": 255,
+          "blur": 0
+        },
+        {
+          "frame_offset": 5,
+          "scale": 100,
+          "opacity": 255,
+          "blur": 0
+        }
+      ]
+    },
+    {
+      "caption_id": 8,
+      "text": "BROKE",
+      "start_frame": 298,
+      "end_frame": 305,
+      "whisper_start_frame": 298,
+      "clip_index": 9,
+      "style": "impact",
+      "tone": "white",
+      "position_y": 0.5,
+      "keyframes": [
+        {
+          "frame_offset": 0,
+          "scale": 106,
+          "opacity": 0,
+          "blur": 5,
+          "shake_x": 0,
+          "shake_y": 0,
+          "rgb_split": 0
+        },
+        {
+          "frame_offset": 3,
+          "scale": 100,
+          "opacity": 255,
+          "blur": 0,
+          "shake_x": 0,
+          "shake_y": 0,
+          "rgb_split": 0
+        }
+      ]
+    },
+    {
+      "caption_id": 9,
+      "text": "OUT",
+      "start_frame": 307,
+      "end_frame": 314,
+      "whisper_start_frame": 307,
+      "clip_index": 10,
+      "style": "impact",
+      "tone": "white",
+      "position_y": 0.5,
+      "keyframes": [
+        {
+          "frame_offset": 0,
+          "scale": 106,
+          "opacity": 0,
+          "blur": 5,
+          "shake_x": 0,
+          "shake_y": 0,
+          "rgb_split": 0
+        },
+        {
+          "frame_offset": 3,
+          "scale": 100,
+          "opacity": 255,
+          "blur": 0,
+          "shake_x": 0,
+          "shake_y": 0,
+          "rgb_split": 0
+        }
+      ]
+    },
+    {
+      "caption_id": 10,
+      "text": "THE",
+      "start_frame": 312,
+      "end_frame": 319,
+      "whisper_start_frame": 312,
+      "clip_index": 10,
+      "style": "impact",
+      "tone": "white",
+      "position_y": 0.5,
+      "keyframes": [
+        {
+          "frame_offset": 0,
+          "scale": 106,
+          "opacity": 0,
+          "blur": 5,
+          "shake_x": 0,
+          "shake_y": 0,
+          "rgb_split": 0
+        },
+        {
+          "frame_offset": 3,
+          "scale": 100,
+          "opacity": 255,
+          "blur": 0,
+          "shake_x": 0,
+          "shake_y": 0,
+          "rgb_split": 0
+        }
+      ]
+    },
+    {
+      "caption_id": 11,
+      "text": "NACH.",
+      "start_frame": 322,
+      "end_frame": 330,
+      "whisper_start_frame": 322,
+      "clip_index": 10,
+      "style": "impact",
+      "tone": "white",
+      "position_y": 0.5,
+      "keyframes": [
+        {
+          "frame_offset": 0,
+          "scale": 106,
+          "opacity": 0,
+          "blur": 5,
+          "shake_x": 0,
+          "shake_y": 0,
+          "rgb_split": 0
+        },
+        {
+          "frame_offset": 3,
+          "scale": 100,
+          "opacity": 255,
+          "blur": 0,
+          "shake_x": 0,
+          "shake_y": 0,
+          "rgb_split": 0
+        }
+      ]
+    },
+    {
+      "caption_id": 12,
+      "text": "ENDED",
+      "start_frame": 516,
+      "end_frame": 523,
+      "whisper_start_frame": 516,
+      "clip_index": 18,
+      "style": "impact",
+      "tone": "crimson",
+      "position_y": 0.5,
+      "keyframes": [
+        {
+          "frame_offset": 0,
+          "scale": 106,
+          "opacity": 0,
+          "blur": 5,
+          "shake_x": 0,
+          "shake_y": 0,
+          "rgb_split": 0
+        },
+        {
+          "frame_offset": 3,
+          "scale": 100,
+          "opacity": 255,
+          "blur": 0,
+          "shake_x": 0,
+          "shake_y": 0,
+          "rgb_split": 0
+        }
+      ]
+    },
+    {
+      "caption_id": 13,
+      "text": "ON",
+      "start_frame": 521,
+      "end_frame": 528,
+      "whisper_start_frame": 521,
+      "clip_index": 18,
+      "style": "impact",
+      "tone": "white",
+      "position_y": 0.5,
+      "keyframes": [
+        {
+          "frame_offset": 0,
+          "scale": 106,
+          "opacity": 0,
+          "blur": 5,
+          "shake_x": 0,
+          "shake_y": 0,
+          "rgb_split": 0
+        },
+        {
+          "frame_offset": 3,
+          "scale": 100,
+          "opacity": 255,
+          "blur": 0,
+          "shake_x": 0,
+          "shake_y": 0,
+          "rgb_split": 0
+        }
+      ]
+    },
+    {
+      "caption_id": 14,
+      "text": "FOX.",
+      "start_frame": 535,
+      "end_frame": 542,
+      "whisper_start_frame": 535,
+      "clip_index": 19,
+      "style": "impact",
+      "tone": "crimson",
+      "position_y": 0.5,
+      "keyframes": [
+        {
+          "frame_offset": 0,
+          "scale": 106,
+          "opacity": 0,
+          "blur": 5,
+          "shake_x": 0,
+          "shake_y": 0,
+          "rgb_split": 0
+        },
+        {
+          "frame_offset": 3,
+          "scale": 100,
+          "opacity": 255,
+          "blur": 0,
+          "shake_x": 0,
+          "shake_y": 0,
+          "rgb_split": 0
+        }
+      ]
+    },
+    {
+      "caption_id": 15,
+      "text": "WE",
+      "start_frame": 545,
+      "end_frame": 552,
+      "whisper_start_frame": 545,
+      "clip_index": 19,
+      "style": "impact",
+      "tone": "white",
+      "position_y": 0.5,
+      "keyframes": [
+        {
+          "frame_offset": 0,
+          "scale": 106,
+          "opacity": 0,
+          "blur": 5,
+          "shake_x": 0,
+          "shake_y": 0,
+          "rgb_split": 0
+        },
+        {
+          "frame_offset": 3,
+          "scale": 100,
+          "opacity": 255,
+          "blur": 0,
+          "shake_x": 0,
+          "shake_y": 0,
+          "rgb_split": 0
+        }
+      ]
+    },
+    {
+      "caption_id": 16,
+      "text": "CALL",
+      "start_frame": 551,
+      "end_frame": 558,
+      "whisper_start_frame": 551,
+      "clip_index": 20,
+      "style": "impact",
+      "tone": "crimson",
+      "position_y": 0.5,
+      "keyframes": [
+        {
+          "frame_offset": 0,
+          "scale": 106,
+          "opacity": 0,
+          "blur": 5,
+          "shake_x": 0,
+          "shake_y": 0,
+          "rgb_split": 0
+        },
+        {
+          "frame_offset": 3,
+          "scale": 100,
+          "opacity": 255,
+          "blur": 0,
+          "shake_x": 0,
+          "shake_y": 0,
+          "rgb_split": 0
+        }
+      ]
+    },
+    {
+      "caption_id": 17,
+      "text": "THEM",
+      "start_frame": 557,
+      "end_frame": 564,
+      "whisper_start_frame": 557,
+      "clip_index": 20,
+      "style": "impact",
+      "tone": "white",
+      "position_y": 0.5,
+      "keyframes": [
+        {
+          "frame_offset": 0,
+          "scale": 106,
+          "opacity": 0,
+          "blur": 5,
+          "shake_x": 0,
+          "shake_y": 0,
+          "rgb_split": 0
+        },
+        {
+          "frame_offset": 3,
+          "scale": 100,
+          "opacity": 255,
+          "blur": 0,
+          "shake_x": 0,
+          "shake_y": 0,
+          "rgb_split": 0
+        }
+      ]
+    },
+    {
+      "caption_id": 18,
+      "text": "CHOC",
+      "start_frame": 565,
+      "end_frame": 572,
+      "whisper_start_frame": 565,
+      "clip_index": 20,
+      "style": "impact",
+      "tone": "white",
+      "position_y": 0.5,
+      "keyframes": [
+        {
+          "frame_offset": 0,
+          "scale": 106,
+          "opacity": 0,
+          "blur": 5,
+          "shake_x": 0,
+          "shake_y": 0,
+          "rgb_split": 0
+        },
+        {
+          "frame_offset": 3,
+          "scale": 100,
+          "opacity": 255,
+          "blur": 0,
+          "shake_x": 0,
+          "shake_y": 0,
+          "rgb_split": 0
+        }
+      ]
+    },
+    {
+      "caption_id": 19,
+      "text": "STICK",
+      "start_frame": 574,
+      "end_frame": 581,
+      "whisper_start_frame": 574,
+      "clip_index": 21,
+      "style": "impact",
+      "tone": "crimson",
+      "position_y": 0.5,
+      "keyframes": [
+        {
+          "frame_offset": 0,
+          "scale": 106,
+          "opacity": 0,
+          "blur": 5,
+          "shake_x": 0,
+          "shake_y": 0,
+          "rgb_split": 0
+        },
+        {
+          "frame_offset": 3,
+          "scale": 100,
+          "opacity": 255,
+          "blur": 0,
+          "shake_x": 0,
+          "shake_y": 0,
+          "rgb_split": 0
+        }
+      ]
+    },
+    {
+      "caption_id": 20,
+      "text": "CUZ",
+      "start_frame": 582,
+      "end_frame": 589,
+      "whisper_start_frame": 582,
+      "clip_index": 21,
+      "style": "impact",
+      "tone": "white",
+      "position_y": 0.5,
+      "keyframes": [
+        {
+          "frame_offset": 0,
+          "scale": 106,
+          "opacity": 0,
+          "blur": 5,
+          "shake_x": 0,
+          "shake_y": 0,
+          "rgb_split": 0
+        },
+        {
+          "frame_offset": 3,
+          "scale": 100,
+          "opacity": 255,
+          "blur": 0,
+          "shake_x": 0,
+          "shake_y": 0,
+          "rgb_split": 0
+        }
+      ]
+    },
+    {
+      "caption_id": 21,
+      "text": "THEY",
+      "start_frame": 587,
+      "end_frame": 594,
+      "whisper_start_frame": 587,
+      "clip_index": 21,
+      "style": "impact",
+      "tone": "white",
+      "position_y": 0.5,
+      "keyframes": [
+        {
+          "frame_offset": 0,
+          "scale": 106,
+          "opacity": 0,
+          "blur": 5,
+          "shake_x": 0,
+          "shake_y": 0,
+          "rgb_split": 0
+        },
+        {
+          "frame_offset": 3,
+          "scale": 100,
+          "opacity": 255,
+          "blur": 0,
+          "shake_x": 0,
+          "shake_y": 0,
+          "rgb_split": 0
+        }
+      ]
+    },
+    {
+      "caption_id": 22,
+      "text": "GONNA",
+      "start_frame": 593,
+      "end_frame": 600,
+      "whisper_start_frame": 593,
+      "clip_index": 22,
+      "style": "impact",
+      "tone": "crimson",
+      "position_y": 0.5,
+      "keyframes": [
+        {
+          "frame_offset": 0,
+          "scale": 106,
+          "opacity": 0,
+          "blur": 5,
+          "shake_x": 0,
+          "shake_y": 0,
+          "rgb_split": 0
+        },
+        {
+          "frame_offset": 3,
+          "scale": 100,
+          "opacity": 255,
+          "blur": 0,
+          "shake_x": 0,
+          "shake_y": 0,
+          "rgb_split": 0
+        }
+      ]
+    },
+    {
+      "caption_id": 23,
+      "text": "CHOP.",
+      "start_frame": 611,
+      "end_frame": 618,
+      "whisper_start_frame": 611,
+      "clip_index": 22,
+      "style": "impact",
+      "tone": "crimson",
+      "position_y": 0.5,
+      "keyframes": [
+        {
+          "frame_offset": 0,
+          "scale": 106,
+          "opacity": 0,
+          "blur": 5,
+          "shake_x": 0,
+          "shake_y": 0,
+          "rgb_split": 0
+        },
+        {
+          "frame_offset": 3,
+          "scale": 100,
+          "opacity": 255,
+          "blur": 0,
+          "shake_x": 0,
+          "shake_y": 0,
+          "rgb_split": 0
+        }
+      ]
+    },
+    {
+      "caption_id": 24,
+      "text": "TOOK",
+      "start_frame": 622,
+      "end_frame": 629,
+      "whisper_start_frame": 622,
+      "clip_index": 23,
+      "style": "impact",
+      "tone": "crimson",
+      "position_y": 0.5,
+      "keyframes": [
+        {
+          "frame_offset": 0,
+          "scale": 106,
+          "opacity": 0,
+          "blur": 5,
+          "shake_x": 0,
+          "shake_y": 0,
+          "rgb_split": 0
+        },
+        {
+          "frame_offset": 3,
+          "scale": 100,
+          "opacity": 255,
+          "blur": 0,
+          "shake_x": 0,
+          "shake_y": 0,
+          "rgb_split": 0
+        }
+      ]
+    },
+    {
+      "caption_id": 25,
+      "text": "ALL",
+      "start_frame": 629,
+      "end_frame": 636,
+      "whisper_start_frame": 629,
+      "clip_index": 23,
+      "style": "impact",
+      "tone": "white",
+      "position_y": 0.5,
+      "keyframes": [
+        {
+          "frame_offset": 0,
+          "scale": 106,
+          "opacity": 0,
+          "blur": 5,
+          "shake_x": 0,
+          "shake_y": 0,
+          "rgb_split": 0
+        },
+        {
+          "frame_offset": 3,
+          "scale": 100,
+          "opacity": 255,
+          "blur": 0,
+          "shake_x": 0,
+          "shake_y": 0,
+          "rgb_split": 0
+        }
+      ]
+    },
+    {
+      "caption_id": 26,
+      "text": "THE",
+      "start_frame": 635,
+      "end_frame": 642,
+      "whisper_start_frame": 635,
+      "clip_index": 23,
+      "style": "impact",
+      "tone": "white",
+      "position_y": 0.5,
+      "keyframes": [
+        {
+          "frame_offset": 0,
+          "scale": 106,
+          "opacity": 0,
+          "blur": 5,
+          "shake_x": 0,
+          "shake_y": 0,
+          "rgb_split": 0
+        },
+        {
+          "frame_offset": 3,
+          "scale": 100,
+          "opacity": 255,
+          "blur": 0,
+          "shake_x": 0,
+          "shake_y": 0,
+          "rgb_split": 0
+        }
+      ]
+    },
+    {
+      "caption_id": 27,
+      "text": "PILOTS",
+      "start_frame": 645,
+      "end_frame": 652,
+      "whisper_start_frame": 645,
+      "clip_index": 23,
+      "style": "impact",
+      "tone": "white",
+      "position_y": 0.5,
+      "keyframes": [
+        {
+          "frame_offset": 0,
+          "scale": 106,
+          "opacity": 0,
+          "blur": 5,
+          "shake_x": 0,
+          "shake_y": 0,
+          "rgb_split": 0
+        },
+        {
+          "frame_offset": 3,
+          "scale": 100,
+          "opacity": 255,
+          "blur": 0,
+          "shake_x": 0,
+          "shake_y": 0,
+          "rgb_split": 0
+        }
+      ]
+    },
+    {
+      "caption_id": 28,
+      "text": "CUZ",
+      "start_frame": 655,
+      "end_frame": 662,
+      "whisper_start_frame": 655,
+      "clip_index": 23,
+      "style": "impact",
+      "tone": "white",
+      "position_y": 0.5,
+      "keyframes": [
+        {
+          "frame_offset": 0,
+          "scale": 106,
+          "opacity": 0,
+          "blur": 5,
+          "shake_x": 0,
+          "shake_y": 0,
+          "rgb_split": 0
+        },
+        {
+          "frame_offset": 3,
+          "scale": 100,
+          "opacity": 255,
+          "blur": 0,
+          "shake_x": 0,
+          "shake_y": 0,
+          "rgb_split": 0
+        }
+      ]
+    },
+    {
+      "caption_id": 29,
+      "text": "THE",
+      "start_frame": 660,
+      "end_frame": 667,
+      "whisper_start_frame": 659,
+      "clip_index": 24,
+      "style": "impact",
+      "tone": "white",
+      "position_y": 0.5,
+      "keyframes": [
+        {
+          "frame_offset": 0,
+          "scale": 106,
+          "opacity": 0,
+          "blur": 5,
+          "shake_x": 0,
+          "shake_y": 0,
+          "rgb_split": 0
+        },
+        {
+          "frame_offset": 3,
+          "scale": 100,
+          "opacity": 255,
+          "blur": 0,
+          "shake_x": 0,
+          "shake_y": 0,
+          "rgb_split": 0
+        }
+      ]
+    },
+    {
+      "caption_id": 30,
+      "text": "PUSSY",
+      "start_frame": 665,
+      "end_frame": 672,
+      "whisper_start_frame": 663,
+      "clip_index": 24,
+      "style": "impact",
+      "tone": "crimson",
+      "position_y": 0.5,
+      "keyframes": [
+        {
+          "frame_offset": 0,
+          "scale": 106,
+          "opacity": 0,
+          "blur": 5,
+          "shake_x": 0,
+          "shake_y": 0,
+          "rgb_split": 0
+        },
+        {
+          "frame_offset": 3,
+          "scale": 100,
+          "opacity": 255,
+          "blur": 0,
+          "shake_x": 0,
+          "shake_y": 0,
+          "rgb_split": 0
+        }
+      ]
+    },
+    {
+      "caption_id": 31,
+      "text": "POP.",
+      "start_frame": 677,
+      "end_frame": 684,
+      "whisper_start_frame": 677,
+      "clip_index": 25,
+      "style": "impact",
+      "tone": "crimson",
+      "position_y": 0.5,
+      "keyframes": [
+        {
+          "frame_offset": 0,
+          "scale": 106,
+          "opacity": 0,
+          "blur": 5,
+          "shake_x": 0,
+          "shake_y": 0,
+          "rgb_split": 0
+        },
+        {
+          "frame_offset": 3,
+          "scale": 100,
+          "opacity": 255,
+          "blur": 0,
+          "shake_x": 0,
+          "shake_y": 0,
+          "rgb_split": 0
+        }
+      ]
+    },
+    {
+      "caption_id": 32,
+      "text": "XADER",
+      "subtext": "@tiktok · @instagram · @youtube",
+      "start_frame": 697,
+      "end_frame": 761,
+      "whisper_start_frame": 697,
+      "clip_index": 25,
+      "style": "outro",
+      "tone": "white",
+      "position_y": 0.5,
+      "keyframes": [
+        {
+          "frame_offset": 0,
+          "scale": 96,
+          "opacity": 0,
+          "blur": 6
+        },
+        {
+          "frame_offset": 12,
+          "scale": 100,
+          "opacity": 255,
+          "blur": 0
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "passed": true,
+    "fps": 30,
+    "totalCuts": 27,
+    "hardCutRatio": 0.96,
+    "fastSectionCuts": 20,
+    "fastSectionBeats": 24,
+    "captionCount": 32,
+    "drawnOverlaysCount": 0,
+    "checks": [
+      {
+        "id": "cuts_on_beats",
+        "label": "Beat-Locked Cuts (Fast Sections)",
+        "passed": true,
+        "detail": "20 fast cuts across 24 fast beats · 96% hard cuts"
+      },
+      {
+        "id": "distinct_frames",
+        "label": "Distinct Consecutive Source Frames",
+        "passed": true,
+        "detail": "All 25 footage shots cut cleanly to distinct source frames"
+      },
+      {
+        "id": "no_ken_burns",
+        "label": "No >1s Zoom-Only / Ken Burns",
+        "passed": true,
+        "detail": "Zoom punches strictly ease-out over 4–8 frames on new shots only"
+      },
+      {
+        "id": "transition_discipline",
+        "label": "Real Timeline Transitions Only",
+        "passed": true,
+        "detail": "Zero fast-section dissolves · Zero consecutive slow transitions"
+      },
+      {
+        "id": "caption_keyframes",
+        "label": "Keyframe Captions on Settled Frames",
+        "passed": true,
+        "detail": "32 caption tracks verified in captions.json · Zero blur/flash overlap"
+      },
+      {
+        "id": "no_drawn_graphics",
+        "label": "Zero Drawn Lines / Shapes / Boxes",
+        "passed": true,
+        "detail": "100% real FFmpeg timeline operations — zero drawn overlay graphics"
+      }
+    ],
+    "styleId": "aggressive_character_showcase",
+    "qualityScore": 96,
+    "qcIssues": [
+      {
+        "id": "qc_6579",
+        "repaired": true,
+        "severity": "warning",
+        "code": "low_quality_clip",
+        "clipIndex": 9,
+        "message": "Clip #10 (asset_53fab72fa9_s07) has low visual quality (score=0.633, luma=35.2).",
+        "repairAction": "Swapped only clip #10 to higher-quality asset_f19be07400_s58 (score=0.984)."
+      },
+      {
+        "id": "qc_fa8f",
+        "repaired": true,
+        "severity": "info",
+        "code": "repetitive_effects",
+        "clipIndex": 22,
+        "message": "Effect combo 'glow_bloom+shake_rot+zoom_kick' repeats 4 clips in a row.",
+        "repairAction": "Lightened clip #23 effect stack to break visual monotony."
+      },
+      {
+        "id": "qc_6622",
+        "repaired": true,
+        "severity": "warning",
+        "code": "luma_jump",
+        "clipIndex": 1,
+        "message": "Sharp brightness jump (145 -> 49) on hard cut #2.",
+        "repairAction": "Applied +8% brightness lift on clip #2 to soften jump."
+      }
+    ],
+    "repairsApplied": 3,
+    "creativeQualityScore": 91
+  },
+  "creativeQuality": {
+    "overallScore": 91,
+    "dimensions": {
+      "sceneDiversity": 100,
+      "visualContinuity": 82,
+      "narrativeProgression": 94,
+      "musicalSync": 84,
+      "transitionAppropriateness": 94,
+      "effectRestraint": 96,
+      "pacingVariation": 89,
+      "climaxQuality": 97,
+      "typography": 96,
+      "endingQuality": 94,
+      "typographyIntegration": 96,
+      "visualComposition": 96,
+      "compositing": 92,
+      "motionDesign": 71,
+      "transitionChoreography": 71,
+      "shotVariety": 100,
+      "colorConsistency": 78
+    },
+    "measurableMetrics": {
+      "uniqueSceneRatio": 1,
+      "compositionDupCount": 0,
+      "actionDupCount": 0,
+      "durationCV": 0.376,
+      "hardCutRatio": 0.96,
+      "blurTransitionCount": 0,
+      "flashTransitionCount": 0,
+      "avgEffectsPerClip": 0.8,
+      "avgBeatDriftMs": 103,
+      "avgBoundaryCompatibility": 0.736,
+      "textFaceOverlapCount": 0,
+      "climaxIntensityRank": 0.973,
+      "outroIntegrated": true,
+      "multiLayerTypographyCount": 2,
+      "behindSubjectTypographyCount": 2,
+      "compositedShotCount": 12,
+      "repetitiveTransitionCount": 0,
+      "excessiveEffectStackCount": 0,
+      "unnecessaryPauseCount": 0,
+      "weakCompositionCount": 0,
+      "sfxEventCount": 0,
+      "characterPaletteCoverage": 1
+    },
+    "weakSections": [],
+    "actionableCorrections": [],
+    "evaluatedAt": "2026-12-29T14:07:32.633Z"
+  },
+  "analysis": {
+    "videosAnalyzed": 3,
+    "shotsDetected": 93,
+    "clipsPicked": 25,
+    "bpm": 109,
+    "dropOffset": 15,
+    "dropAtSec": 2.25,
+    "beatCount": 48,
+    "avgBrightness": 103,
+    "wordsTranscribed": 67,
+    "transcriptionSource": "gemini",
+    "hardCutRatio": 0.96,
+    "editingStyle": "aggressive_character_showcase",
+    "musicSections": 6,
+    "dropsDetected": 1,
+    "sceneDbCount": 93,
+    "qcRepairsApplied": 3
+  }
+}

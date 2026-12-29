@@ -6,6 +6,7 @@ import {
   type TextOverlay,
 } from '../types';
 import { buildKeyframesForStyle } from './captionEngine';
+import { resolveCharacterColorProfile } from './creativeDirection';
 import { finalizeSharedTimeline, prepareSharedMediaIntelligence } from './editingCore';
 import { emitProgress, type ProgressCallback } from './editingUtils';
 import { buildMusicDrivenTimelineSlots, selectClipsIntelligently } from './intelligentEditor';
@@ -186,22 +187,65 @@ export async function generateIntelligentAutoEdit(opts: {
     onProgress: opts.onProgress,
   });
 
+  const charProfile = resolveCharacterColorProfile(
+    `${opts.theme || ''} ${opts.videos.map((v) => v.displayName || v.name).join(' ')}`
+  );
+  const useCharGrade = charProfile.palette !== 'neutral';
   const grade = {
     brightness: Number(
-      (intel.plan.styleId === 'emotional' ? 0.04 : intel.plan.styleId === 'phonk' ? -0.01 : 0.02).toFixed(2)
+      (useCharGrade
+        ? charProfile.grade.brightness
+        : intel.plan.styleId === 'emotional'
+          ? 0.04
+          : intel.plan.styleId === 'phonk'
+            ? -0.01
+            : 0.02
+      ).toFixed(3)
     ),
-    contrast: Number((1.1 + intel.plan.rules.colorMood.contrastBias).toFixed(2)),
-    saturation: Number((1.16 + intel.plan.rules.colorMood.saturationBias).toFixed(2)),
-    gamma: Number((intel.plan.styleId === 'emotional' ? 1.06 : 1.02).toFixed(2)),
+    contrast: Number(
+      (useCharGrade
+        ? charProfile.grade.contrast
+        : 1.1 + intel.plan.rules.colorMood.contrastBias
+      ).toFixed(2)
+    ),
+    saturation: Number(
+      (useCharGrade
+        ? charProfile.grade.saturation
+        : 1.16 + intel.plan.rules.colorMood.saturationBias
+      ).toFixed(2)
+    ),
+    gamma: Number(
+      (useCharGrade
+        ? charProfile.grade.gamma
+        : intel.plan.styleId === 'emotional'
+          ? 1.06
+          : 1.02
+      ).toFixed(2)
+    ),
     sharpness: Number(
-      (intel.plan.styleId === 'emotional' || intel.plan.styleId === 'storytelling' ? 0.28 : 0.48).toFixed(2)
+      (useCharGrade
+        ? charProfile.grade.sharpness
+        : intel.plan.styleId === 'emotional' || intel.plan.styleId === 'storytelling'
+          ? 0.28
+          : 0.48
+      ).toFixed(2)
     ),
-    vignette: Number(intel.plan.rules.colorMood.vignetteBias.toFixed(2)),
+    vignette: Number(
+      (useCharGrade ? charProfile.grade.vignette : intel.plan.rules.colorMood.vignetteBias).toFixed(2)
+    ),
+    liftR: charProfile.grade.liftR,
+    liftG: charProfile.grade.liftG,
+    liftB: charProfile.grade.liftB,
+    gainR: charProfile.grade.gainR,
+    gainG: charProfile.grade.gainG,
+    gainB: charProfile.grade.gainB,
     warmth: Number(intel.plan.rules.colorMood.warmthBias.toFixed(2)),
     halation: Number(intel.plan.rules.colorMood.halationBias.toFixed(2)),
     chromatic: Number(
-      (intel.plan.styleId === 'aggressive' || intel.plan.styleId === 'phonk'
-        ? 0.72
+      (intel.plan.styleId === 'aggressive' ||
+      intel.plan.styleId === 'aggressive_character_showcase' ||
+      intel.plan.styleId === 'phonk'
+        ? 0.68
         : intel.plan.styleId === 'emotional'
           ? 0.16
           : 0.42

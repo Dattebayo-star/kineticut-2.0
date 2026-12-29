@@ -178,6 +178,7 @@ export type EditingStyleId =
   | 'cinematic_amv'
   | 'velocity'
   | 'aggressive'
+  | 'aggressive_character_showcase'
   | 'emotional'
   | 'character_showcase'
   | 'storytelling'
@@ -325,6 +326,13 @@ export interface CreativeQualityDimensions {
   climaxQuality: number; // 0..100
   typography: number; // 0..100
   endingQuality: number; // 0..100
+  typographyIntegration?: number; // 0..100
+  visualComposition?: number; // 0..100
+  compositing?: number; // 0..100
+  motionDesign?: number; // 0..100
+  transitionChoreography?: number; // 0..100
+  shotVariety?: number; // 0..100
+  colorConsistency?: number; // 0..100
 }
 
 export interface CreativeQualityWeakSection {
@@ -354,8 +362,21 @@ export interface CreativeQualityReport {
     textFaceOverlapCount: number;
     climaxIntensityRank: number; // 0..1 (1 = strongest shots successfully reserved for climax)
     outroIntegrated: boolean;
+    multiLayerTypographyCount?: number;
+    behindSubjectTypographyCount?: number;
+    compositedShotCount?: number;
+    repetitiveTransitionCount?: number;
+    excessiveEffectStackCount?: number;
+    unnecessaryPauseCount?: number;
+    weakCompositionCount?: number;
+    sfxEventCount?: number;
+    characterPaletteCoverage?: number; // 0..1
+    repeatedTypographyCount?: number;
+    breathingRoomShotRatio?: number; // 0..1 fraction of footage shots with zero typography
+    typographyScaleCoverage?: number; // 0..1 mix of oversized/background + foreground scales
   };
   weakSections: CreativeQualityWeakSection[];
+  actionableCorrections?: string[];
   evaluatedAt: string;
 }
 
@@ -690,7 +711,15 @@ export interface ClipItem {
   /** Integrated outro styling hints synced to final clip palette & phrase */
   outroAccentHex?: string;
   outroRevealMode?: 'fade_resolve' | 'motion_bridge' | 'brand_glow';
+  /** Reusable multi-layer anime compositing template applied during export/preview */
+  compositionTemplate?: 'cinematic_reveal' | 'giant_typography' | 'manga_panel' | 'double_exposure' | 'character_split_screen';
+  /** Subtle procedural atmospheric overlay glaze blended in color-neutral gbrp */
+  atmosphere?: 'none' | 'embers' | 'dust' | 'anamorphic_streak';
+  /** Character-aware deliberate color palette tag */
+  characterPalette?: 'itachi' | 'sasuke' | 'madara' | 'neutral';
 }
+
+export type KineticTextLayout = 'default' | 'split_letters' | 'stacked_edge' | 'frame_bleed';
 
 export interface TextOverlay {
   id: string;
@@ -703,10 +732,10 @@ export interface TextOverlay {
   tone: TextTone;
   blendMode?: TextBlendMode; // blends text directly into scene lighting (screen, overlay, multiply, etc.)
   chromatic?: boolean; // lens-matched cyan/orange-red chromatic aberration fringes
-  tiltDeg?: number; // subtle architectural angle (-12..12 deg)
-  positionX?: number; // 0.16..0.84 (defaults to 0.50 center; offset into negative space!)
+  tiltDeg?: number; // subtle architectural angle (-18..18 deg)
+  positionX?: number; // -0.25..1.25 (allows intentional edge-bleed typography as well as negative-space placement)
   avatarUrl?: string;
-  positionY: number; // 0.15..0.88
+  positionY: number; // -0.15..1.15
   delayIn: number; // seconds after clip start (forced >= settle duration)
   tailPad: number; // seconds trimmed before clip end
   startFrame?: number;
@@ -714,9 +743,15 @@ export interface TextOverlay {
   whisperStartFrame?: number;
   keyframes?: CaptionKeyframe[];
   fontFamily?: string;
-  fontSizeScale?: number; // 0.5..2.0
-  letterSpacing?: number; // -4..20 px
+  fontSizeScale?: number; // 0.5..3.2 (supports oversized & frame-bleeding background typography)
+  letterSpacing?: number; // -4..48 px
   customColor?: string;
+  opacity?: number; // 0.08..1.0 explicit opacity multiplier
+  kineticLayout?: KineticTextLayout; // split lettering, staggered edge lockup, or frame-bleeding display word
+  scaleEnd?: number; // animated end scale multiplier for tracking/scale choreography
+  trackingEnd?: number; // animated end letter-spacing offset (px)
+  maskReveal?: 'none' | 'wipe_left' | 'wipe_right' | 'center_split' | 'rise'; // motion-design mask reveal animation
+  outlineEcho?: boolean; // draw layered hollow stroke echo behind giant/split typography
   echoBack?: boolean; // for echo_serif: render huge faded echo copy behind word (defaults to true)
   behindSubject?: boolean; // composite giant text behind segmented anime character on export (auto-enabled for bg_giant_name & echo_serif echoBack)
 }
@@ -774,6 +809,12 @@ export interface ColorGrade {
   warmth?: number;    // -0.35..0.35 (cool cyan/magenta <-> warm golden amber split-tone)
   halation?: number;  // 0..1.0 selective optical highlight bloom
   chromatic?: number; // 0..1.0 impact-only RGB split multiplier (never constant!)
+  liftR?: number;     // -0.1..0.1 shadow tint R (character-aware grade)
+  liftG?: number;     // -0.1..0.1 shadow tint G
+  liftB?: number;     // -0.1..0.1 shadow tint B
+  gainR?: number;     // 0.7..1.3 highlight multiplier R
+  gainG?: number;     // 0.7..1.3 highlight multiplier G
+  gainB?: number;     // 0.7..1.3 highlight multiplier B
 }
 
 export interface AutoEditSummary {

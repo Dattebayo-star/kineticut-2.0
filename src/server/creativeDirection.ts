@@ -14,12 +14,143 @@ export const ALL_EDITING_STYLE_IDS: EditingStyleId[] = [
   'cinematic_amv',
   'velocity',
   'aggressive',
+  'aggressive_character_showcase',
   'emotional',
   'character_showcase',
   'storytelling',
   'phonk',
   'anime_trailer',
 ];
+
+export interface CharacterColorProfile {
+  palette: 'itachi' | 'sasuke' | 'madara' | 'neutral';
+  label: string;
+  accentHex: string;
+  secondaryHex: string;
+  tone: import('../types').TextTone;
+  grade: import('../types').ColorGrade;
+  note: string;
+}
+
+/**
+ * Deliberate character-aware grading & accent profiles shared across
+ * creative direction, AI edit enhancer, auto-editor, and quality evaluator.
+ */
+export function resolveCharacterColorProfile(input: string): CharacterColorProfile {
+  const s = (input || '').toLowerCase();
+  if (/itachi|crow|tsukuyomi|amaterasu|akatsuki/.test(s)) {
+    return {
+      palette: 'itachi',
+      label: 'Itachi Crimson / Charcoal',
+      accentHex: '#DC2626',
+      secondaryHex: '#26262C',
+      tone: 'crimson',
+      grade: {
+        brightness: -0.03,
+        contrast: 1.18,
+        saturation: 0.92,
+        gamma: 0.94,
+        sharpness: 0.32,
+        vignette: 0.28,
+        liftR: 0.012,
+        liftG: -0.008,
+        liftB: -0.006,
+        gainR: 1.07,
+        gainG: 0.94,
+        gainB: 0.95,
+      },
+      note: 'Deep charcoal shadows with crimson red highlights and restrained saturation for dramatic Sharingan poise.',
+    };
+  }
+  if (/sasuke|chidori|kirin|rinnegan|indra|lightning|killer\s*bee/.test(s)) {
+    return {
+      palette: 'sasuke',
+      label: 'Sasuke Electric Blue / Crimson',
+      accentHex: '#38BDF8',
+      secondaryHex: '#EF4444',
+      tone: 'cyan',
+      grade: {
+        brightness: -0.015,
+        contrast: 1.2,
+        saturation: 1.06,
+        gamma: 0.96,
+        sharpness: 0.38,
+        vignette: 0.22,
+        liftR: -0.01,
+        liftG: 0.0,
+        liftB: 0.022,
+        gainR: 0.96,
+        gainG: 1.02,
+        gainB: 1.1,
+      },
+      note: 'Electric blue cool-contrast shadow separation paired with crisp crimson eye/accent highlights.',
+    };
+  }
+  if (/madara|susanoo|edo|tensei|meteor|ghost\s+of\s+the\s+uchiha/.test(s)) {
+    return {
+      palette: 'madara',
+      label: 'Madara Deep Red / Obsidian',
+      accentHex: '#B91C1C',
+      secondaryHex: '#18181B',
+      tone: 'crimson',
+      grade: {
+        brightness: -0.04,
+        contrast: 1.24,
+        saturation: 0.88,
+        gamma: 0.92,
+        sharpness: 0.36,
+        vignette: 0.32,
+        liftR: 0.016,
+        liftG: -0.01,
+        liftB: -0.01,
+        gainR: 1.1,
+        gainG: 0.9,
+        gainB: 0.9,
+      },
+      note: 'Obsidian black crush and deep arterial red highlights for imposing battlefield authority.',
+    };
+  }
+  if (/uchiha|sharingan|mangekyou/.test(s)) {
+    return {
+      palette: 'itachi',
+      label: 'Uchiha Crimson / Obsidian',
+      accentHex: '#EF4444',
+      secondaryHex: '#1F2937',
+      tone: 'crimson',
+      grade: {
+        brightness: -0.025,
+        contrast: 1.19,
+        saturation: 0.98,
+        gamma: 0.95,
+        sharpness: 0.34,
+        vignette: 0.26,
+        liftR: 0.01,
+        liftG: -0.008,
+        liftB: -0.004,
+        gainR: 1.08,
+        gainG: 0.95,
+        gainB: 0.96,
+      },
+      note: 'Signature Uchiha obsidian-charcoal base with piercing crimson accents.',
+    };
+  }
+  return {
+    palette: 'neutral',
+    label: 'Cinematic Contrast',
+    accentHex: '#EF4444',
+    secondaryHex: '#0F172A',
+    tone: 'crimson',
+    grade: {
+      brightness: -0.01,
+      contrast: 1.12,
+      saturation: 1.04,
+      gamma: 0.98,
+      sharpness: 0.28,
+      vignette: 0.18,
+    },
+    note: 'Balanced filmic contrast preserving natural character color separation.',
+  };
+}
 
 const STYLE_TEMPLATES: Record<
   EditingStyleId,
@@ -110,6 +241,64 @@ const STYLE_TEMPLATES: Record<
       preferredBlueprints: ['warp_impact', 'rotational_impact', 'cinematic_zoom_overlay'],
       colorMood: { contrastBias: 0.14, saturationBias: 0.12, warmthBias: 0.04, halationBias: 0.24, vignetteBias: 0.2 },
       textDensity: 'moderate',
+    },
+  },
+  aggressive_character_showcase: {
+    styleId: 'aggressive_character_showcase',
+    styleName: 'Aggressive Character Showcase',
+    intendedEmotion: 'ferocious charisma, iconic presence, and high-impact editorial swagger',
+    pacingSummary: 'Hybrid showcase rhythm: punchy 0.5–0.75s beat-locked action shots anchored by breathing 1.0–2.0s cinematic hero holds.',
+    narrativeArc: [
+      'Attention-grabbing cold open',
+      'Character identity reveal (giant behind-subject type)',
+      'Rhythmic beat-locked build-up',
+      'First major impact hit (whip / eye-match)',
+      'Escalating action & split-letter intensity',
+      'Climactic showcase sequence (manga split / double-exposure)',
+      'Satisfying integrated resolution',
+    ],
+    visualConsistency: 'Character-aware contrast grading (Itachi crimson/charcoal, Sasuke electric blue/crimson, Madara deep red/black) with layered depth typography.',
+    transitionIntensity: 'aggressive',
+    effectsStrategy: 'Choreographed directional whips, zoom-throughs, selective manga 3-strip panels, eye-matches, double-exposures, chromatic hits, and crisp SFX synced to beats and vocals.',
+    rules: {
+      minClipDurSec: 0.42,
+      maxClipDurSec: 1.98,
+      targetAvgDurSec: 0.72,
+      targetHardCutRatio: 0.62,
+      maxEffectsPerClip: 3,
+      allowShakeMax: 0.68,
+      allowZoomMax: 1.28,
+      speedRampProbability: 0.72,
+      allowSlowTransitionsInCalm: false,
+      cutOnlyOnStrongBeats: true,
+      pauseWeight: 0.52,
+      aiTransitionBudgetRatio: 0.24,
+      allowedTransitions: [
+        'cut',
+        'whip_left',
+        'whip_right',
+        'zoom_punch',
+        'depth_push_3d',
+        'manga_split',
+        'iris_portal',
+        'ghost_dissolve',
+        'glitch',
+        'exposure_flash',
+        'impact_bw',
+        'light_leak',
+        'fade',
+      ],
+      blockedTransitions: ['strobe_finale', 'pixel_pop', 'vhs_crt'],
+      preferredBlueprints: [
+        'character_mask_reveal',
+        'cinematic_zoom_overlay',
+        'rotational_impact',
+        'warp_impact',
+        'double_exposure_flow',
+        'eye_match',
+      ],
+      colorMood: { contrastBias: 0.14, saturationBias: 0.08, warmthBias: 0.02, halationBias: 0.3, vignetteBias: 0.24 },
+      textDensity: 'expressive',
     },
   },
   emotional: {
@@ -268,14 +457,18 @@ export function inferEditingStyle(
     return explicitStyle;
   }
   const b = brief.toLowerCase();
+  if (/aggressive\s*character|aggres+ive.*showcase|hybrid.*showcase|showcase.*aggress/.test(b)) {
+    return 'aggressive_character_showcase';
+  }
   if (/phonk|drift|808|cowbell|bass\s*boost|sigma|gritty/.test(b)) return 'phonk';
   if (/trailer|teaser|preview|coming\s*soon|act\s*i|theatrical/.test(b)) return 'anime_trailer';
   if (/velocity|twixtor|smooth|speed\s*ramp|flow\s*edit|slowmo/.test(b)) return 'velocity';
   if (/sad|emotional|nostalg|cry|miss\s+you|soft|calm|melanchol|heartbreak|tribute|quiet|warm/.test(b)) return 'emotional';
   if (/story|narrative|journey|chronolog|lore|arc|dialogue|cinematic\s+story|film/.test(b)) return 'storytelling';
-  if (/showcase|spotlight|character\s+intro|edit\s+of|profile|portrait|uchiha|gojo|itachi|sasuke/.test(b)) {
-    // Only pick character_showcase if not explicitly aggressive/phonk/emotional
-    if (/aggress|rage|brutal|fight|blood|hype|fast|hard|beast|insane/.test(b)) return 'aggressive';
+  if (/showcase|spotlight|character\s+intro|edit\s+of|profile|portrait|uchiha|gojo|itachi|sasuke|madara/.test(b)) {
+    if (/aggress|rage|brutal|fight|blood|hype|fast|hard|beast|insane|kinetic/.test(b)) {
+      return 'aggressive_character_showcase';
+    }
     return 'character_showcase';
   }
   if (/aggress|rage|hard|fast|hype|fight|battle|brutal|intense|dark\s+edit|war|crazy|insane/.test(b)) return 'aggressive';
@@ -284,7 +477,7 @@ export function inferEditingStyle(
   // Map legacy presets to distinct styles
   if (legacyPreset === 'like_him') return 'emotional';
   if (legacyPreset === 'edgerunners') return 'velocity';
-  if (legacyPreset === 'big_three') return 'aggressive';
+  if (legacyPreset === 'big_three') return 'aggressive_character_showcase';
   return 'cinematic_amv';
 }
 

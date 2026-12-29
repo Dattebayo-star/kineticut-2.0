@@ -151,7 +151,10 @@ export function buildMusicDrivenTimelineSlots(opts: {
     const wantsBlackIntertitle =
       !isOpening &&
       slots.length >= 2 &&
-      (plan.styleId === 'anime_trailer' || plan.styleId === 'character_showcase' || (plan.styleId === 'cinematic_amv' && opts.targetDurationSec >= 22)) &&
+      (plan.styleId === 'anime_trailer' ||
+        plan.styleId === 'character_showcase' ||
+        plan.styleId === 'aggressive_character_showcase' ||
+        (plan.styleId === 'cinematic_amv' && opts.targetDurationSec >= 22)) &&
       sec.kind === 'breakdown' &&
       !slots.some((s) => s.isBlackCard) &&
       bodyEnd - cursor > 4.0;
@@ -199,6 +202,12 @@ export function buildMusicDrivenTimelineSlots(opts: {
     } else if (upcomingDrop && upcomingDrop - cursor >= 0.65 && upcomingDrop - cursor <= 1.55) {
       // Hold slightly longer right before a drop to amplify release tension
       desiredDur = clamp(upcomingDrop - cursor, rules.minClipDurSec, rules.maxClipDurSec);
+    } else if (plan.styleId === 'aggressive_character_showcase') {
+      // Hybrid showcase pacing: crisp 1.0–1.9s cinematic hero holds alternating with 0.5–0.75s action volleys!
+      const isHeroBeat = segIdx % 4 === 1 || (isPreClimaxBreath && segIdx % 2 === 0);
+      desiredDur = isHeroBeat
+        ? clamp(1.18 + (segIdx % 3) * 0.24, 1.02, 1.92)
+        : clamp(0.54 + (segIdx % 3) * 0.09, 0.48, 0.76);
     } else if (frac >= 0.74 || sec.kind === 'climax') {
       // Climax mixes tight impact cuts with occasional hero holds (avoid robotic strobe!)
       const mult = segIdx % 3 === 2 ? 1.12 : 0.6;
@@ -438,6 +447,7 @@ export function selectClipsIntelligently(opts: {
     if (
       s.faceVisible &&
       (opts.plan.styleId === 'character_showcase' ||
+        opts.plan.styleId === 'aggressive_character_showcase' ||
         opts.plan.styleId === 'emotional' ||
         slot.phase === 'dialogue' ||
         slot.phase === 'character' ||
@@ -793,9 +803,10 @@ export function applyIntelligentTransitions(opts: {
   const timings = computeTimelineTimings(clips, fps).items;
   const totalNonCard = clips.filter((c) => !c.blackCard).length;
   const targetNonCutBudget = Math.max(2, Math.round(totalNonCard * (1 - rules.targetHardCutRatio)));
-  const maxBlurBudget = Math.max(1, Math.floor(totalNonCard * 0.12));
+  const isAggStyle = opts.plan.styleId === 'aggressive_character_showcase';
+  const maxBlurBudget = Math.max(isAggStyle ? 4 : 1, Math.floor(totalNonCard * (isAggStyle ? 0.24 : 0.12)));
   const maxFlashBudget = Math.max(1, Math.floor(totalNonCard * 0.08));
-  const maxAiTr = Math.max(1, Math.min(5, Math.round(totalNonCard * rules.aiTransitionBudgetRatio)));
+  const maxAiTr = Math.max(1, Math.min(isAggStyle ? 7 : 5, Math.round(totalNonCard * rules.aiTransitionBudgetRatio)));
 
   // Score every junction using OUTGOING TAIL -> INCOMING HEAD boundary continuity
   // and the strict 7-tier transition hierarchy (hard_cut -> match_cut -> directional -> speed_based -> mask -> dissolve -> stylized).
@@ -850,17 +861,42 @@ export function applyIntelligentTransitions(opts: {
     cur.transitionTier = compat.recommendedTier;
     cur.transitionReason = compat.reason;
 
-    // Default to clean hard cut or match cut! Only promote if the junction truly earns an effect transition.
-    if (compat.recommendedTier === 'hard_cut' || compat.recommendedTier === 'match_cut' || minDur < 0.42) {
+    // Default to clean hard cut or match cut — EXCEPT aggressive_character_showcase intentionally promotes
+    // strong energy shifts / cross-character reveals into choreographed motion transitions!
+    const isAggShowcase = opts.plan.styleId === 'aggressive_character_showcase';
+    const earnsShowcaseChoreography =
+      isAggShowcase &&
+      minDur >= 0.44 &&
+      (moment.isDrop ||
+        cur.phase === 'drop' ||
+        cur.phase === 'climax' ||
+        cur.phase === 'hero' ||
+        !sameMedia ||
+        isActShift ||
+        (sb?.actionIntensity ?? 0) >= 0.62);
+
+    if (!earnsShowcaseChoreography && (compat.recommendedTier === 'hard_cut' || compat.recommendedTier === 'match_cut' || minDur < 0.42)) {
       cur.transitionIn = 'cut';
       cur.transitionDuration = 0.08;
       continue;
     }
 
-    const chosenKind =
+    let chosenKind: TransitionKind =
       isClimaxPeak && !isCalm && isActShift && (sb?.actionIntensity ?? 0) >= 0.72 && allowed.includes('manga_split')
         ? 'manga_split'
         : pickSafeTransitionForTier(compat.recommendedTier, sa, allowed, false);
+
+    if (isAggShowcase && chosenKind === 'cut') {
+      const showcaseRotation: TransitionKind[] = !sameMedia
+        ? ['iris_portal', 'whip_left', 'ghost_dissolve', 'whip_right']
+        : cur.phase === 'drop' || cur.phase === 'climax'
+          ? ['zoom_punch', 'manga_split', 'glitch', 'depth_push_3d', 'exposure_flash']
+          : ['whip_right', 'zoom_punch', 'whip_left', 'ghost_dissolve'];
+      chosenKind =
+        showcaseRotation.find((k) => allowed.includes(k) && k !== prev.transitionIn) ||
+        showcaseRotation.find((k) => allowed.includes(k)) ||
+        'cut';
+    }
     if (chosenKind === 'cut') continue;
 
     let score = 0;
@@ -870,17 +906,21 @@ export function applyIntelligentTransitions(opts: {
     } else if (moment.isDrop || cur.phase === 'drop') {
       score += 96;
       blueprint = rules.preferredBlueprints[0] || 'cinematic_zoom_overlay';
-    } else if (isClimaxPeak && compat.recommendedTier === 'stylized') {
+    } else if (isClimaxPeak && (compat.recommendedTier === 'stylized' || chosenKind === 'glitch' || chosenKind === 'exposure_flash')) {
       score += 88;
       blueprint = rules.preferredBlueprints.includes('warp_impact') ? 'warp_impact' : 'cinematic_zoom_overlay';
-    } else if (compat.recommendedTier === 'mask' && isActShift && isClimaxPeak) {
-      score += 72;
-      blueprint = 'character_mask_reveal';
-    } else if (compat.recommendedTier === 'speed_based') {
-      score += 62 + compat.total * 18;
+    } else if (chosenKind === 'iris_portal' || (compat.recommendedTier === 'mask' && isActShift)) {
+      score += 78;
+      blueprint = 'eye_match';
+    } else if (chosenKind === 'ghost_dissolve') {
+      score += 74;
+      blueprint = 'double_exposure_flow';
+    } else if (chosenKind === 'zoom_punch' || chosenKind === 'depth_push_3d' || compat.recommendedTier === 'speed_based') {
+      score += 68 + compat.total * 18;
       blueprint = 'cinematic_zoom_overlay';
-    } else if (compat.recommendedTier === 'directional' && sa && sa.motionEnergy >= 0.36) {
-      score += 56 + compat.motionDirScore * 20;
+    } else if (chosenKind === 'whip_left' || chosenKind === 'whip_right' || (compat.recommendedTier === 'directional' && sa && sa.motionEnergy >= 0.32)) {
+      score += 64 + compat.motionDirScore * 20;
+      blueprint = isAggShowcase ? 'rotational_impact' : null;
     } else if (compat.recommendedTier === 'dissolve' && isCalm && isActShift && minDur >= 0.95) {
       score += 54;
     }
@@ -890,11 +930,11 @@ export function applyIntelligentTransitions(opts: {
         idx: i,
         score,
         kind: chosenKind,
-        tier: compat.recommendedTier,
+        tier: compat.recommendedTier === 'hard_cut' ? 'directional' : compat.recommendedTier,
         compatTotal: compat.total,
         blueprint,
-        reason: compat.reason,
-        dirDeg: sa?.motionDirectionDeg ?? 0,
+        reason: isAggShowcase && compat.recommendedTier === 'hard_cut' ? 'showcase beat choreography' : compat.reason,
+        dirDeg: sa?.motionDirectionDeg ?? (chosenKind === 'whip_left' ? 180 : 0),
       });
     }
   }
@@ -921,10 +961,12 @@ export function applyIntelligentTransitions(opts: {
     }
 
     const prevCount = usedKinds.get(cand.kind) || 0;
-    if (prevCount >= 2) {
+    const kindCap = cand.kind === 'glitch' ? 1 : cand.kind === 'manga_split' ? 2 : 2;
+    if (prevCount >= kindCap) {
       const alt = allowed.find(
         (k) =>
           k !== 'cut' &&
+          k !== 'glitch' &&
           !SLOW_TRANSITION_KINDS.has(k) &&
           !BLUR_TRANSITION_KINDS.has(k) &&
           !FLASH_TRANSITION_KINDS.has(k) &&
@@ -934,6 +976,7 @@ export function applyIntelligentTransitions(opts: {
       else continue;
     }
     const prevTrans = clips[cand.idx - 1]?.transitionIn || 'cut';
+    if (prevTrans === cand.kind && cand.kind !== 'cut') continue;
     if (SLOW_TRANSITION_KINDS.has(prevTrans) && SLOW_TRANSITION_KINDS.has(cand.kind)) continue;
 
     const clip = clips[cand.idx];

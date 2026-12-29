@@ -17,7 +17,7 @@ import {
   pickThemeAccent,
 } from './aiEditEnhancer';
 import { buildCaptionTracks } from './captionEngine';
-import { buildCreativeDirectionPlan } from './creativeDirection';
+import { buildCreativeDirectionPlan, resolveCharacterColorProfile } from './creativeDirection';
 import { applyTargetedCreativeRefinements, computeCreativeQualityScore } from './creativeQuality';
 import { emitProgress, type ProgressCallback } from './editingUtils';
 import {
@@ -367,13 +367,73 @@ export function finalizeSharedTimeline(opts: {
     `score ${qc.qualityScore}`
   );
 
-  let finalClips = qc.clips;
+  // Tag clips with character-aware deliberate palettes, varied compositing templates (never back-to-back repeats), and selective atmospheres
+  const mediaNameLookup = new Map(opts.videos.map((v) => [v.id, `${v.displayName || ''} ${v.name || ''}`]));
+  const globalProfile = resolveCharacterColorProfile(`${opts.brief || ''} ${intel.subjects.join(' ')}`);
+  let prevTemplate: ClipItem['compositionTemplate'] | undefined;
+  let prevAtmosphere: ClipItem['atmosphere'] = 'none';
+  let splitScreenCount = 0;
+  let finalClips = qc.clips.map((c, idx) => {
+    if (c.blackCard || c.phase === 'outro') return c;
+    const srcText = mediaNameLookup.get(c.mediaId) || '';
+    const charProf = resolveCharacterColorProfile(srcText);
+    const palette = charProf.palette !== 'neutral' ? charProf.palette : globalProfile.palette;
+    let compositionTemplate = c.compositionTemplate;
+    let atmosphere = c.atmosphere;
+    if (!compositionTemplate) {
+      if (c.transitionIn === 'manga_split' && prevTemplate !== 'manga_panel') {
+        compositionTemplate = 'manga_panel';
+      } else if (c.transitionIn === 'ghost_dissolve' && prevTemplate !== 'double_exposure') {
+        compositionTemplate = 'double_exposure';
+      } else if (c.phase === 'hero' || (intel.plan.styleId === 'aggressive_character_showcase' && idx === 1)) {
+        compositionTemplate = 'giant_typography';
+      } else if (
+        c.phase === 'climax' &&
+        splitScreenCount < 2 &&
+        prevTemplate !== 'character_split_screen' &&
+        idx % 3 === 1
+      ) {
+        compositionTemplate = 'character_split_screen';
+        splitScreenCount++;
+      } else if (c.phase === 'drop' && prevTemplate !== 'double_exposure') {
+        compositionTemplate = 'double_exposure';
+      } else if ((c.phase === 'character' || c.phase === 'opening') && prevTemplate !== 'cinematic_reveal') {
+        compositionTemplate = 'cinematic_reveal';
+      }
+    }
+    if (!atmosphere) {
+      const isHeroBeat = c.phase === 'climax' || c.phase === 'drop' || c.phase === 'hero';
+      if (isHeroBeat && prevAtmosphere === 'none') {
+        if (palette === 'itachi' || palette === 'madara') {
+          atmosphere = idx % 2 === 0 ? 'embers' : 'anamorphic_streak';
+        } else if (palette === 'sasuke') {
+          atmosphere = idx % 2 === 0 ? 'anamorphic_streak' : 'dust';
+        } else {
+          atmosphere = 'dust';
+        }
+      } else {
+        atmosphere = 'none';
+      }
+    }
+    prevTemplate = compositionTemplate;
+    prevAtmosphere = atmosphere || 'none';
+    return {
+      ...c,
+      characterPalette: c.characterPalette || palette,
+      compositionTemplate,
+      atmosphere,
+    };
+  });
   let { items: timings, totalDuration } = computeTimelineTimings(finalClips, fps);
 
   let texts: TextOverlay[];
   const hasRealWordTimings = intel.lyricWords.length > 0;
   const maxBodyOverlays =
-    intel.plan.rules.textDensity === 'minimal' ? 2 : intel.plan.rules.textDensity === 'moderate' ? 4 : 5;
+    intel.plan.rules.textDensity === 'minimal'
+      ? 2
+      : intel.plan.rules.textDensity === 'moderate'
+        ? 6
+        : 12;
   if (intel.plan.rules.textDensity === 'minimal' && !hasRealWordTimings) {
     texts = opts.seedTexts.slice(0, 3);
   } else {
@@ -388,16 +448,28 @@ export function finalizeSharedTimeline(opts: {
       avatarUrl: opts.avatarUrl,
       sceneById: intel.sceneById,
       maxBodyOverlays,
+      styleId: intel.plan.styleId,
     });
-    if (intel.plan.rules.textDensity === 'minimal' || intel.plan.rules.textDensity === 'moderate') {
+    if (intel.plan.rules.textDensity === 'minimal') {
       const outro = texts.filter((t) => t.style === 'outro_card');
       const lyrics = texts.filter((t) => t.style === 'echo_serif');
-      const maxDecor = intel.plan.rules.textDensity === 'minimal' ? 2 : 4;
-      const body = texts.filter((t) => t.style !== 'outro_card' && t.style !== 'echo_serif').slice(0, maxDecor);
+      const body = texts.filter((t) => t.style !== 'outro_card' && t.style !== 'echo_serif').slice(0, 2);
       texts = [...body, ...lyrics, ...outro];
     }
   }
   texts.sort((a, b) => (a.startFrame ?? 0) - (b.startFrame ?? 0));
+
+  // Ensure any shot carrying a behindSubject / bg_giant_name overlay advertises giant_typography compositing
+  const behindClipSet = new Set(
+    texts
+      .filter((t) => t.behindSubject === true || t.style === 'bg_giant_name')
+      .map((t) => t.clipIndex)
+  );
+  finalClips = finalClips.map((c, idx) =>
+    behindClipSet.has(idx) && !c.blackCard && !c.compositionTemplate
+      ? { ...c, compositionTemplate: 'giant_typography' }
+      : c
+  );
 
   // Creative Precision Refinement Loop:
   // 1) Score preliminary timeline across 10 measurable dimensions

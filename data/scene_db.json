@@ -5194,9 +5194,9 @@
     "asset_53fab72fa9": {
       "mediaId": "asset_53fab72fa9",
       "mediaName": "Sasuke Naruto Shippuden 1",
-      "mtimeMs": 1798523280677.9172,
+      "mtimeMs": 1798541088070.3145,
       "duration": 19.41,
-      "updatedAt": "2026-12-29T08:03:49.844Z",
+      "updatedAt": "2026-12-29T14:07:02.607Z",
       "scenes": [
         {
           "shotId": "asset_53fab72fa9_s01",
@@ -5247,7 +5247,7 @@
           "chapter": "early",
           "brightnessLift": 0.13,
           "usable": false,
-          "analyzedAt": "2026-12-29T08:03:49.844Z",
+          "analyzedAt": "2026-12-29T14:07:02.607Z",
           "dhash": "35b17979ce9e174b",
           "headDhash": "0ddd6c6e6d6aa879",
           "tailDhash": "39b97959ce9e174b",
@@ -5335,7 +5335,7 @@
           "chapter": "early",
           "brightnessLift": 0.12,
           "usable": false,
-          "analyzedAt": "2026-12-29T08:03:49.844Z",
+          "analyzedAt": "2026-12-29T14:07:02.607Z",
           "dhash": "e8faf2f2f0f8f879",
           "headDhash": "39b97959ce9e174b",
           "tailDhash": "e8faf2f2f0f8f879",
@@ -5400,13 +5400,12 @@
           },
           "actionPeakOffset": 0.92,
           "actionIntensity": 0.484,
-          "shotType": "medium",
+          "shotType": "action",
           "faceVisible": true,
-          "composition": "medium shot",
-          "expressionHint": "pained",
+          "composition": "dynamic_motion",
+          "expressionHint": "intense_action",
           "characterTags": [
-            "sasuke",
-            "sasuke uchiha"
+            "sasuke"
           ],
           "tags": [
             "action",
@@ -5420,16 +5419,14 @@
             "red",
             "crimson",
             "sasuke",
-            "closeup",
-            "cave",
-            "pained"
+            "closeup"
           ],
-          "tagSource": "gemini_multimodal",
+          "tagSource": "pixel_heuristic",
           "qualityScore": 0.844,
           "chapter": "early",
           "brightnessLift": 0.01,
           "usable": true,
-          "analyzedAt": "2026-12-29T08:03:49.844Z",
+          "analyzedAt": "2026-12-29T14:07:02.607Z",
           "dhash": "70f030b0f0c4c1e1",
           "headDhash": "e8faf2f2f0f8f879",
           "tailDhash": "70f030b0f0c4c1e1",
@@ -5464,11 +5461,7 @@
             6.65,
             6.79
           ],
-          "editingSuitability": 0.75,
-          "description": "Sasuke looking down with a pained expression in a cave",
-          "actionClass": "dialogue",
-          "emotionClass": "sad",
-          "motifGroup": "sasuke_cave"
+          "editingSuitability": 0.768
         },
         {
           "shotId": "asset_53fab72fa9_s04",
@@ -5498,13 +5491,12 @@
           },
           "actionPeakOffset": 0.08,
           "actionIntensity": 0.573,
-          "shotType": "closeup",
-          "faceVisible": false,
-          "composition": "close up",
+          "shotType": "action",
+          "faceVisible": true,
+          "composition": "dynamic_motion",
           "expressionHint": "intense_action",
           "characterTags": [
-            "sasuke",
-            "sasuke uchiha"
+            "sasuke"
           ],
           "tags": [
             "action",
@@ -5518,16 +5510,14 @@
             "red",
             "crimson",
             "sasuke",
-            "extreme_closeup",
-            "hand",
-            "reaching"
+            "extreme_closeup"
           ],
-          "tagSource": "gemini_multimodal",
+          "tagSource": "pixel_heuristic",
           "qualityScore": 0.655,
           "chapter": "mid",
           "brightnessLift": 0.07,
           "usable": true,
-          "analyzedAt": "2026-12-29T08:03:49.844Z",
+          "analyzedAt": "2026-12-29T14:07:02.607Z",
           "dhash": "70f030b0f0c4c1e1",
           "headDhash": "70f030b0f0c4c1e1",
           "tailDhash": "5c5c3cbc9c1c1c2e",
@@ -5562,11 +5552,7 @@
             7.14,
             8.01
           ],
-          "editingSuitability": 0.65,
-          "description": "Close-up of Sasuke's hand reaching out",
-          "actionClass": "buildup",
-          "emotionClass": "tense",
-          "motifGroup": "sasuke_cave"
+          "editingSuitability": 0.687
         },
         {
           "shotId": "asset_53fab72fa9_s05",
@@ -5622,7 +5608,7 @@
           "chapter": "mid",
           "brightnessLift": 0.11,
           "usable": false,
-          "analyzedAt": "2026-12-29T08:03:49.844Z",
+          "analyzedAt": "2026-12-29T14:07:02.607Z",
           "dhash": "dcd9f1f8f8f4f5f9",
           "headDhash": "5c5c3cbc9c1c1c2e",
           "tailDhash": "dcd9f1f8f8f4f5f9",
@@ -5687,13 +5673,12 @@
           },
           "actionPeakOffset": 0.08,
           "actionIntensity": 0.52,
-          "shotType": "medium",
+          "shotType": "action",
           "faceVisible": true,
-          "composition": "medium shot",
-          "expressionHint": "angry",
+          "composition": "dynamic_motion",
+          "expressionHint": "intense_action",
           "characterTags": [
-            "sasuke",
-            "sasuke uchiha"
+            "sasuke"
           ],
           "tags": [
             "action",
@@ -5705,16 +5690,14 @@
             "character",
             "face_hint",
             "sasuke",
-            "extreme_closeup",
-            "shouting",
-            "cave"
+            "extreme_closeup"
           ],
-          "tagSource": "gemini_multimodal",
+          "tagSource": "pixel_heuristic",
           "qualityScore": 0.614,
           "chapter": "mid",
           "brightnessLift": 0.07,
           "usable": true,
-          "analyzedAt": "2026-12-29T08:03:49.844Z",
+          "analyzedAt": "2026-12-29T14:07:02.607Z",
           "dhash": "dcd9f1f8f8f4f5f9",
           "headDhash": "dcd9f1f8f8f4f5f9",
           "tailDhash": "73b3f270a8f0f171",
@@ -5749,11 +5732,7 @@
             10.1,
             10.78
           ],
-          "editingSuitability": 0.8,
-          "description": "Sasuke shouting in agony, upper body shot in cave",
-          "actionClass": "buildup",
-          "emotionClass": "intense",
-          "motifGroup": "sasuke_cave"
+          "editingSuitability": 0.649
         },
         {
           "shotId": "asset_53fab72fa9_s07",
@@ -5783,13 +5762,12 @@
           },
           "actionPeakOffset": 0.08,
           "actionIntensity": 0.338,
-          "shotType": "medium",
+          "shotType": "reaction",
           "faceVisible": true,
-          "composition": "medium shot",
-          "expressionHint": "screaming",
+          "composition": "subject_centered",
+          "expressionHint": "calm_reflective",
           "characterTags": [
-            "sasuke",
-            "sasuke uchiha"
+            "sasuke"
           ],
           "tags": [
             "reaction",
@@ -5803,16 +5781,14 @@
             "red",
             "crimson",
             "sasuke",
-            "extreme_closeup",
-            "screaming",
-            "cave"
+            "extreme_closeup"
           ],
-          "tagSource": "gemini_multimodal",
+          "tagSource": "pixel_heuristic",
           "qualityScore": 0.633,
           "chapter": "mid",
           "brightnessLift": 0.1,
           "usable": true,
-          "analyzedAt": "2026-12-29T08:03:49.844Z",
+          "analyzedAt": "2026-12-29T14:07:02.607Z",
           "dhash": "73b3f270a8f0f171",
           "headDhash": "73b3f270a8f0f171",
           "tailDhash": "b13a0f1557333332",
@@ -5847,11 +5823,7 @@
             11.36,
             13.13
           ],
-          "editingSuitability": 0.85,
-          "description": "Sasuke tilting his head back screaming in agony",
-          "actionClass": "buildup",
-          "emotionClass": "intense",
-          "motifGroup": "sasuke_cave"
+          "editingSuitability": 0.609
         },
         {
           "shotId": "asset_53fab72fa9_s08",
@@ -5902,7 +5874,7 @@
           "chapter": "late",
           "brightnessLift": 0.14,
           "usable": false,
-          "analyzedAt": "2026-12-29T08:03:49.844Z",
+          "analyzedAt": "2026-12-29T14:07:02.607Z",
           "dhash": "b13a0f1557333332",
           "headDhash": "b13a0f1557333332",
           "tailDhash": "a22a6058f0a93229",
@@ -5967,13 +5939,12 @@
           },
           "actionPeakOffset": 0.92,
           "actionIntensity": 0.493,
-          "shotType": "wide",
-          "faceVisible": true,
-          "composition": "wide shot",
-          "expressionHint": "serious",
+          "shotType": "action",
+          "faceVisible": false,
+          "composition": "dynamic_motion",
+          "expressionHint": "intense_action",
           "characterTags": [
-            "sasuke",
-            "sasuke uchiha"
+            "sasuke"
           ],
           "tags": [
             "action",
@@ -5983,17 +5954,14 @@
             "late",
             "moderate_motion",
             "sasuke",
-            "medium",
-            "cave",
-            "chidori",
-            "wide"
+            "medium"
           ],
-          "tagSource": "gemini_multimodal",
+          "tagSource": "pixel_heuristic",
           "qualityScore": 0.526,
           "chapter": "late",
           "brightnessLift": 0.07,
           "usable": true,
-          "analyzedAt": "2026-12-29T08:03:49.844Z",
+          "analyzedAt": "2026-12-29T14:07:02.607Z",
           "dhash": "f3e969e8a8f8e978",
           "headDhash": "a22a6058f0a93229",
           "tailDhash": "f3e969e8a8f8e978",
@@ -6028,11 +5996,7 @@
             17.19,
             17.28
           ],
-          "editingSuitability": 0.8,
-          "description": "Sasuke standing alone in a dark cave with blue lightning in his hand",
-          "actionClass": "buildup",
-          "emotionClass": "determined",
-          "motifGroup": "sasuke_cave"
+          "editingSuitability": 0.593
         },
         {
           "shotId": "asset_53fab72fa9_s10",
@@ -6062,9 +6026,9 @@
           },
           "actionPeakOffset": 0.08,
           "actionIntensity": 0.621,
-          "shotType": "closeup",
+          "shotType": "action",
           "faceVisible": false,
-          "composition": "close up",
+          "composition": "dynamic_motion",
           "expressionHint": "intense_action",
           "characterTags": [
             "sasuke"
@@ -6079,17 +6043,14 @@
             "blue",
             "cool_tone",
             "sasuke",
-            "wide",
-            "explosion",
-            "lightning",
-            "cave"
+            "wide"
           ],
-          "tagSource": "gemini_multimodal",
+          "tagSource": "pixel_heuristic",
           "qualityScore": 0.935,
           "chapter": "late",
           "brightnessLift": 0,
           "usable": true,
-          "analyzedAt": "2026-12-29T08:03:49.844Z",
+          "analyzedAt": "2026-12-29T14:07:02.607Z",
           "dhash": "f3e969e8a8f8e978",
           "headDhash": "f3e969e8a8f8e978",
           "tailDhash": "f0e8e9e8e8f0e978",
@@ -6124,20 +6085,16 @@
             17.68,
             18.96
           ],
-          "editingSuitability": 0.9,
-          "description": "Bright explosion of lightning energy inside the cave",
-          "actionClass": "energy_burst",
-          "emotionClass": "intense",
-          "motifGroup": "sasuke_cave"
+          "editingSuitability": 0.857
         }
       ]
     },
     "asset_f19be07400": {
       "mediaId": "asset_f19be07400",
       "mediaName": "Sasuke Naruto Shippuden",
-      "mtimeMs": 1798523281278.1206,
+      "mtimeMs": 1798541088206.6455,
       "duration": 71.93,
-      "updatedAt": "2026-12-29T08:03:56.660Z",
+      "updatedAt": "2026-12-29T14:07:10.399Z",
       "scenes": [
         {
           "shotId": "asset_f19be07400_s01",
@@ -6192,7 +6149,7 @@
           "chapter": "early",
           "brightnessLift": 0,
           "usable": true,
-          "analyzedAt": "2026-12-29T08:03:56.660Z",
+          "analyzedAt": "2026-12-29T14:07:10.399Z",
           "dhash": "6a4b636363772f6e",
           "headDhash": "dcf878706ef6dcb9",
           "tailDhash": "6a4b636363772f6e",
@@ -6281,7 +6238,7 @@
           "chapter": "early",
           "brightnessLift": 0,
           "usable": true,
-          "analyzedAt": "2026-12-29T08:03:56.660Z",
+          "analyzedAt": "2026-12-29T14:07:10.399Z",
           "dhash": "899aa6e09e9e579b",
           "headDhash": "6a4b636363772f6e",
           "tailDhash": "899aa6e09e9e579b",
@@ -6370,7 +6327,7 @@
           "chapter": "early",
           "brightnessLift": 0,
           "usable": true,
-          "analyzedAt": "2026-12-29T08:03:56.660Z",
+          "analyzedAt": "2026-12-29T14:07:10.399Z",
           "dhash": "12072f64232f3121",
           "headDhash": "899aa6e09e9e579b",
           "tailDhash": "12072f64232f3121",
@@ -6459,7 +6416,7 @@
           "chapter": "early",
           "brightnessLift": 0,
           "usable": true,
-          "analyzedAt": "2026-12-29T08:03:56.660Z",
+          "analyzedAt": "2026-12-29T14:07:10.399Z",
           "dhash": "12072f64232f3121",
           "headDhash": "12072f64232f3121",
           "tailDhash": "df165b670dbd3535",
@@ -6548,7 +6505,7 @@
           "chapter": "early",
           "brightnessLift": 0,
           "usable": true,
-          "analyzedAt": "2026-12-29T08:03:56.660Z",
+          "analyzedAt": "2026-12-29T14:07:10.399Z",
           "dhash": "df165b670dbd3535",
           "headDhash": "df165b670dbd3535",
           "tailDhash": "3461617538549695",
@@ -6613,13 +6570,12 @@
           },
           "actionPeakOffset": 0.08,
           "actionIntensity": 0.823,
-          "shotType": "wide",
-          "faceVisible": true,
-          "composition": "wide shot",
-          "expressionHint": "focused",
+          "shotType": "action",
+          "faceVisible": false,
+          "composition": "dynamic_motion",
+          "expressionHint": "intense_action",
           "characterTags": [
-            "sasuke",
-            "itachi uchiha"
+            "sasuke"
           ],
           "tags": [
             "action",
@@ -6631,16 +6587,14 @@
             "blue",
             "cool_tone",
             "sasuke",
-            "wide",
-            "combat",
-            "outdoor"
+            "wide"
           ],
-          "tagSource": "gemini_multimodal",
+          "tagSource": "pixel_heuristic",
           "qualityScore": 0.925,
           "chapter": "early",
           "brightnessLift": 0,
           "usable": true,
-          "analyzedAt": "2026-12-29T08:03:56.660Z",
+          "analyzedAt": "2026-12-29T14:07:10.399Z",
           "dhash": "3461617538549695",
           "headDhash": "3461617538549695",
           "tailDhash": "f4e89ccdcdceccf0",
@@ -6675,11 +6629,7 @@
             5.89,
             8.37
           ],
-          "editingSuitability": 0.7,
-          "description": "Wide shot of two characters fighting outdoors near rocky terrain",
-          "actionClass": "combat",
-          "emotionClass": "combat",
-          "motifGroup": "outdoor_fight"
+          "editingSuitability": 0.908
         },
         {
           "shotId": "asset_f19be07400_s07",
@@ -6733,7 +6683,7 @@
           "chapter": "early",
           "brightnessLift": 0,
           "usable": true,
-          "analyzedAt": "2026-12-29T08:03:56.660Z",
+          "analyzedAt": "2026-12-29T14:07:10.399Z",
           "dhash": "f4e89ccdcdceccf0",
           "headDhash": "f4e89ccdcdceccf0",
           "tailDhash": "393d591d0e4e4db6",
@@ -6800,11 +6750,10 @@
           "actionIntensity": 0.86,
           "shotType": "action",
           "faceVisible": true,
-          "composition": "medium shot",
-          "expressionHint": "focused",
+          "composition": "dynamic_motion",
+          "expressionHint": "intense_action",
           "characterTags": [
-            "sasuke",
-            "itachi uchiha"
+            "sasuke"
           ],
           "tags": [
             "action",
@@ -6816,17 +6765,14 @@
             "character",
             "face_hint",
             "sasuke",
-            "wide",
-            "combat",
-            "itachi",
-            "sword"
+            "wide"
           ],
-          "tagSource": "gemini_multimodal",
+          "tagSource": "pixel_heuristic",
           "qualityScore": 0.892,
           "chapter": "early",
           "brightnessLift": 0,
           "usable": true,
-          "analyzedAt": "2026-12-29T08:03:56.660Z",
+          "analyzedAt": "2026-12-29T14:07:10.399Z",
           "dhash": "3c2e2a295d1d3d55",
           "headDhash": "393d591d0e4e4db6",
           "tailDhash": "07852d4bcd049d0d",
@@ -6861,11 +6807,7 @@
             10.25,
             10.84
           ],
-          "editingSuitability": 0.85,
-          "description": "Action shot of Itachi attacking with a sword spin in mid-air",
-          "actionClass": "combat",
-          "emotionClass": "intense",
-          "motifGroup": "outdoor_fight"
+          "editingSuitability": 0.9
         },
         {
           "shotId": "asset_f19be07400_s09",
@@ -6919,7 +6861,7 @@
           "chapter": "early",
           "brightnessLift": 0,
           "usable": true,
-          "analyzedAt": "2026-12-29T08:03:56.660Z",
+          "analyzedAt": "2026-12-29T14:07:10.399Z",
           "dhash": "df67642f6e27362f",
           "headDhash": "07852d4bcd049d0d",
           "tailDhash": "1e888c8e8c3a3a3a",
@@ -7008,7 +6950,7 @@
           "chapter": "early",
           "brightnessLift": 0,
           "usable": true,
-          "analyzedAt": "2026-12-29T08:03:56.660Z",
+          "analyzedAt": "2026-12-29T14:07:10.399Z",
           "dhash": "e1f2e646f6f6d6f6",
           "headDhash": "1e888c8e8c3a3a3a",
           "tailDhash": "4766475f4a5a4a56",
@@ -7097,7 +7039,7 @@
           "chapter": "early",
           "brightnessLift": 0,
           "usable": true,
-          "analyzedAt": "2026-12-29T08:03:56.660Z",
+          "analyzedAt": "2026-12-29T14:07:10.399Z",
           "dhash": "4766475f4a5a4a56",
           "headDhash": "4766475f4a5a4a56",
           "tailDhash": "f7a4bab394fe7e7a",
@@ -7188,7 +7130,7 @@
           "chapter": "early",
           "brightnessLift": 0,
           "usable": true,
-          "analyzedAt": "2026-12-29T08:03:56.660Z",
+          "analyzedAt": "2026-12-29T14:07:10.399Z",
           "dhash": "f7a4bab394fe7e7a",
           "headDhash": "f7a4bab394fe7e7a",
           "tailDhash": "2a36725a5d1dcccc",
@@ -7279,7 +7221,7 @@
           "chapter": "early",
           "brightnessLift": 0,
           "usable": true,
-          "analyzedAt": "2026-12-29T08:03:56.660Z",
+          "analyzedAt": "2026-12-29T14:07:10.399Z",
           "dhash": "ca8d959394a8b838",
           "headDhash": "2a36725a5d1dcccc",
           "tailDhash": "ca8d959394a8b838",
@@ -7368,7 +7310,7 @@
           "chapter": "early",
           "brightnessLift": 0,
           "usable": true,
-          "analyzedAt": "2026-12-29T08:03:56.660Z",
+          "analyzedAt": "2026-12-29T14:07:10.399Z",
           "dhash": "bdb8942c0d8e4c8c",
           "headDhash": "ca8d959394a8b838",
           "tailDhash": "bdb8942c0d8e4c8c",
@@ -7459,7 +7401,7 @@
           "chapter": "early",
           "brightnessLift": 0,
           "usable": true,
-          "analyzedAt": "2026-12-29T08:03:56.660Z",
+          "analyzedAt": "2026-12-29T14:07:10.399Z",
           "dhash": "bdb8942c0d8e4c8c",
           "headDhash": "bdb8942c0d8e4c8c",
           "tailDhash": "b9b0b8383d3338b8",
@@ -7524,13 +7466,12 @@
           },
           "actionPeakOffset": 0.92,
           "actionIntensity": 0.538,
-          "shotType": "wide",
+          "shotType": "action",
           "faceVisible": true,
-          "composition": "wide shot",
-          "expressionHint": "intense",
+          "composition": "dynamic_motion",
+          "expressionHint": "intense_action",
           "characterTags": [
-            "sasuke",
-            "itachi uchiha"
+            "sasuke"
           ],
           "tags": [
             "action",
@@ -7542,17 +7483,14 @@
             "character",
             "face_hint",
             "sasuke",
-            "wide",
-            "combat",
-            "clash",
-            "debris"
+            "wide"
           ],
-          "tagSource": "gemini_multimodal",
+          "tagSource": "pixel_heuristic",
           "qualityScore": 0.925,
           "chapter": "early",
           "brightnessLift": 0,
           "usable": true,
-          "analyzedAt": "2026-12-29T08:03:56.660Z",
+          "analyzedAt": "2026-12-29T14:07:10.399Z",
           "dhash": "d29b9b29892993b0",
           "headDhash": "b9b0b8383d3338b8",
           "tailDhash": "d29b9b29892993b0",
@@ -7587,11 +7525,7 @@
             21.47,
             21.58
           ],
-          "editingSuitability": 0.8,
-          "description": "Two characters clashing blades outdoors with debris flying",
-          "actionClass": "combat",
-          "emotionClass": "intense",
-          "motifGroup": "outdoor_fight"
+          "editingSuitability": 0.829
         },
         {
           "shotId": "asset_f19be07400_s17",
@@ -7645,7 +7579,7 @@
           "chapter": "early",
           "brightnessLift": 0,
           "usable": true,
-          "analyzedAt": "2026-12-29T08:03:56.660Z",
+          "analyzedAt": "2026-12-29T14:07:10.399Z",
           "dhash": "d29b9b29892993b0",
           "headDhash": "d29b9b29892993b0",
           "tailDhash": "a3e1e2cac80a4aab",
@@ -7736,7 +7670,7 @@
           "chapter": "early",
           "brightnessLift": 0,
           "usable": true,
-          "analyzedAt": "2026-12-29T08:03:56.660Z",
+          "analyzedAt": "2026-12-29T14:07:10.399Z",
           "dhash": "a3e1e2cac80a4aab",
           "headDhash": "a3e1e2cac80a4aab",
           "tailDhash": "8e8687c783434986",
@@ -7825,7 +7759,7 @@
           "chapter": "mid",
           "brightnessLift": 0,
           "usable": true,
-          "analyzedAt": "2026-12-29T08:03:56.660Z",
+          "analyzedAt": "2026-12-29T14:07:10.399Z",
           "dhash": "556636cbe4c6f9b1",
           "headDhash": "8e8687c783434986",
           "tailDhash": "de3c3a2387a7561b",
@@ -7914,7 +7848,7 @@
           "chapter": "mid",
           "brightnessLift": 0,
           "usable": true,
-          "analyzedAt": "2026-12-29T08:03:56.660Z",
+          "analyzedAt": "2026-12-29T14:07:10.399Z",
           "dhash": "de3c3a2387a7561b",
           "headDhash": "de3c3a2387a7561b",
           "tailDhash": "b29aba9a991d4dc6",
@@ -8005,7 +7939,7 @@
           "chapter": "mid",
           "brightnessLift": 0,
           "usable": true,
-          "analyzedAt": "2026-12-29T08:03:56.660Z",
+          "analyzedAt": "2026-12-29T14:07:10.399Z",
           "dhash": "b29aba9a991d4dc6",
           "headDhash": "b29aba9a991d4dc6",
           "tailDhash": "3c2ca3b93abb73c1",
@@ -8094,7 +8028,7 @@
           "chapter": "mid",
           "brightnessLift": 0,
           "usable": true,
-          "analyzedAt": "2026-12-29T08:03:56.660Z",
+          "analyzedAt": "2026-12-29T14:07:10.399Z",
           "dhash": "3c2ca3b93abb73c1",
           "headDhash": "3c2ca3b93abb73c1",
           "tailDhash": "2c0c3c3d6a3030a3",
@@ -8160,12 +8094,11 @@
           "actionPeakOffset": 0.08,
           "actionIntensity": 0.851,
           "shotType": "action",
-          "faceVisible": true,
-          "composition": "medium shot",
-          "expressionHint": "intense",
+          "faceVisible": false,
+          "composition": "dynamic_motion",
+          "expressionHint": "intense_action",
           "characterTags": [
-            "sasuke",
-            "itachi uchiha"
+            "sasuke"
           ],
           "tags": [
             "action",
@@ -8177,16 +8110,14 @@
             "blue",
             "cool_tone",
             "sasuke",
-            "wide",
-            "lightning",
-            "itachi"
+            "wide"
           ],
-          "tagSource": "gemini_multimodal",
+          "tagSource": "pixel_heuristic",
           "qualityScore": 0.946,
           "chapter": "mid",
           "brightnessLift": 0,
           "usable": true,
-          "analyzedAt": "2026-12-29T08:03:56.660Z",
+          "analyzedAt": "2026-12-29T14:07:10.399Z",
           "dhash": "2c0c3c3d6a3030a3",
           "headDhash": "2c0c3c3d6a3030a3",
           "tailDhash": "fef4644697776771",
@@ -8221,11 +8152,7 @@
             26.57,
             27.13
           ],
-          "editingSuitability": 0.85,
-          "description": "Itachi and opponent leaping through the air with lightning effects",
-          "actionClass": "combat",
-          "emotionClass": "intense",
-          "motifGroup": "outdoor_fight"
+          "editingSuitability": 0.928
         },
         {
           "shotId": "asset_f19be07400_s24",
@@ -8279,7 +8206,7 @@
           "chapter": "mid",
           "brightnessLift": 0,
           "usable": true,
-          "analyzedAt": "2026-12-29T08:03:56.660Z",
+          "analyzedAt": "2026-12-29T14:07:10.399Z",
           "dhash": "fef4644697776771",
           "headDhash": "fef4644697776771",
           "tailDhash": "dbbbfabbf27d5c51",
@@ -8368,7 +8295,7 @@
           "chapter": "mid",
           "brightnessLift": 0,
           "usable": true,
-          "analyzedAt": "2026-12-29T08:03:56.660Z",
+          "analyzedAt": "2026-12-29T14:07:10.399Z",
           "dhash": "dbbbfabbf27d5c51",
           "headDhash": "dbbbfabbf27d5c51",
           "tailDhash": "d3d697172ad18d46",
@@ -8457,7 +8384,7 @@
           "chapter": "mid",
           "brightnessLift": 0,
           "usable": true,
-          "analyzedAt": "2026-12-29T08:03:56.660Z",
+          "analyzedAt": "2026-12-29T14:07:10.399Z",
           "dhash": "a5d424644c0c088a",
           "headDhash": "d3d697172ad18d46",
           "tailDhash": "a5d424644c0c088a",
@@ -8546,7 +8473,7 @@
           "chapter": "mid",
           "brightnessLift": 0,
           "usable": true,
-          "analyzedAt": "2026-12-29T08:03:56.660Z",
+          "analyzedAt": "2026-12-29T14:07:10.399Z",
           "dhash": "a5d424644c0c088a",
           "headDhash": "a5d424644c0c088a",
           "tailDhash": "96a5a32b8ba18088",
@@ -8635,7 +8562,7 @@
           "chapter": "mid",
           "brightnessLift": 0,
           "usable": true,
-          "analyzedAt": "2026-12-29T08:03:56.660Z",
+          "analyzedAt": "2026-12-29T14:07:10.399Z",
           "dhash": "96a5a32b8ba18088",
           "headDhash": "96a5a32b8ba18088",
           "tailDhash": "b5a4a32b8ba00188",
@@ -8722,7 +8649,7 @@
           "chapter": "mid",
           "brightnessLift": 0,
           "usable": true,
-          "analyzedAt": "2026-12-29T08:03:56.660Z",
+          "analyzedAt": "2026-12-29T14:07:10.399Z",
           "dhash": "91a7c7c380c08083",
           "headDhash": "b5a4a32b8ba00188",
           "tailDhash": "020380e0f0d8e494",
@@ -8810,7 +8737,7 @@
           "chapter": "mid",
           "brightnessLift": 0,
           "usable": true,
-          "analyzedAt": "2026-12-29T08:03:56.660Z",
+          "analyzedAt": "2026-12-29T14:07:10.399Z",
           "dhash": "020380e0f0d8e494",
           "headDhash": "020380e0f0d8e494",
           "tailDhash": "2e60e1e0f0f8feff",
@@ -8901,7 +8828,7 @@
           "chapter": "mid",
           "brightnessLift": 0,
           "usable": true,
-          "analyzedAt": "2026-12-29T08:03:56.660Z",
+          "analyzedAt": "2026-12-29T14:07:10.399Z",
           "dhash": "cf727938be1b6919",
           "headDhash": "2e60e1e0f0f8feff",
           "tailDhash": "cf727938be1b6919",
@@ -8992,7 +8919,7 @@
           "chapter": "mid",
           "brightnessLift": 0,
           "usable": true,
-          "analyzedAt": "2026-12-29T08:03:56.660Z",
+          "analyzedAt": "2026-12-29T14:07:10.399Z",
           "dhash": "ff799b7b8fcf47d7",
           "headDhash": "cf727938be1b6919",
           "tailDhash": "ff799b7b8fcf47d7",
@@ -9057,9 +8984,9 @@
           },
           "actionPeakOffset": 0.92,
           "actionIntensity": 0.743,
-          "shotType": "wide",
-          "faceVisible": false,
-          "composition": "wide shot",
+          "shotType": "action",
+          "faceVisible": true,
+          "composition": "dynamic_motion",
           "expressionHint": "intense_action",
           "characterTags": [
             "sasuke"
@@ -9076,16 +9003,14 @@
             "red",
             "crimson",
             "sasuke",
-            "wide",
-            "explosion",
-            "chakra"
+            "wide"
           ],
-          "tagSource": "gemini_multimodal",
+          "tagSource": "pixel_heuristic",
           "qualityScore": 0.84,
           "chapter": "mid",
           "brightnessLift": 0,
           "usable": true,
-          "analyzedAt": "2026-12-29T08:03:56.660Z",
+          "analyzedAt": "2026-12-29T14:07:10.399Z",
           "dhash": "f7f6f6f6fff9f9fb",
           "headDhash": "ff799b7b8fcf47d7",
           "tailDhash": "f7f6f6f6fff9f9fb",
@@ -9120,11 +9045,7 @@
             35.22,
             35.31
           ],
-          "editingSuitability": 0.8,
-          "description": "Red chakra burst and explosion in rocky landscape",
-          "actionClass": "energy_burst",
-          "emotionClass": "intense",
-          "motifGroup": "explosion"
+          "editingSuitability": 0.838
         },
         {
           "shotId": "asset_f19be07400_s34",
@@ -9180,7 +9101,7 @@
           "chapter": "mid",
           "brightnessLift": 0,
           "usable": true,
-          "analyzedAt": "2026-12-29T08:03:56.660Z",
+          "analyzedAt": "2026-12-29T14:07:10.399Z",
           "dhash": "f7f6f6f6fff9f9fb",
           "headDhash": "f7f6f6f6fff9f9fb",
           "tailDhash": "948dfb356f46a5cf",
@@ -9271,7 +9192,7 @@
           "chapter": "mid",
           "brightnessLift": 0,
           "usable": true,
-          "analyzedAt": "2026-12-29T08:03:56.660Z",
+          "analyzedAt": "2026-12-29T14:07:10.399Z",
           "dhash": "39d0f870f5dff9f9",
           "headDhash": "948dfb356f46a5cf",
           "tailDhash": "39d0f870f5dff9f9",
@@ -9362,7 +9283,7 @@
           "chapter": "mid",
           "brightnessLift": 0,
           "usable": true,
-          "analyzedAt": "2026-12-29T08:03:56.660Z",
+          "analyzedAt": "2026-12-29T14:07:10.399Z",
           "dhash": "1b3fbe9b7bb8b9b4",
           "headDhash": "39d0f870f5dff9f9",
           "tailDhash": "1b3fbe9b7bb8b9b4",
@@ -9451,7 +9372,7 @@
           "chapter": "mid",
           "brightnessLift": 0,
           "usable": true,
-          "analyzedAt": "2026-12-29T08:03:56.660Z",
+          "analyzedAt": "2026-12-29T14:07:10.399Z",
           "dhash": "2426727062767c64",
           "headDhash": "1b3fbe9b7bb8b9b4",
           "tailDhash": "2426727062767c64",
@@ -9540,7 +9461,7 @@
           "chapter": "mid",
           "brightnessLift": 0,
           "usable": true,
-          "analyzedAt": "2026-12-29T08:03:56.660Z",
+          "analyzedAt": "2026-12-29T14:07:10.399Z",
           "dhash": "2426727062767c64",
           "headDhash": "2426727062767c64",
           "tailDhash": "69695959596574fc",
@@ -9629,7 +9550,7 @@
           "chapter": "mid",
           "brightnessLift": 0,
           "usable": true,
-          "analyzedAt": "2026-12-29T08:03:56.660Z",
+          "analyzedAt": "2026-12-29T14:07:10.399Z",
           "dhash": "69695959596574fc",
           "headDhash": "69695959596574fc",
           "tailDhash": "d4542bf872f074f7",
@@ -9718,7 +9639,7 @@
           "chapter": "mid",
           "brightnessLift": 0,
           "usable": true,
-          "analyzedAt": "2026-12-29T08:03:56.660Z",
+          "analyzedAt": "2026-12-29T14:07:10.399Z",
           "dhash": "c96969e2f37727e3",
           "headDhash": "d4542bf872f074f7",
           "tailDhash": "c96969e2f37727e3",
@@ -9807,7 +9728,7 @@
           "chapter": "mid",
           "brightnessLift": 0,
           "usable": true,
-          "analyzedAt": "2026-12-29T08:03:56.660Z",
+          "analyzedAt": "2026-12-29T14:07:10.399Z",
           "dhash": "a2aad5f1ea7af234",
           "headDhash": "c96969e2f37727e3",
           "tailDhash": "a2aad5f1ea7af234",
@@ -9872,13 +9793,12 @@
           },
           "actionPeakOffset": 0.08,
           "actionIntensity": 0.55,
-          "shotType": "medium",
+          "shotType": "action",
           "faceVisible": true,
-          "composition": "medium shot",
-          "expressionHint": "tense",
+          "composition": "dynamic_motion",
+          "expressionHint": "intense_action",
           "characterTags": [
-            "sasuke",
-            "sasuke uchiha"
+            "sasuke"
           ],
           "tags": [
             "action",
@@ -9892,16 +9812,14 @@
             "red",
             "crimson",
             "sasuke",
-            "wide",
-            "chakra",
-            "rock"
+            "wide"
           ],
-          "tagSource": "gemini_multimodal",
+          "tagSource": "pixel_heuristic",
           "qualityScore": 0.962,
           "chapter": "mid",
           "brightnessLift": 0,
           "usable": true,
-          "analyzedAt": "2026-12-29T08:03:56.660Z",
+          "analyzedAt": "2026-12-29T14:07:10.399Z",
           "dhash": "a2aad5f1ea7af234",
           "headDhash": "a2aad5f1ea7af234",
           "tailDhash": "1d9bb5b79d1dbd3f",
@@ -9936,11 +9854,7 @@
             43.51,
             44.75
           ],
-          "editingSuitability": 0.7,
-          "description": "Red chakra cloaked figure lying near rocky wall with Sasuke looking on",
-          "actionClass": "buildup",
-          "emotionClass": "tense",
-          "motifGroup": "aftermath"
+          "editingSuitability": 0.853
         },
         {
           "shotId": "asset_f19be07400_s43",
@@ -9994,7 +9908,7 @@
           "chapter": "mid",
           "brightnessLift": 0,
           "usable": true,
-          "analyzedAt": "2026-12-29T08:03:56.660Z",
+          "analyzedAt": "2026-12-29T14:07:10.399Z",
           "dhash": "1d9bb5b79d1dbd3f",
           "headDhash": "1d9bb5b79d1dbd3f",
           "tailDhash": "63294e47079a1f4d",
@@ -10085,7 +9999,7 @@
           "chapter": "mid",
           "brightnessLift": 0,
           "usable": true,
-          "analyzedAt": "2026-12-29T08:03:56.660Z",
+          "analyzedAt": "2026-12-29T14:07:10.399Z",
           "dhash": "63294e47079a1f4d",
           "headDhash": "63294e47079a1f4d",
           "tailDhash": "335717376727272e",
@@ -10176,7 +10090,7 @@
           "chapter": "mid",
           "brightnessLift": 0,
           "usable": true,
-          "analyzedAt": "2026-12-29T08:03:56.660Z",
+          "analyzedAt": "2026-12-29T14:07:10.399Z",
           "dhash": "ce976f2913313273",
           "headDhash": "335717376727272e",
           "tailDhash": "ce976f2913313273",
@@ -10267,7 +10181,7 @@
           "chapter": "late",
           "brightnessLift": 0,
           "usable": true,
-          "analyzedAt": "2026-12-29T08:03:56.660Z",
+          "analyzedAt": "2026-12-29T14:07:10.399Z",
           "dhash": "33b263c1a0a0a122",
           "headDhash": "ce976f2913313273",
           "tailDhash": "33b263c1a0a0a122",
@@ -10358,7 +10272,7 @@
           "chapter": "late",
           "brightnessLift": 0,
           "usable": true,
-          "analyzedAt": "2026-12-29T08:03:56.660Z",
+          "analyzedAt": "2026-12-29T14:07:10.399Z",
           "dhash": "c8c86858624c5078",
           "headDhash": "33b263c1a0a0a122",
           "tailDhash": "c8c86858624c5078",
@@ -10447,7 +10361,7 @@
           "chapter": "late",
           "brightnessLift": 0,
           "usable": true,
-          "analyzedAt": "2026-12-29T08:03:56.660Z",
+          "analyzedAt": "2026-12-29T14:07:10.399Z",
           "dhash": "c8c86858624c5078",
           "headDhash": "c8c86858624c5078",
           "tailDhash": "d8c8e8ec6c565a52",
@@ -10536,7 +10450,7 @@
           "chapter": "late",
           "brightnessLift": 0,
           "usable": true,
-          "analyzedAt": "2026-12-29T08:03:56.660Z",
+          "analyzedAt": "2026-12-29T14:07:10.399Z",
           "dhash": "ec98accccccb939b",
           "headDhash": "d8c8e8ec6c565a52",
           "tailDhash": "ec98accccccb939b",
@@ -10601,13 +10515,12 @@
           },
           "actionPeakOffset": 0.08,
           "actionIntensity": 0.852,
-          "shotType": "closeup",
+          "shotType": "action",
           "faceVisible": true,
-          "composition": "extreme closeup",
-          "expressionHint": "intense",
+          "composition": "dynamic_motion",
+          "expressionHint": "intense_action",
           "characterTags": [
-            "sasuke",
-            "sasuke uchiha"
+            "sasuke"
           ],
           "tags": [
             "action",
@@ -10621,17 +10534,14 @@
             "red",
             "crimson",
             "sasuke",
-            "medium",
-            "sharingan",
-            "blood",
-            "closeup"
+            "medium"
           ],
-          "tagSource": "gemini_multimodal",
+          "tagSource": "pixel_heuristic",
           "qualityScore": 0.917,
           "chapter": "late",
           "brightnessLift": 0,
           "usable": true,
-          "analyzedAt": "2026-12-29T08:03:56.660Z",
+          "analyzedAt": "2026-12-29T14:07:10.399Z",
           "dhash": "ec98accccccb939b",
           "headDhash": "ec98accccccb939b",
           "tailDhash": "67248ccccc6e4f59",
@@ -10666,11 +10576,7 @@
             52.6,
             53.14
           ],
-          "editingSuitability": 0.95,
-          "description": "Extreme close-up of Sasuke's bleeding Sharingan eye",
-          "actionClass": "eye_closeup",
-          "emotionClass": "intense",
-          "motifGroup": "sasuke_sharingan"
+          "editingSuitability": 0.912
         },
         {
           "shotId": "asset_f19be07400_s51",
@@ -10722,7 +10628,7 @@
           "chapter": "late",
           "brightnessLift": 0.04,
           "usable": true,
-          "analyzedAt": "2026-12-29T08:03:56.660Z",
+          "analyzedAt": "2026-12-29T14:07:10.399Z",
           "dhash": "8e9797b3b3b3b031",
           "headDhash": "67248ccccc6e4f59",
           "tailDhash": "8e9797b3b3b3b031",
@@ -10813,7 +10719,7 @@
           "chapter": "late",
           "brightnessLift": 0,
           "usable": true,
-          "analyzedAt": "2026-12-29T08:03:56.660Z",
+          "analyzedAt": "2026-12-29T14:07:10.399Z",
           "dhash": "8e9797b3b3b3b031",
           "headDhash": "8e9797b3b3b3b031",
           "tailDhash": "6b6b6bcd4d6d6579",
@@ -10902,7 +10808,7 @@
           "chapter": "late",
           "brightnessLift": 0,
           "usable": true,
-          "analyzedAt": "2026-12-29T08:03:56.660Z",
+          "analyzedAt": "2026-12-29T14:07:10.399Z",
           "dhash": "6b6b6bcd4d6d6579",
           "headDhash": "6b6b6bcd4d6d6579",
           "tailDhash": "55d1c9cdcde9c7fe",
@@ -10993,7 +10899,7 @@
           "chapter": "late",
           "brightnessLift": 0,
           "usable": true,
-          "analyzedAt": "2026-12-29T08:03:56.660Z",
+          "analyzedAt": "2026-12-29T14:07:10.399Z",
           "dhash": "55d1c9cdcde9c7fe",
           "headDhash": "55d1c9cdcde9c7fe",
           "tailDhash": "33723232b2b094e4",
@@ -11084,7 +10990,7 @@
           "chapter": "late",
           "brightnessLift": 0,
           "usable": true,
-          "analyzedAt": "2026-12-29T08:03:56.660Z",
+          "analyzedAt": "2026-12-29T14:07:10.399Z",
           "dhash": "33723232b2b094e4",
           "headDhash": "33723232b2b094e4",
           "tailDhash": "30c8c8ccccd4ecc8",
@@ -11172,7 +11078,7 @@
           "chapter": "late",
           "brightnessLift": 0,
           "usable": true,
-          "analyzedAt": "2026-12-29T08:03:56.660Z",
+          "analyzedAt": "2026-12-29T14:07:10.399Z",
           "dhash": "2b6b696969717179",
           "headDhash": "30c8c8ccccd4ecc8",
           "tailDhash": "2b6b696969717179",
@@ -11261,7 +11167,7 @@
           "chapter": "late",
           "brightnessLift": 0,
           "usable": true,
-          "analyzedAt": "2026-12-29T08:03:56.660Z",
+          "analyzedAt": "2026-12-29T14:07:10.399Z",
           "dhash": "2b6b696969717179",
           "headDhash": "2b6b696969717179",
           "tailDhash": "0a16860e0f0bcbe6",
@@ -11326,9 +11232,9 @@
           },
           "actionPeakOffset": 0.08,
           "actionIntensity": 0.65,
-          "shotType": "wide",
+          "shotType": "action",
           "faceVisible": false,
-          "composition": "wide shot",
+          "composition": "dynamic_motion",
           "expressionHint": "intense_action",
           "characterTags": [
             "sasuke"
@@ -11343,17 +11249,14 @@
             "blue",
             "cool_tone",
             "sasuke",
-            "wide",
-            "amaterasu",
-            "black_flames",
-            "fire"
+            "wide"
           ],
-          "tagSource": "gemini_multimodal",
+          "tagSource": "pixel_heuristic",
           "qualityScore": 0.984,
           "chapter": "late",
           "brightnessLift": 0,
           "usable": true,
-          "analyzedAt": "2026-12-29T08:03:56.660Z",
+          "analyzedAt": "2026-12-29T14:07:10.399Z",
           "dhash": "0a16860e0f0bcbe6",
           "headDhash": "0a16860e0f0bcbe6",
           "tailDhash": "0f1b1f1555531206",
@@ -11388,11 +11291,7 @@
             67.71,
             69.42
           ],
-          "editingSuitability": 0.9,
-          "description": "Massive burst of black flames (Amaterasu) erupting over water",
-          "actionClass": "energy_burst",
-          "emotionClass": "intense",
-          "motifGroup": "amaterasu"
+          "editingSuitability": 0.893
         },
         {
           "shotId": "asset_f19be07400_s59",
@@ -11444,7 +11343,7 @@
           "chapter": "late",
           "brightnessLift": 0,
           "usable": true,
-          "analyzedAt": "2026-12-29T08:03:56.660Z",
+          "analyzedAt": "2026-12-29T14:07:10.399Z",
           "dhash": "0f1b1f1555531206",
           "headDhash": "0f1b1f1555531206",
           "tailDhash": "071f1f9797931321",
@@ -11531,7 +11430,7 @@
           "chapter": "late",
           "brightnessLift": 0,
           "usable": true,
-          "analyzedAt": "2026-12-29T08:03:56.660Z",
+          "analyzedAt": "2026-12-29T14:07:10.399Z",
           "dhash": "071f1f9797931321",
           "headDhash": "071f1f9797931321",
           "tailDhash": "07468e9e57c3e189",
@@ -11618,7 +11517,7 @@
           "chapter": "late",
           "brightnessLift": 0,
           "usable": true,
-          "analyzedAt": "2026-12-29T08:03:56.660Z",
+          "analyzedAt": "2026-12-29T14:07:10.399Z",
           "dhash": "07468e9e57c3e189",
           "headDhash": "07468e9e57c3e189",
           "tailDhash": "6527cfdd5494959d",
@@ -11660,9 +11559,9 @@
     "asset_b1af8ac179": {
       "mediaId": "asset_b1af8ac179",
       "mediaName": "Itachi Uchiha Naruto Shippuden",
-      "mtimeMs": 1798523280257.2449,
+      "mtimeMs": 1798541087366.7395,
       "duration": 48.24,
-      "updatedAt": "2026-12-29T08:03:57.900Z",
+      "updatedAt": "2026-12-29T14:07:11.657Z",
       "scenes": [
         {
           "shotId": "asset_b1af8ac179_s01",
@@ -11715,7 +11614,7 @@
           "chapter": "early",
           "brightnessLift": 0.13,
           "usable": false,
-          "analyzedAt": "2026-12-29T08:03:57.900Z",
+          "analyzedAt": "2026-12-29T14:07:11.657Z",
           "dhash": "d131303c7078711c",
           "headDhash": "b4f1f1f1f0d2b87c",
           "tailDhash": "d031301c3878781c",
@@ -11781,13 +11680,12 @@
           "actionPeakOffset": 0.9,
           "actionIntensity": 0.347,
           "shotType": "action",
-          "faceVisible": true,
-          "composition": "medium close-up",
-          "expressionHint": "serious",
+          "faceVisible": false,
+          "composition": "dynamic_motion",
+          "expressionHint": "intense_action",
           "characterTags": [
             "itachi",
-            "uchiha",
-            "itachi uchiha"
+            "uchiha"
           ],
           "tags": [
             "action",
@@ -11798,16 +11696,14 @@
             "moderate_motion",
             "itachi",
             "uchiha",
-            "medium",
-            "combat",
-            "kunai"
+            "medium"
           ],
-          "tagSource": "gemini_multimodal",
+          "tagSource": "pixel_heuristic",
           "qualityScore": 0.34,
           "chapter": "early",
           "brightnessLift": 0.1,
           "usable": true,
-          "analyzedAt": "2026-12-29T08:03:57.900Z",
+          "analyzedAt": "2026-12-29T14:07:11.657Z",
           "dhash": "e3f3e3e3c3dbfb3f",
           "headDhash": "d031301c3878781c",
           "tailDhash": "7c32303931b99a4e",
@@ -11842,11 +11738,7 @@
             4.93,
             5.09
           ],
-          "editingSuitability": 0.8,
-          "description": "Itachi blocking an attack with a kunai surrounded by blue chakra aura",
-          "actionClass": "combat",
-          "emotionClass": "intense",
-          "motifGroup": "combat"
+          "editingSuitability": 0.448
         },
         {
           "shotId": "asset_b1af8ac179_s03",
@@ -11877,13 +11769,12 @@
           "actionPeakOffset": 0.92,
           "actionIntensity": 0.558,
           "shotType": "action",
-          "faceVisible": true,
-          "composition": "medium shot",
-          "expressionHint": "focused",
+          "faceVisible": false,
+          "composition": "dynamic_motion",
+          "expressionHint": "intense_action",
           "characterTags": [
             "itachi",
-            "uchiha",
-            "itachi uchiha"
+            "uchiha"
           ],
           "tags": [
             "action",
@@ -11894,16 +11785,14 @@
             "high_action",
             "itachi",
             "uchiha",
-            "medium",
-            "combat",
-            "sword"
+            "medium"
           ],
-          "tagSource": "gemini_multimodal",
+          "tagSource": "pixel_heuristic",
           "qualityScore": 0.614,
           "chapter": "early",
           "brightnessLift": 0.05,
           "usable": true,
-          "analyzedAt": "2026-12-29T08:03:57.900Z",
+          "analyzedAt": "2026-12-29T14:07:11.657Z",
           "dhash": "b3ee6ef8dad8f8f9",
           "headDhash": "7c32303931b99a4e",
           "tailDhash": "b3ee6ef8dad8f8f9",
@@ -11938,11 +11827,7 @@
             6.2,
             6.29
           ],
-          "editingSuitability": 0.7,
-          "description": "Itachi swinging a blade in a dark indoor environment",
-          "actionClass": "combat",
-          "emotionClass": "intense",
-          "motifGroup": "combat"
+          "editingSuitability": 0.66
         },
         {
           "shotId": "asset_b1af8ac179_s04",
@@ -11996,7 +11881,7 @@
           "chapter": "early",
           "brightnessLift": 0.07,
           "usable": true,
-          "analyzedAt": "2026-12-29T08:03:57.900Z",
+          "analyzedAt": "2026-12-29T14:07:11.657Z",
           "dhash": "b68c64546ada96b8",
           "headDhash": "b3ee6ef8dad8f8f9",
           "tailDhash": "0612c5850b0f1f0f",
@@ -12061,14 +11946,13 @@
           },
           "actionPeakOffset": 0.2,
           "actionIntensity": 0.441,
-          "shotType": "closeup",
-          "faceVisible": true,
-          "composition": "close up",
-          "expressionHint": "calm",
+          "shotType": "action",
+          "faceVisible": false,
+          "composition": "dynamic_motion",
+          "expressionHint": "intense_action",
           "characterTags": [
             "itachi",
-            "uchiha",
-            "itachi uchiha"
+            "uchiha"
           ],
           "tags": [
             "action",
@@ -12079,16 +11963,14 @@
             "moderate_motion",
             "itachi",
             "uchiha",
-            "medium",
-            "closeup",
-            "parry"
+            "medium"
           ],
-          "tagSource": "gemini_multimodal",
+          "tagSource": "pixel_heuristic",
           "qualityScore": 0.419,
           "chapter": "early",
           "brightnessLift": 0.08,
           "usable": true,
-          "analyzedAt": "2026-12-29T08:03:57.900Z",
+          "analyzedAt": "2026-12-29T14:07:11.657Z",
           "dhash": "aaeaedecf9e2ce86",
           "headDhash": "0612c5850b0f1f0f",
           "tailDhash": "a0d0c0a080e0f2c8",
@@ -12123,11 +12005,7 @@
             9.24,
             10.11
           ],
-          "editingSuitability": 0.8,
-          "description": "Close up of Itachi parrying an opponent's fist with his arm guard",
-          "actionClass": "combat",
-          "emotionClass": "tense",
-          "motifGroup": "combat"
+          "editingSuitability": 0.518
         },
         {
           "shotId": "asset_b1af8ac179_s06",
@@ -12181,7 +12059,7 @@
           "chapter": "early",
           "brightnessLift": 0.09,
           "usable": true,
-          "analyzedAt": "2026-12-29T08:03:57.900Z",
+          "analyzedAt": "2026-12-29T14:07:11.657Z",
           "dhash": "e070707cfcdccc88",
           "headDhash": "a0d0c0a080e0f2c8",
           "tailDhash": "e070707cfcdccc88",
@@ -12246,9 +12124,9 @@
           },
           "actionPeakOffset": 0.08,
           "actionIntensity": 0.53,
-          "shotType": "closeup",
+          "shotType": "action",
           "faceVisible": false,
-          "composition": "extreme closeup",
+          "composition": "dynamic_motion",
           "expressionHint": "intense_action",
           "characterTags": [
             "itachi",
@@ -12263,17 +12141,14 @@
             "moderate_motion",
             "itachi",
             "uchiha",
-            "medium",
-            "closeup",
-            "hands",
-            "sword"
+            "medium"
           ],
-          "tagSource": "gemini_multimodal",
+          "tagSource": "pixel_heuristic",
           "qualityScore": 0.433,
           "chapter": "early",
           "brightnessLift": 0.07,
           "usable": true,
-          "analyzedAt": "2026-12-29T08:03:57.900Z",
+          "analyzedAt": "2026-12-29T14:07:11.657Z",
           "dhash": "e070707cfcdccc88",
           "headDhash": "e070707cfcdccc88",
           "tailDhash": "d8d8d898385888b8",
@@ -12308,11 +12183,7 @@
             13.31,
             14.19
           ],
-          "editingSuitability": 0.6,
-          "description": "Close-up of hands gripping a sword hilt",
-          "actionClass": "combat",
-          "emotionClass": "tense",
-          "motifGroup": "hands"
+          "editingSuitability": 0.551
         },
         {
           "shotId": "asset_b1af8ac179_s08",
@@ -12366,7 +12237,7 @@
           "chapter": "early",
           "brightnessLift": 0.09,
           "usable": true,
-          "analyzedAt": "2026-12-29T08:03:57.900Z",
+          "analyzedAt": "2026-12-29T14:07:11.657Z",
           "dhash": "d8d8d898385888b8",
           "headDhash": "d8d8d898385888b8",
           "tailDhash": "3263532f03339ec2",
@@ -12455,7 +12326,7 @@
           "chapter": "mid",
           "brightnessLift": 0.11,
           "usable": false,
-          "analyzedAt": "2026-12-29T08:03:57.900Z",
+          "analyzedAt": "2026-12-29T14:07:11.657Z",
           "dhash": "3263532f03339ec2",
           "headDhash": "3263532f03339ec2",
           "tailDhash": "04040602110f3dfe",
@@ -12520,14 +12391,13 @@
           },
           "actionPeakOffset": 0.92,
           "actionIntensity": 0.389,
-          "shotType": "medium",
+          "shotType": "action",
           "faceVisible": false,
-          "composition": "medium shot",
+          "composition": "dynamic_motion",
           "expressionHint": "intense_action",
           "characterTags": [
             "itachi",
-            "uchiha",
-            "itachi uchiha"
+            "uchiha"
           ],
           "tags": [
             "action",
@@ -12538,16 +12408,14 @@
             "moderate_motion",
             "itachi",
             "uchiha",
-            "medium",
-            "ground",
-            "hand"
+            "medium"
           ],
-          "tagSource": "gemini_multimodal",
+          "tagSource": "pixel_heuristic",
           "qualityScore": 0.404,
           "chapter": "mid",
           "brightnessLift": 0.07,
           "usable": true,
-          "analyzedAt": "2026-12-29T08:03:57.900Z",
+          "analyzedAt": "2026-12-29T14:07:11.657Z",
           "dhash": "7068f0f0e2e2e2e0",
           "headDhash": "04040602110f3dfe",
           "tailDhash": "7068f0f0e2e2e2e0",
@@ -12582,11 +12450,7 @@
             19.66,
             19.95
           ],
-          "editingSuitability": 0.5,
-          "description": "Itachi's hand with bandages touching the ground",
-          "actionClass": "combat",
-          "emotionClass": "tense",
-          "motifGroup": "hands"
+          "editingSuitability": 0.495
         },
         {
           "shotId": "asset_b1af8ac179_s11",
@@ -12616,9 +12480,9 @@
           },
           "actionPeakOffset": 0.08,
           "actionIntensity": 0.843,
-          "shotType": "closeup",
+          "shotType": "action",
           "faceVisible": false,
-          "composition": "close up",
+          "composition": "dynamic_motion",
           "expressionHint": "intense_action",
           "characterTags": [
             "itachi",
@@ -12635,17 +12499,14 @@
             "cool_tone",
             "itachi",
             "uchiha",
-            "medium",
-            "lightning",
-            "energy_burst",
-            "chidori"
+            "medium"
           ],
-          "tagSource": "gemini_multimodal",
+          "tagSource": "pixel_heuristic",
           "qualityScore": 0.692,
           "chapter": "mid",
           "brightnessLift": 0,
           "usable": true,
-          "analyzedAt": "2026-12-29T08:03:57.900Z",
+          "analyzedAt": "2026-12-29T14:07:11.657Z",
           "dhash": "7068f0f0e2e2e2e0",
           "headDhash": "7068f0f0e2e2e2e0",
           "tailDhash": "9696743c2dced2f3",
@@ -12680,11 +12541,7 @@
             20.36,
             20.88
           ],
-          "editingSuitability": 0.9,
-          "description": "Powerful burst of blue lightning energy on impact",
-          "actionClass": "energy_burst",
-          "emotionClass": "intense",
-          "motifGroup": "lightning"
+          "editingSuitability": 0.784
         },
         {
           "shotId": "asset_b1af8ac179_s12",
@@ -12740,7 +12597,7 @@
           "chapter": "mid",
           "brightnessLift": 0,
           "usable": true,
-          "analyzedAt": "2026-12-29T08:03:57.900Z",
+          "analyzedAt": "2026-12-29T14:07:11.657Z",
           "dhash": "9696743c2dced2f3",
           "headDhash": "9696743c2dced2f3",
           "tailDhash": "8f8f8a9abafcffdf",
@@ -12831,7 +12688,7 @@
           "chapter": "mid",
           "brightnessLift": 0.07,
           "usable": true,
-          "analyzedAt": "2026-12-29T08:03:57.900Z",
+          "analyzedAt": "2026-12-29T14:07:11.657Z",
           "dhash": "8f8f8a9abafcffdf",
           "headDhash": "8f8f8a9abafcffdf",
           "tailDhash": "f5f7fef9dabe7ffe",
@@ -12921,7 +12778,7 @@
           "chapter": "mid",
           "brightnessLift": 0.12,
           "usable": false,
-          "analyzedAt": "2026-12-29T08:03:57.900Z",
+          "analyzedAt": "2026-12-29T14:07:11.657Z",
           "dhash": "f5f7fef9dabe7ffe",
           "headDhash": "f5f7fef9dabe7ffe",
           "tailDhash": "30317babeaf6e5ec",
@@ -13011,7 +12868,7 @@
           "chapter": "mid",
           "brightnessLift": 0.11,
           "usable": false,
-          "analyzedAt": "2026-12-29T08:03:57.900Z",
+          "analyzedAt": "2026-12-29T14:07:11.657Z",
           "dhash": "d4e0f070b0309898",
           "headDhash": "30317babeaf6e5ec",
           "tailDhash": "a4a4d6c4ae3828dd",
@@ -13076,14 +12933,13 @@
           },
           "actionPeakOffset": 0.1,
           "actionIntensity": 0.25,
-          "shotType": "medium",
+          "shotType": "reaction",
           "faceVisible": true,
-          "composition": "medium shot",
-          "expressionHint": "serious",
+          "composition": "subject_centered",
+          "expressionHint": "calm_reflective",
           "characterTags": [
             "itachi",
-            "uchiha",
-            "itachi uchiha"
+            "uchiha"
           ],
           "tags": [
             "reaction",
@@ -13096,16 +12952,14 @@
             "face_hint",
             "itachi",
             "uchiha",
-            "closeup",
-            "ring",
-            "pointing"
+            "closeup"
           ],
-          "tagSource": "gemini_multimodal",
+          "tagSource": "pixel_heuristic",
           "qualityScore": 0.454,
           "chapter": "mid",
           "brightnessLift": 0.07,
           "usable": true,
-          "analyzedAt": "2026-12-29T08:03:57.900Z",
+          "analyzedAt": "2026-12-29T14:07:11.657Z",
           "dhash": "d5f4f4f4d4793bfb",
           "headDhash": "a4a4d6c4ae3828dd",
           "tailDhash": "703070f0f1f8f0f8",
@@ -13140,11 +12994,7 @@
             29.99,
             31.64
           ],
-          "editingSuitability": 0.7,
-          "description": "Itachi pointing forward with his Akatsuki ring visible",
-          "actionClass": "dialogue",
-          "emotionClass": "mysterious",
-          "motifGroup": "itachi_stance"
+          "editingSuitability": 0.484
         },
         {
           "shotId": "asset_b1af8ac179_s17",
@@ -13197,7 +13047,7 @@
           "chapter": "late",
           "brightnessLift": 0.11,
           "usable": false,
-          "analyzedAt": "2026-12-29T08:03:57.900Z",
+          "analyzedAt": "2026-12-29T14:07:11.657Z",
           "dhash": "703070f0f1f8f0f8",
           "headDhash": "703070f0f1f8f0f8",
           "tailDhash": "cce4a6a41474e4dc",
@@ -13285,7 +13135,7 @@
           "chapter": "late",
           "brightnessLift": 0.09,
           "usable": true,
-          "analyzedAt": "2026-12-29T08:03:57.900Z",
+          "analyzedAt": "2026-12-29T14:07:11.657Z",
           "dhash": "723b585cfdf9f8f8",
           "headDhash": "cce4a6a41474e4dc",
           "tailDhash": "723b585cfdf9f8f8",
@@ -13350,14 +13200,13 @@
           },
           "actionPeakOffset": 0.08,
           "actionIntensity": 0.337,
-          "shotType": "closeup",
+          "shotType": "reaction",
           "faceVisible": true,
-          "composition": "extreme closeup",
-          "expressionHint": "intense",
+          "composition": "subject_centered",
+          "expressionHint": "calm_reflective",
           "characterTags": [
             "itachi",
-            "uchiha",
-            "itachi uchiha"
+            "uchiha"
           ],
           "tags": [
             "reaction",
@@ -13370,16 +13219,14 @@
             "face_hint",
             "itachi",
             "uchiha",
-            "closeup",
-            "sharingan",
-            "eyes"
+            "closeup"
           ],
-          "tagSource": "gemini_multimodal",
+          "tagSource": "pixel_heuristic",
           "qualityScore": 0.639,
           "chapter": "late",
           "brightnessLift": 0,
           "usable": true,
-          "analyzedAt": "2026-12-29T08:03:57.900Z",
+          "analyzedAt": "2026-12-29T14:07:11.657Z",
           "dhash": "723b585cfdf9f8f8",
           "headDhash": "723b585cfdf9f8f8",
           "tailDhash": "80f4705454549693",
@@ -13414,11 +13261,7 @@
             37.24,
             39.69
           ],
-          "editingSuitability": 0.95,
-          "description": "Extreme close-up on Itachi's Sharingan eyes",
-          "actionClass": "eye_closeup",
-          "emotionClass": "intense",
-          "motifGroup": "sharingan"
+          "editingSuitability": 0.612
         },
         {
           "shotId": "asset_b1af8ac179_s20",
@@ -13471,7 +13314,7 @@
           "chapter": "late",
           "brightnessLift": 0.11,
           "usable": false,
-          "analyzedAt": "2026-12-29T08:03:57.900Z",
+          "analyzedAt": "2026-12-29T14:07:11.657Z",
           "dhash": "80f4705454549693",
           "headDhash": "80f4705454549693",
           "tailDhash": "84d0d890b4b63a96",
@@ -13559,7 +13402,7 @@
           "chapter": "late",
           "brightnessLift": 0.13,
           "usable": false,
-          "analyzedAt": "2026-12-29T08:03:57.900Z",
+          "analyzedAt": "2026-12-29T14:07:11.657Z",
           "dhash": "6295c8ecc4d27af9",
           "headDhash": "84d0d890b4b63a96",
           "tailDhash": "22d6c8ece4d2faf9",
@@ -13647,7 +13490,7 @@
           "chapter": "late",
           "brightnessLift": 0.12,
           "usable": false,
-          "analyzedAt": "2026-12-29T08:03:57.900Z",
+          "analyzedAt": "2026-12-29T14:07:11.657Z",
           "dhash": "229588aca4fafaf9",
           "headDhash": "22d6c8ece4d2faf9",
           "tailDhash": "22d5c8ccc4d2faf9",

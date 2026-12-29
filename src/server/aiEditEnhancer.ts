@@ -19,6 +19,7 @@ import {
 } from '../utils/transitionKeyframes';
 import { specToStructuredBlueprint } from '../utils/transitionBlueprint';
 import { buildEchoSerifKeyframes, buildKeyframesForStyle, mapToCanonicalStyle } from './captionEngine';
+import { resolveCharacterColorProfile } from './creativeDirection';
 import { computeNegativeSpacePosition } from './creativeQuality';
 
 const STOP_WORDS = new Set([
@@ -85,22 +86,23 @@ export function extractSubjectNamesFromMedia(
   return { heroWord, subjects, subjectByMediaId };
 }
 
-/** Picks an accent color hex & text tone tailored to the edit theme/subjects. */
+/** Picks a character-aware accent color hex & text tone tailored to the edit theme/subjects. */
 export function pickThemeAccent(
   brief: string,
   subjects: string[] = []
-): { hex: string; tone: TextTone } {
+): { hex: string; tone: TextTone; palette: 'itachi' | 'sasuke' | 'madara' | 'neutral' } {
   const corpus = `${brief} ${subjects.join(' ')}`.toLowerCase();
-  if (/uchiha|itachi|sasuke|sharingan|akatsuki|crimson|blood|fire|rage|demon|sukuna|red|dark/.test(corpus)) {
-    return { hex: '#EF4444', tone: 'crimson' };
+  const profile = resolveCharacterColorProfile(corpus);
+  if (profile.palette !== 'neutral') {
+    return { hex: profile.accentHex, tone: profile.tone, palette: profile.palette };
   }
   if (/cyber|edgerunner|neon|gojo|blue|ice|lightning|electric|thunder|cyan|water|storm/.test(corpus)) {
-    return { hex: '#22D3EE', tone: 'cyan' };
+    return { hex: '#22D3EE', tone: 'cyan', palette: 'neutral' };
   }
   if (/gold|sun|light|yellow|king|crown|super|naruto|amber|god|divine|legend/.test(corpus)) {
-    return { hex: '#F59E0B', tone: 'gold' };
+    return { hex: '#F59E0B', tone: 'gold', palette: 'neutral' };
   }
-  return { hex: '#EF4444', tone: 'crimson' };
+  return { hex: '#EF4444', tone: 'crimson', palette: 'neutral' };
 }
 
 function buildEnhancedNodesForClip(
@@ -435,9 +437,12 @@ export function ensureReadableRelevantTexts(
     avatarUrl?: string;
     sceneById?: Map<string, SceneRecord>;
     maxBodyOverlays?: number;
+    styleId?: import('../types').EditingStyleId;
   }
 ): TextOverlay[] {
   const fps = opts.fps === 60 ? 60 : 30;
+  const isExpressive =
+    opts.styleId === 'aggressive_character_showcase' || opts.styleId === 'character_showcase';
   const { heroWord, subjects, subjectByMediaId } = extractSubjectNamesFromMedia(opts.videos, opts.brief);
   const accent = pickThemeAccent(opts.brief, subjects);
   const totalFrames = Math.max(30, Math.round((timings[timings.length - 1]?.end || 20) * fps));
@@ -445,7 +450,7 @@ export function ensureReadableRelevantTexts(
   const outroEntry = timings[timings.length - 1];
   const outroClipIdx = outroEntry?.clip.blackCard && outroEntry.clip.phase === 'outro' ? outroEntry.index : -1;
 
-  // 1) Normalize every existing text so it stays readable (never clipped to 6 frames!)
+  // 1) Normalize every existing text while PRESERVING intentional kinetic/behind-subject properties!
   const normalized: TextOverlay[] = existingTexts
     .filter((ov) => ov.text?.trim())
     .map((ov) => {
@@ -463,40 +468,59 @@ export function ensureReadableRelevantTexts(
         const eF = Math.min(maxEndLimit, Math.max(sF + 4, Math.round(ov.endFrame)));
         return {
           ...ov,
-          positionX: 0.5,
-          positionY: 0.5,
+          positionX: ov.positionX ?? 0.5,
+          positionY: ov.positionY ?? 0.5,
           echoBack: ov.echoBack ?? true,
-          chromatic: Boolean(ov.echoBack ?? true),
+          chromatic: ov.chromatic ?? Boolean(ov.echoBack ?? true),
           startFrame: sF,
           endFrame: eF,
           keyframes: Array.isArray(ov.keyframes) && ov.keyframes.length >= 2 ? ov.keyframes : buildEchoSerifKeyframes(fps),
         };
       }
 
-      const rawStart = owner.settledFrame;
-      // Minimum readable window: 0.75s (22f @30fps), allowed to gently carry past short rapid cuts
-      const minReadableFrames = Math.round(0.75 * fps);
+      const rawStart = typeof ov.startFrame === 'number' ? Math.max(0, Math.round(ov.startFrame)) : owner.settledFrame;
+      // Minimum readable window: 0.55s for expressive rapid kinetic accents, 0.75s default
+      const minReadableFrames = Math.round((isExpressive ? 0.55 : 0.75) * fps);
       const maxEndLimit = outroClipIdx >= 0 ? Math.max(rawStart + 10, timings[outroClipIdx].startFrame - 2) : totalFrames - 2;
-      const desiredEnd = Math.max(rawStart + minReadableFrames, owner.endFrame - 1);
+      const desiredEnd = typeof ov.endFrame === 'number'
+        ? Math.max(rawStart + minReadableFrames, Math.round(ov.endFrame))
+        : Math.max(rawStart + minReadableFrames, owner.endFrame - 1);
       const endFrame = Math.min(maxEndLimit, desiredEnd);
       const startFrame = Math.max(0, Math.min(rawStart, endFrame - 8));
       const sc = owner.clip.shotId && opts.sceneById ? opts.sceneById.get(owner.clip.shotId) : undefined;
+      const isIntentionalBackdrop =
+        ov.behindSubject === true || ov.style === 'bg_giant_name' || ov.kineticLayout === 'frame_bleed';
       const isHeroRole = ov.style === 'character_title' || ov.style === 'hero_title';
       const isClimaxRole = ov.style === 'chrome_impact' || ov.style === 'impact';
+      const hasExplicitPos = typeof ov.positionX === 'number' && typeof ov.positionY === 'number';
       const safePos =
-        owner.clip.blackCard || !sc
-          ? { x: ov.positionX ?? 0.5, y: ov.positionY ?? 0.78 }
-          : computeNegativeSpacePosition(sc, isHeroRole ? 'title' : isClimaxRole ? 'climax' : ov.style === 'bg_giant_name' ? 'character' : 'lyric', owner.index);
+        owner.clip.blackCard || !sc || isIntentionalBackdrop || hasExplicitPos
+          ? { x: ov.positionX ?? 0.5, y: ov.positionY ?? (isIntentionalBackdrop ? 0.5 : 0.78) }
+          : computeNegativeSpacePosition(sc, isHeroRole ? 'title' : isClimaxRole ? 'climax' : 'lyric', owner.index);
       return {
         ...ov,
         positionX: owner.clip.blackCard ? 0.5 : safePos.x,
         positionY: owner.clip.blackCard ? 0.5 : safePos.y,
-        chromatic: isClimaxRole || ov.style === 'impact',
+        behindSubject: ov.behindSubject ?? (ov.style === 'bg_giant_name' ? true : undefined),
+        fontSizeScale: ov.fontSizeScale,
+        blendMode: ov.blendMode,
+        echoBack: ov.echoBack,
+        tiltDeg: ov.tiltDeg,
+        customColor: ov.customColor,
+        opacity: ov.opacity,
+        kineticLayout: ov.kineticLayout,
+        scaleEnd: ov.scaleEnd,
+        trackingEnd: ov.trackingEnd,
+        maskReveal: ov.maskReveal,
+        outlineEcho: ov.outlineEcho,
+        chromatic: ov.chromatic ?? (isClimaxRole || ov.style === 'impact' || ov.kineticLayout === 'split_letters'),
         letterSpacing: ov.letterSpacing ?? (isHeroRole ? 3 : isClimaxRole ? 2 : 1),
-        delayIn: Number(Math.max(0.06, (startFrame - owner.startFrame) / fps).toFixed(2)),
+        delayIn: Number(Math.max(0.04, (startFrame - owner.startFrame) / fps).toFixed(2)),
         startFrame,
         endFrame,
-        keyframes: buildKeyframesForStyle(mapToCanonicalStyle(ov.style), fps),
+        keyframes: Array.isArray(ov.keyframes) && ov.keyframes.length >= 2
+          ? ov.keyframes
+          : buildKeyframesForStyle(mapToCanonicalStyle(ov.style), fps),
       };
     });
 
@@ -511,9 +535,10 @@ export function ensureReadableRelevantTexts(
       .split(/\s+/)
       .filter((w) => w.length >= 2);
 
-  const isDuplicateText = (candidate: string): boolean => {
+  const isDuplicateText = (candidate: string, allowSameTextForLayer = false): boolean => {
     const low = candidate.trim().toLowerCase();
     if (!low) return true;
+    if (allowSameTextForLayer) return false;
     if (existingTextLower.has(low)) return true;
     const cw = new Set(wordsOf(candidate));
     if (cw.size === 0) return false;
@@ -523,35 +548,62 @@ export function ensureReadableRelevantTexts(
       if (pw.length === 0) continue;
       let shared = 0;
       for (const w of pw) if (cw.has(w)) shared++;
-      if (shared / Math.min(cw.size, pw.length) >= 0.6) return true;
+      if (shared / Math.min(cw.size, pw.length) >= 0.65) return true;
     }
     return false;
   };
 
-  const overlapsExistingWindow = (sF: number, eF: number): boolean =>
-    normalized.some(
+  // Allow up to 3 coordinated layers on the same clip ONLY when pairing a behind-subject backdrop with a crisp foreground element!
+  const canLayerOnClip = (sF: number, eF: number, clipIndex: number, isBackdrop: boolean): boolean => {
+    const overlapping = normalized.filter(
       (o) =>
         o.style !== 'outro_card' &&
         typeof o.startFrame === 'number' &&
         typeof o.endFrame === 'number' &&
         Math.max(sF, o.startFrame) < Math.min(eF, o.endFrame) - 3
     );
+    if (overlapping.length === 0) return true;
+    const sameClipLayers = normalized.filter((o) => o.clipIndex === clipIndex && o.style !== 'outro_card');
+    if (sameClipLayers.length >= 3) return false;
+    if (isBackdrop) {
+      return !overlapping.some((o) => o.behindSubject === true || o.style === 'bg_giant_name');
+    }
+    return overlapping.every((o) => o.behindSubject === true || o.style === 'bg_giant_name');
+  };
 
   const addOverlay = (
     timing: ClipTiming,
     text: string,
     style: TextOverlay['style'],
     tone: TextTone,
-    optsOv?: { subtext?: string; x?: number; y?: number; minSec?: number }
+    optsOv?: {
+      subtext?: string;
+      x?: number;
+      y?: number;
+      minSec?: number;
+      behindSubject?: boolean;
+      fontSizeScale?: number;
+      letterSpacing?: number;
+      blendMode?: TextOverlay['blendMode'];
+      tiltDeg?: number;
+      opacity?: number;
+      customColor?: string;
+      kineticLayout?: TextOverlay['kineticLayout'];
+      scaleEnd?: number;
+      maskReveal?: TextOverlay['maskReveal'];
+      outlineEcho?: boolean;
+      allowSameTextForLayer?: boolean;
+    }
   ) => {
     const clean = text.trim();
-    if (!clean || isDuplicateText(clean)) return;
+    if (!clean || isDuplicateText(clean, optsOv?.allowSameTextForLayer)) return;
 
-    const maxEndLimit = outroClipIdx >= 0 ? Math.max(timing.settledFrame + 10, timings[outroClipIdx].startFrame - 2) : totalFrames - 2;
-    const minFrames = Math.round((optsOv?.minSec ?? 0.9) * fps);
-    const startFrame = Math.max(0, Math.min(timing.settledFrame, maxEndLimit - 8));
+    const isBackdrop = Boolean(optsOv?.behindSubject || style === 'bg_giant_name');
+    const maxEndLimit = outroClipIdx >= 0 ? Math.max(timing.settledFrame + 8, timings[outroClipIdx].startFrame - 2) : totalFrames - 2;
+    const minFrames = Math.round((optsOv?.minSec ?? (isExpressive ? 0.65 : 0.9)) * fps);
+    const startFrame = Math.max(0, Math.min(timing.settledFrame, maxEndLimit - 6));
     const endFrame = Math.min(maxEndLimit, Math.max(startFrame + minFrames, timing.endFrame - 1));
-    if (overlapsExistingWindow(startFrame, endFrame)) return;
+    if (!canLayerOnClip(startFrame, endFrame, timing.index, isBackdrop)) return;
 
     existingTextLower.add(clean.toLowerCase());
     usedClipIndices.add(timing.index);
@@ -559,16 +611,25 @@ export function ensureReadableRelevantTexts(
     normalized.push({
       id: `ai_rel_${timing.index}_${crypto.randomBytes(2).toString('hex')}`,
       clipIndex: timing.index,
-      text: clean.slice(0, 40),
+      text: clean.slice(0, 44),
       subtext: optsOv?.subtext,
       style,
-      anim: style === 'bg_giant_name' ? 'fade' : 'pop',
+      anim: isBackdrop ? 'fade' : 'pop',
       tone,
-      blendMode: style === 'scene_ink' ? 'multiply' : style === 'outro_card' ? 'normal' : 'screen',
+      blendMode: optsOv?.blendMode ?? (style === 'scene_ink' ? 'multiply' : style === 'outro_card' ? 'normal' : 'screen'),
       chromatic: style !== 'outro_card',
-      tiltDeg: style === 'scene_ink' ? -4 : 0,
+      tiltDeg: optsOv?.tiltDeg ?? (style === 'scene_ink' ? -4 : 0),
+      fontSizeScale: optsOv?.fontSizeScale,
+      letterSpacing: optsOv?.letterSpacing,
+      opacity: optsOv?.opacity,
+      customColor: optsOv?.customColor,
+      kineticLayout: optsOv?.kineticLayout,
+      scaleEnd: optsOv?.scaleEnd,
+      maskReveal: optsOv?.maskReveal,
+      outlineEcho: optsOv?.outlineEcho,
+      behindSubject: isBackdrop ? true : undefined,
       positionX: optsOv?.x ?? (style === 'scene_ink' ? 0.28 : 0.5),
-      positionY: optsOv?.y ?? (style === 'character_title' || style === 'bg_giant_name' ? 0.5 : style === 'thin_glow' ? 0.76 : 0.72),
+      positionY: optsOv?.y ?? (style === 'character_title' || isBackdrop ? 0.5 : style === 'thin_glow' ? 0.76 : 0.72),
       delayIn: Number(Math.max(0.04, (startFrame - timing.startFrame) / fps).toFixed(2)),
       tailPad: 0.03,
       startFrame,
@@ -577,26 +638,63 @@ export function ensureReadableRelevantTexts(
     });
   };
 
-  const maxBodyOverlays = opts.maxBodyOverlays ?? Math.max(3, Math.min(5, Math.round((timings[timings.length - 1]?.end || 22) / 5.2)));
+  const maxBodyOverlays =
+    opts.maxBodyOverlays ??
+    (opts.styleId === 'aggressive_character_showcase'
+      ? Math.max(8, Math.min(12, Math.round((timings[timings.length - 1]?.end || 24) / 2.6)))
+      : Math.max(3, Math.min(6, Math.round((timings[timings.length - 1]?.end || 22) / 4.4))));
   const sceneFor = (t: ClipTiming) => (t.clip.shotId && opts.sceneById ? opts.sceneById.get(t.clip.shotId) : undefined);
 
-  // 2) Ensure opening/hero brief title exists in negative space (never hiding faces!)
+  // 2) Ensure opening/hero brief title uses bold editorial motion design (giant cropped word + clean kicker)
+  const cleanHeroWord = heroWord
+    .replace(/\b(CHARACTER|SHOWCASE|EDIT|AMV|VIDEO|MONTAGE|TRAILER)\b/gi, '')
+    .trim()
+    .split(/\s+/)[0] || heroWord.split(/\s+/)[0] || heroWord;
   const openingTiming = timings.find((t) => !t.clip.blackCard && t.index >= 0 && t.index <= 2);
-  if (openingTiming && !existingTextLower.has(heroWord.toLowerCase())) {
-    const pos = computeNegativeSpacePosition(sceneFor(openingTiming), 'title', 0);
-    addOverlay(openingTiming, heroWord, 'character_title', 'white', {
-      subtext: subjects.length > 1 ? subjects.slice(0, 2).join(' · ') : 'ACT I',
-      x: pos.x,
-      y: pos.y,
-      minSec: 1.15,
-    });
+  if (openingTiming && !existingTextLower.has(cleanHeroWord.toLowerCase())) {
+    if (isExpressive) {
+      addOverlay(openingTiming, cleanHeroWord, 'bg_giant_name', accent.tone, {
+        x: 0.5,
+        y: 0.48,
+        minSec: 0.85,
+        behindSubject: true,
+        fontSizeScale: 1.48,
+        letterSpacing: 8,
+        blendMode: 'screen',
+        opacity: 0.88,
+        customColor: accent.hex,
+        kineticLayout: 'frame_bleed',
+        maskReveal: 'center_split',
+        outlineEcho: true,
+        scaleEnd: 1.08,
+        allowSameTextForLayer: true,
+      });
+      addOverlay(openingTiming, subjects.length > 1 ? subjects.slice(0, 2).join(' × ') : 'ACT I', 'thin_glow', 'white', {
+        x: 0.28,
+        y: 0.8,
+        minSec: 0.72,
+        fontSizeScale: 0.52,
+        letterSpacing: 12,
+        blendMode: 'screen',
+        opacity: 0.94,
+        maskReveal: 'rise',
+        allowSameTextForLayer: true,
+      });
+    } else {
+      const pos = computeNegativeSpacePosition(sceneFor(openingTiming), 'title', 0);
+      addOverlay(openingTiming, cleanHeroWord, 'character_title', 'white', {
+        subtext: subjects.length > 1 ? subjects.slice(0, 2).join(' · ') : 'ACT I',
+        x: pos.x,
+        y: pos.y,
+        minSec: 1.15,
+      });
+    }
   }
 
-  // 3) Restrained character/subject accents (max 2 subjects so footage breathes!)
-  for (let sIdx = 0; sIdx < Math.min(2, subjects.length); sIdx++) {
-    if (normalized.filter((t) => t.style !== 'outro_card').length >= maxBodyOverlays - 1) break;
+  // 3) Expressive character/subject depth reveals (giant behind-subject frame-bleed word + contrasting foreground kicker!)
+  for (let sIdx = 0; sIdx < Math.min(isExpressive ? 3 : 2, subjects.length); sIdx++) {
+    if (normalized.filter((t) => t.style !== 'outro_card' && t.style !== 'echo_serif').length >= maxBodyOverlays - 1) break;
     const subj = subjects[sIdx];
-    if (existingTextLower.has(subj.toLowerCase())) continue;
     const targetTiming =
       timings.find(
         (t) =>
@@ -604,8 +702,9 @@ export function ensureReadableRelevantTexts(
           t.index > 0 &&
           t.index !== outroClipIdx &&
           !usedClipIndices.has(t.index) &&
+          !usedClipIndices.has(t.index - 1) && // preserve at least 1 breathing-room shot between typographic hero reveals!
           subjectByMediaId.get(t.clip.mediaId) === subj &&
-          t.index >= Math.floor(timings.length * (0.22 + sIdx * 0.28))
+          t.index >= Math.floor(timings.length * (0.14 + sIdx * 0.22))
       ) ||
       timings.find(
         (t) =>
@@ -617,12 +716,53 @@ export function ensureReadableRelevantTexts(
       );
 
     if (targetTiming) {
-      const pos = computeNegativeSpacePosition(sceneFor(targetTiming), 'character', sIdx);
-      addOverlay(targetTiming, subj, 'thin_glow', sIdx === 0 ? accent.tone : 'white', {
-        x: pos.x,
-        y: pos.y,
-        minSec: 0.95,
-      });
+      const charProfile = resolveCharacterColorProfile(subj);
+      if (isExpressive) {
+        // Coordinated Layer A: oversized frame-bleeding character name BEHIND isolated character matte (45–80% frame height)
+        addOverlay(targetTiming, subj, 'bg_giant_name', charProfile.palette !== 'neutral' ? charProfile.tone : accent.tone, {
+          x: 0.5,
+          y: sIdx % 2 === 0 ? 0.46 : 0.52,
+          minSec: 0.78,
+          behindSubject: true,
+          fontSizeScale: 1.52,
+          letterSpacing: 4,
+          blendMode: 'screen',
+          opacity: 0.9,
+          customColor: charProfile.palette !== 'neutral' ? charProfile.accentHex : accent.hex,
+          kineticLayout: 'frame_bleed',
+          maskReveal: sIdx % 2 === 0 ? 'wipe_right' : 'wipe_left',
+          outlineEcho: true,
+          scaleEnd: 1.1,
+          allowSameTextForLayer: true,
+        });
+        // Coordinated Layer B: contrasting crisp minimal kicker label anchored asymmetrically in dark lower edge
+        const kickerText = charProfile.palette === 'itachi'
+          ? 'MANGEKYOU'
+          : charProfile.palette === 'sasuke'
+            ? 'CHIDORI'
+            : charProfile.palette === 'madara'
+              ? 'GHOST OF UCHIHA'
+              : 'SHOWCASE';
+        addOverlay(targetTiming, kickerText, sIdx % 2 === 0 ? 'technique' : 'thin_glow', 'white', {
+          x: sIdx % 2 === 0 ? 0.22 : 0.78,
+          y: 0.8,
+          minSec: 0.7,
+          fontSizeScale: 0.58,
+          letterSpacing: 11,
+          blendMode: 'screen',
+          opacity: 0.95,
+          maskReveal: 'rise',
+          scaleEnd: 1.05,
+          allowSameTextForLayer: true,
+        });
+      } else if (!existingTextLower.has(subj.toLowerCase())) {
+        const pos = computeNegativeSpacePosition(sceneFor(targetTiming), 'character', sIdx);
+        addOverlay(targetTiming, subj, 'thin_glow', sIdx === 0 ? accent.tone : 'white', {
+          x: pos.x,
+          y: pos.y,
+          minSec: 0.95,
+        });
+      }
     }
   }
 
@@ -713,25 +853,82 @@ export function ensureReadableRelevantTexts(
     }
   }
 
-  // 5) Single climax impact accent placed in negative space on the climax peak
+  // 5) Climax impact kinetic split-lettering & optional staggered edge accent
   const climaxTiming = timings.find(
     (t) => !t.clip.blackCard && t.clip.phase === 'climax' && !usedClipIndices.has(t.index)
   );
-  if (climaxTiming && normalized.filter((t) => t.style !== 'outro_card').length < maxBodyOverlays) {
+  if (climaxTiming && normalized.filter((t) => t.style !== 'outro_card' && t.style !== 'echo_serif').length < maxBodyOverlays) {
     const corpus = `${opts.brief} ${subjects.join(' ')}`.toLowerCase();
-    const peakWord = /uchiha|itachi|sasuke|sharingan/.test(corpus)
-      ? 'MANGEKYOU'
+    const peakWord = /uchiha|itachi|sasuke|madara|sharingan/.test(corpus)
+      ? (isExpressive ? 'TSUKUYOMI' : 'MANGEKYOU')
       : /cyber|edgerunner|neon/.test(corpus)
         ? 'OVERDRIVE'
         : /gojo|jujutsu|sukuna/.test(corpus)
           ? 'DOMAIN'
           : 'UNLEASHED';
-    const pos = computeNegativeSpacePosition(sceneFor(climaxTiming), 'climax', 0);
-    addOverlay(climaxTiming, peakWord, 'chrome_impact', accent.tone === 'crimson' ? 'gold' : accent.tone, {
-      x: pos.x,
-      y: pos.y,
-      minSec: 0.95,
-    });
+    if (isExpressive) {
+      addOverlay(climaxTiming, peakWord, 'chrome_impact', accent.tone, {
+        x: 0.5,
+        y: 0.48,
+        minSec: 0.65,
+        behindSubject: true,
+        fontSizeScale: 1.34,
+        letterSpacing: 16,
+        tiltDeg: -3,
+        blendMode: 'screen',
+        opacity: 0.92,
+        customColor: accent.hex,
+        kineticLayout: 'split_letters',
+        maskReveal: 'center_split',
+        outlineEcho: true,
+        scaleEnd: 1.14,
+        allowSameTextForLayer: true,
+      });
+      addOverlay(climaxTiming, 'ACT III', 'thin_glow', 'white', {
+        x: 0.5,
+        y: 0.82,
+        minSec: 0.58,
+        fontSizeScale: 0.48,
+        letterSpacing: 16,
+        blendMode: 'screen',
+        opacity: 0.9,
+        maskReveal: 'rise',
+        allowSameTextForLayer: true,
+      });
+    } else {
+      const pos = computeNegativeSpacePosition(sceneFor(climaxTiming), 'climax', 0);
+      addOverlay(climaxTiming, peakWord, 'chrome_impact', accent.tone === 'crimson' ? 'gold' : accent.tone, {
+        x: pos.x,
+        y: pos.y,
+        minSec: 0.95,
+      });
+    }
+  }
+
+  // 5B) Extra staggered edge impact word for aggressive_character_showcase drop energy
+  if (opts.styleId === 'aggressive_character_showcase') {
+    const dropTiming = timings.find(
+      (t) => !t.clip.blackCard && t.clip.phase === 'drop' && !usedClipIndices.has(t.index)
+    );
+    if (dropTiming && normalized.filter((t) => t.style !== 'outro_card' && t.style !== 'echo_serif').length < maxBodyOverlays) {
+      const dropPhrase = /uchiha|itachi|sasuke|madara|sharingan/.test(`${opts.brief} ${subjects.join(' ')}`.toLowerCase())
+        ? 'SHARINGAN\nEYES'
+        : 'IMPACT\nDROP';
+      addOverlay(dropTiming, dropPhrase.replace('\n', ' '), 'impact', 'white', {
+        x: 0.14,
+        y: 0.46,
+        minSec: 0.62,
+        fontSizeScale: 1.05,
+        letterSpacing: 6,
+        tiltDeg: -5,
+        blendMode: 'screen',
+        kineticLayout: 'stacked_edge',
+        maskReveal: 'rise',
+        outlineEcho: true,
+        scaleEnd: 1.08,
+        allowSameTextForLayer: true,
+      });
+    }
   }
 
   // 6) Guarantee clean Outro Creator Card exists
