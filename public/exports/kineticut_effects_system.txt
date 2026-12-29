@@ -1,0 +1,4088 @@
+// KINETICUT LATEST SOURCE EXPORT — EFFECTS SYSTEM
+// Generated: 2026-12-29T08:56:37.846Z
+// Files included (6):
+//   - src/server/creativeDirection.ts
+//   - src/server/creativeQuality.ts
+//   - src/server/intelligentEditor.ts (lines 1015-1107)
+//   - src/server/aiEditEnhancer.ts
+//   - src/server/aiDirector.ts (lines 1117-1143)
+//   - src/types.ts
+
+
+// ============================================================================
+// FILE: src/server/creativeDirection.ts (352 lines)
+// ============================================================================
+
+import type {
+  ApprovedEditReference,
+  CreativeDirectionPlan,
+  CreativeDirectionRules,
+  EditingStyleId,
+  StylePresetId,
+} from '../types';
+
+function clamp(v: number, lo: number, hi: number): number {
+  return Math.max(lo, Math.min(hi, v));
+}
+
+export const ALL_EDITING_STYLE_IDS: EditingStyleId[] = [
+  'cinematic_amv',
+  'velocity',
+  'aggressive',
+  'emotional',
+  'character_showcase',
+  'storytelling',
+  'phonk',
+  'anime_trailer',
+];
+
+const STYLE_TEMPLATES: Record<
+  EditingStyleId,
+  Omit<CreativeDirectionPlan, 'theme' | 'learnedStyleNote'>
+> = {
+  cinematic_amv: {
+    styleId: 'cinematic_amv',
+    styleName: 'Cinematic AMV',
+    intendedEmotion: 'epic awe with controlled dramatic release',
+    pacingSummary: 'Balanced ebb-and-flow: wide atmospheric holds that tighten purposefully on strong beats and drops.',
+    narrativeArc: ['Atmospheric establish', 'Rising tension', 'Drop impact showcase', 'Reflective breather', 'Climax payoff'],
+    visualConsistency: 'Cohesive filmic contrast with subtle halation and matched color temperature across sequences.',
+    transitionIntensity: 'balanced',
+    effectsStrategy: 'Restrained optical polish (zoom kick, subtle glow bloom, rare RGB split strictly on climax peaks).',
+    rules: {
+      minClipDurSec: 0.48,
+      maxClipDurSec: 2.3,
+      targetAvgDurSec: 1.08,
+      targetHardCutRatio: 0.72,
+      maxEffectsPerClip: 2,
+      allowShakeMax: 0.48,
+      allowZoomMax: 1.2,
+      speedRampProbability: 0.38,
+      allowSlowTransitionsInCalm: true,
+      cutOnlyOnStrongBeats: true,
+      pauseWeight: 0.78,
+      aiTransitionBudgetRatio: 0.14,
+      allowedTransitions: ['cut', 'zoom_punch', 'depth_push_3d', 'manga_split', 'light_leak', 'fade', 'whip_left', 'whip_right'],
+      blockedTransitions: ['strobe_finale', 'pixel_pop', 'invert_hit', 'glitch', 'flash'],
+      preferredBlueprints: ['cinematic_zoom_overlay', 'double_exposure_flow', 'character_mask_reveal'],
+      colorMood: { contrastBias: 0.06, saturationBias: 0.04, warmthBias: 0.04, halationBias: 0.3, vignetteBias: 0.18 },
+      textDensity: 'moderate',
+    },
+  },
+  velocity: {
+    styleId: 'velocity',
+    styleName: 'Velocity',
+    intendedEmotion: 'hypnotic fluidity and kinetic momentum',
+    pacingSummary: 'Elastic speed-ramped phrasing (0.5x anticipation -> 2.0x snap -> smooth slow settle) locked to strong beats.',
+    narrativeArc: ['Smooth entry ramp', 'Flowing velocity wave', 'Drop snap acceleration', 'Hero glide', 'Kinetic finish'],
+    visualConsistency: 'Clean high-clarity frames that accentuate fluid motion vectors without muddy overlays.',
+    transitionIntensity: 'bold',
+    effectsStrategy: 'Smooth directional blur and subtle zoom kicks supporting velocity ramps; avoid heavy strobe/glitch clutter.',
+    rules: {
+      minClipDurSec: 0.42,
+      maxClipDurSec: 1.55,
+      targetAvgDurSec: 0.84,
+      targetHardCutRatio: 0.66,
+      maxEffectsPerClip: 2,
+      allowShakeMax: 0.42,
+      allowZoomMax: 1.22,
+      speedRampProbability: 0.85,
+      allowSlowTransitionsInCalm: false,
+      cutOnlyOnStrongBeats: true,
+      pauseWeight: 0.42,
+      aiTransitionBudgetRatio: 0.16,
+      allowedTransitions: ['cut', 'zoom_punch', 'depth_push_3d', 'whip_left', 'whip_right', 'speed_wipe'],
+      blockedTransitions: ['ghost_dissolve', 'vhs_crt', 'strobe_finale', 'pixel_pop', 'flash', 'exposure_flash'],
+      preferredBlueprints: ['cinematic_zoom_overlay', 'rotational_impact'],
+      colorMood: { contrastBias: 0.08, saturationBias: 0.1, warmthBias: -0.02, halationBias: 0.24, vignetteBias: 0.14 },
+      textDensity: 'minimal',
+    },
+  },
+  aggressive: {
+    styleId: 'aggressive',
+    styleName: 'Aggressive',
+    intendedEmotion: 'raw impact, adrenaline, and visceral tension',
+    pacingSummary: 'Tight, percussive hard cuts with sharp half-beat flurries on drops and climax — never uniform strobe spam.',
+    narrativeArc: ['Tense threat open', 'Escalating volley', 'Explosive drop assault', 'Hard blackout snap', 'Climax strike'],
+    visualConsistency: 'High contrast, crisp edges, crimson/cool dramatic punch on impact frames.',
+    transitionIntensity: 'aggressive',
+    effectsStrategy: 'Targeted impact shakes, B&W impact hits, and RGB split reserved strictly for drops, climax, and whip hits.',
+    rules: {
+      minClipDurSec: 0.28,
+      maxClipDurSec: 1.15,
+      targetAvgDurSec: 0.58,
+      targetHardCutRatio: 0.76,
+      maxEffectsPerClip: 2,
+      allowShakeMax: 0.74,
+      allowZoomMax: 1.28,
+      speedRampProbability: 0.62,
+      allowSlowTransitionsInCalm: false,
+      cutOnlyOnStrongBeats: true,
+      pauseWeight: 0.28,
+      aiTransitionBudgetRatio: 0.14,
+      allowedTransitions: ['cut', 'zoom_punch', 'impact_bw', 'depth_push_3d', 'whip_left', 'whip_right', 'exposure_flash'],
+      blockedTransitions: ['ghost_dissolve', 'slow_pan', 'strobe_finale', 'pixel_pop'],
+      preferredBlueprints: ['warp_impact', 'rotational_impact', 'cinematic_zoom_overlay'],
+      colorMood: { contrastBias: 0.14, saturationBias: 0.12, warmthBias: 0.04, halationBias: 0.24, vignetteBias: 0.2 },
+      textDensity: 'moderate',
+    },
+  },
+  emotional: {
+    styleId: 'emotional',
+    styleName: 'Emotional',
+    intendedEmotion: 'intimate vulnerability, nostalgia, and quiet resonance',
+    pacingSummary: 'Long unhurried holds (1.2–3.0s) synced to vocal phrases and musical swells, honoring every pause and breather.',
+    narrativeArc: ['Quiet solitude', 'Tender recollection', 'Emotional swell', 'Still silence hold', 'Bittersweet fade'],
+    visualConsistency: 'Soft warm/lifted shadows, gentle halation, minimal harsh sharpening, zero jarring shakes.',
+    transitionIntensity: 'restrained',
+    effectsStrategy: 'Near-invisible restraint: at most 1 subtle glow bloom or exposure lift on peak emotional swells.',
+    rules: {
+      minClipDurSec: 0.95,
+      maxClipDurSec: 3.2,
+      targetAvgDurSec: 1.85,
+      targetHardCutRatio: 0.66,
+      maxEffectsPerClip: 1,
+      allowShakeMax: 0.12,
+      allowZoomMax: 1.1,
+      speedRampProbability: 0.15,
+      allowSlowTransitionsInCalm: true,
+      cutOnlyOnStrongBeats: true,
+      pauseWeight: 0.95,
+      aiTransitionBudgetRatio: 0.14,
+      allowedTransitions: ['cut', 'light_leak', 'burn_bloom', 'ghost_dissolve', 'fade', 'slow_pan'],
+      blockedTransitions: ['glitch', 'strobe_finale', 'impact_bw', 'invert_hit', 'pixel_pop', 'whip_up', 'whip_down', 'spin_whip'],
+      preferredBlueprints: ['double_exposure_flow', 'eye_match'],
+      colorMood: { contrastBias: -0.02, saturationBias: -0.08, warmthBias: 0.14, halationBias: 0.48, vignetteBias: 0.16 },
+      textDensity: 'minimal',
+    },
+  },
+  character_showcase: {
+    styleId: 'character_showcase',
+    styleName: 'Character Showcase',
+    intendedEmotion: 'charismatic presence, identity, and heroic style',
+    pacingSummary: 'Alternates crisp reveal holds (1.0–1.8s) on faces/closeups with sleek beat-locked action flourishes.',
+    narrativeArc: ['Title silhouette reveal', 'Signature closeup arc', 'Signature power drop', 'Contrast pose', 'Hero finale'],
+    visualConsistency: 'Centered subject prominence, clean color cohesion highlighting character palette.',
+    transitionIntensity: 'balanced',
+    effectsStrategy: 'Edge-lit character mask reveals, restrained glow bloom on closeups, and crisp impact pops on drops.',
+    rules: {
+      minClipDurSec: 0.46,
+      maxClipDurSec: 2.0,
+      targetAvgDurSec: 0.98,
+      targetHardCutRatio: 0.7,
+      maxEffectsPerClip: 2,
+      allowShakeMax: 0.4,
+      allowZoomMax: 1.2,
+      speedRampProbability: 0.45,
+      allowSlowTransitionsInCalm: true,
+      cutOnlyOnStrongBeats: true,
+      pauseWeight: 0.65,
+      aiTransitionBudgetRatio: 0.15,
+      allowedTransitions: ['cut', 'zoom_punch', 'manga_split', 'depth_push_3d', 'iris_portal', 'light_leak', 'fade'],
+      blockedTransitions: ['pixel_pop', 'vhs_crt', 'strobe_finale', 'flash', 'invert_hit'],
+      preferredBlueprints: ['character_mask_reveal', 'eye_match', 'cinematic_zoom_overlay'],
+      colorMood: { contrastBias: 0.09, saturationBias: 0.07, warmthBias: 0.02, halationBias: 0.28, vignetteBias: 0.16 },
+      textDensity: 'moderate',
+    },
+  },
+  storytelling: {
+    styleId: 'storytelling',
+    styleName: 'Storytelling',
+    intendedEmotion: 'purposeful narrative arc and thematic clarity',
+    pacingSummary: 'Chronological shot grammar (wide -> medium -> closeup -> action) with generous breathing room around dialogue/vocals.',
+    narrativeArc: ['World & setup (early)', 'Character conflict (early-mid)', 'Turning point (mid)', 'Emotional fallout', 'Resolution (late)'],
+    visualConsistency: 'Naturalistic continuous lighting across adjacent shots with minimal jarring color jumps.',
+    transitionIntensity: 'restrained',
+    effectsStrategy: 'Story-first invisibility: clean cuts carry the emotion; soft optical blooms or subtle depth shifts only on act boundaries.',
+    rules: {
+      minClipDurSec: 0.78,
+      maxClipDurSec: 2.9,
+      targetAvgDurSec: 1.56,
+      targetHardCutRatio: 0.74,
+      maxEffectsPerClip: 1,
+      allowShakeMax: 0.22,
+      allowZoomMax: 1.14,
+      speedRampProbability: 0.2,
+      allowSlowTransitionsInCalm: true,
+      cutOnlyOnStrongBeats: true,
+      pauseWeight: 0.88,
+      aiTransitionBudgetRatio: 0.12,
+      allowedTransitions: ['cut', 'light_leak', 'burn_bloom', 'ghost_dissolve', 'slow_pan', 'fade'],
+      blockedTransitions: ['glitch', 'strobe_finale', 'invert_hit', 'pixel_pop', 'spin_whip'],
+      preferredBlueprints: ['double_exposure_flow', 'eye_match'],
+      colorMood: { contrastBias: 0.03, saturationBias: 0.0, warmthBias: 0.06, halationBias: 0.28, vignetteBias: 0.15 },
+      textDensity: 'minimal',
+    },
+  },
+  phonk: {
+    styleId: 'phonk',
+    styleName: 'Phonk',
+    intendedEmotion: 'hypnotic menace, swagger, and sub-bass punch',
+    pacingSummary: 'Locks decisively to 808 kicks & downbeats with sharp contrast bursts on strong drops and gritty poise in verses.',
+    narrativeArc: ['Ominous bass tease', '808 drop slam', 'Hypnotic swagger groove', 'Heavy breakdown', 'Distorted finale'],
+    visualConsistency: 'Deep shadows, crisp highlights, moody crimson/violet/cyan punch, gritty cinematic vignette.',
+    transitionIntensity: 'aggressive',
+    effectsStrategy: 'Selective bass-hit B&W impacts, invert accents, RGB split on strong kicks only — clean frames between hits.',
+    rules: {
+      minClipDurSec: 0.3,
+      maxClipDurSec: 1.25,
+      targetAvgDurSec: 0.64,
+      targetHardCutRatio: 0.76,
+      maxEffectsPerClip: 2,
+      allowShakeMax: 0.7,
+      allowZoomMax: 1.26,
+      speedRampProbability: 0.64,
+      allowSlowTransitionsInCalm: false,
+      cutOnlyOnStrongBeats: true,
+      pauseWeight: 0.38,
+      aiTransitionBudgetRatio: 0.14,
+      allowedTransitions: ['cut', 'impact_bw', 'zoom_punch', 'depth_push_3d', 'whip_left', 'whip_right', 'exposure_flash'],
+      blockedTransitions: ['ghost_dissolve', 'slow_pan', 'strobe_finale', 'pixel_pop', 'flash'],
+      preferredBlueprints: ['warp_impact', 'rotational_impact'],
+      colorMood: { contrastBias: 0.16, saturationBias: 0.06, warmthBias: -0.04, halationBias: 0.22, vignetteBias: 0.24 },
+      textDensity: 'moderate',
+    },
+  },
+  anime_trailer: {
+    styleId: 'anime_trailer',
+    styleName: 'Anime Trailer',
+    intendedEmotion: 'theatrical anticipation building to a breathless climax',
+    pacingSummary: 'Classic 3-act trailer rhythm: slow portentous setup -> intertitle breath -> accelerating drum montage -> climax title hit.',
+    narrativeArc: ['Ominous cold open', 'Act I title card', 'Rising world montage', 'Tension silence dip', 'Staccato climax & end title'],
+    visualConsistency: 'High-dynamic-range theatrical grade with deliberate contrast between quiet beats and explosive climax.',
+    transitionIntensity: 'bold',
+    effectsStrategy: 'Clean theatrical restraint in Acts I–II, escalating optical flashes/zooms/depth pushes in Act III climax.',
+    rules: {
+      minClipDurSec: 0.36,
+      maxClipDurSec: 2.5,
+      targetAvgDurSec: 1.12,
+      targetHardCutRatio: 0.68,
+      maxEffectsPerClip: 2,
+      allowShakeMax: 0.64,
+      allowZoomMax: 1.26,
+      speedRampProbability: 0.44,
+      allowSlowTransitionsInCalm: true,
+      cutOnlyOnStrongBeats: true,
+      pauseWeight: 0.78,
+      aiTransitionBudgetRatio: 0.2,
+      allowedTransitions: ['cut', 'zoom_punch', 'black_dip', 'exposure_flash', 'whip_left', 'whip_right', 'depth_push_3d', 'light_leak', 'fade'],
+      blockedTransitions: ['pixel_pop', 'vhs_crt'],
+      preferredBlueprints: ['cinematic_zoom_overlay', 'character_mask_reveal', 'warp_impact'],
+      colorMood: { contrastBias: 0.12, saturationBias: 0.04, warmthBias: -0.02, halationBias: 0.34, vignetteBias: 0.24 },
+      textDensity: 'moderate',
+    },
+  },
+};
+
+export function inferEditingStyle(
+  brief = '',
+  explicitStyle?: EditingStyleId,
+  legacyPreset?: StylePresetId
+): EditingStyleId {
+  if (explicitStyle && STYLE_TEMPLATES[explicitStyle]) {
+    return explicitStyle;
+  }
+  const b = brief.toLowerCase();
+  if (/phonk|drift|808|cowbell|bass\s*boost|sigma|gritty/.test(b)) return 'phonk';
+  if (/trailer|teaser|preview|coming\s*soon|act\s*i|theatrical/.test(b)) return 'anime_trailer';
+  if (/velocity|twixtor|smooth|speed\s*ramp|flow\s*edit|slowmo/.test(b)) return 'velocity';
+  if (/sad|emotional|nostalg|cry|miss\s+you|soft|calm|melanchol|heartbreak|tribute|quiet|warm/.test(b)) return 'emotional';
+  if (/story|narrative|journey|chronolog|lore|arc|dialogue|cinematic\s+story|film/.test(b)) return 'storytelling';
+  if (/showcase|spotlight|character\s+intro|edit\s+of|profile|portrait|uchiha|gojo|itachi|sasuke/.test(b)) {
+    // Only pick character_showcase if not explicitly aggressive/phonk/emotional
+    if (/aggress|rage|brutal|fight|blood|hype|fast|hard|beast|insane/.test(b)) return 'aggressive';
+    return 'character_showcase';
+  }
+  if (/aggress|rage|hard|fast|hype|fight|battle|brutal|intense|dark\s+edit|war|crazy|insane/.test(b)) return 'aggressive';
+  if (/cinematic|amv|epic|atmospheric/.test(b)) return 'cinematic_amv';
+
+  // Map legacy presets to distinct styles
+  if (legacyPreset === 'like_him') return 'emotional';
+  if (legacyPreset === 'edgerunners') return 'velocity';
+  if (legacyPreset === 'big_three') return 'aggressive';
+  return 'cinematic_amv';
+}
+
+export function getStyleTemplate(styleId: EditingStyleId): Omit<CreativeDirectionPlan, 'theme' | 'learnedStyleNote'> {
+  return STYLE_TEMPLATES[styleId] || STYLE_TEMPLATES.cinematic_amv;
+}
+
+/**
+ * Builds an explicit CreativeDirectionPlan tailored to the style, theme,
+ * and ONLY style-matched ApprovedEditReference records (never cross-polluting styles!).
+ */
+export function buildCreativeDirectionPlan(opts: {
+  styleId?: EditingStyleId;
+  legacyPreset?: StylePresetId;
+  brief?: string;
+  approvedForStyle?: ApprovedEditReference[];
+}): CreativeDirectionPlan {
+  const styleId = inferEditingStyle(opts.brief || '', opts.styleId, opts.legacyPreset);
+  const base = getStyleTemplate(styleId);
+  const rules: CreativeDirectionRules = {
+    ...base.rules,
+    allowedTransitions: [...base.rules.allowedTransitions],
+    blockedTransitions: [...base.rules.blockedTransitions],
+    preferredBlueprints: [...base.rules.preferredBlueprints],
+    colorMood: { ...base.rules.colorMood },
+  };
+
+  let learnedStyleNote: string | undefined;
+  const approved = (opts.approvedForStyle || []).filter((r) => r.styleId === styleId);
+  if (approved.length > 0) {
+    // Gently blend learned pacing/restraint preferences from user-approved edits of THIS style
+    const avgDur = approved.reduce((a, r) => a + r.avgClipDurSec, 0) / approved.length;
+    const avgHard = approved.reduce((a, r) => a + r.hardCutRatio, 0) / approved.length;
+    const avgFx = approved.reduce((a, r) => a + r.avgEffectsPerClip, 0) / approved.length;
+
+    rules.targetAvgDurSec = Number(clamp(rules.targetAvgDurSec * 0.65 + avgDur * 0.35, rules.minClipDurSec, rules.maxClipDurSec).toFixed(2));
+    rules.targetHardCutRatio = Number(clamp(rules.targetHardCutRatio * 0.6 + avgHard * 0.4, 0.35, 0.9).toFixed(2));
+    rules.maxEffectsPerClip = Math.round(clamp(Math.round(avgFx * 1.1), 1, Math.max(2, rules.maxEffectsPerClip)));
+
+    const correctionHint = approved.flatMap((r) => r.userCorrections).slice(0, 2).join('; ');
+    learnedStyleNote = `Adapted from ${approved.length} approved ${base.styleName} edit(s) (avg ${avgDur.toFixed(2)}s, ${Math.round(avgHard * 100)}% hard cuts${correctionHint ? `; notes: ${correctionHint}` : ''}).`;
+  }
+
+  return {
+    ...base,
+    theme: (opts.brief || base.styleName).trim().slice(0, 140),
+    rules,
+    learnedStyleNote,
+  };
+}
+
+export function formatCreativeDirectionForPrompt(plan: CreativeDirectionPlan): string {
+  return [
+    `CREATIVE DIRECTION — ${plan.styleName} (${plan.styleId})`,
+    `Intended Emotion: ${plan.intendedEmotion}`,
+    `Pacing: ${plan.pacingSummary} (avg ~${plan.rules.targetAvgDurSec}s, range ${plan.rules.minClipDurSec}-${plan.rules.maxClipDurSec}s, target hard cuts ~${Math.round(plan.rules.targetHardCutRatio * 100)}%)`,
+    `Narrative Arc: ${plan.narrativeArc.join(' -> ')}`,
+    `Transition Intensity: ${plan.transitionIntensity} (allowed: ${plan.rules.allowedTransitions.slice(0, 8).join(', ')}; blocked: ${plan.rules.blockedTransitions.join(', ') || 'none'})`,
+    `Effects Strategy: ${plan.effectsStrategy} (max ${plan.rules.maxEffectsPerClip} effects/clip, max shake ${plan.rules.allowShakeMax}, max zoom ${plan.rules.allowZoomMax}x)`,
+    plan.learnedStyleNote ? `User Style Memory: ${plan.learnedStyleNote}` : '',
+  ]
+    .filter(Boolean)
+    .join('\n');
+}
+
+
+
+// ============================================================================
+// FILE: src/server/creativeQuality.ts (884 lines)
+// ============================================================================
+
+import {
+  computeTimelineTimings,
+  type AdjacentCompatibilityScore,
+  type ClipItem,
+  type CreativeDirectionPlan,
+  type CreativeQualityDimensions,
+  type CreativeQualityReport,
+  type CreativeQualityWeakSection,
+  type MusicTimeline,
+  type NarrativeAct,
+  type ProjectData,
+  type SceneRecord,
+  type TextOverlay,
+  type TransitionKind,
+  type TransitionTier,
+} from '../types';
+import { computeHammingDistanceHex } from './editingUtils';
+
+function clamp(v: number, lo: number, hi: number): number {
+  return Math.max(lo, Math.min(hi, v));
+}
+
+function angleDiffDeg(a: number, b: number): number {
+  const d = Math.abs(a - b) % 360;
+  return d > 180 ? 360 - d : d;
+}
+
+function rgbDist(a: [number, number, number], b: [number, number, number]): number {
+  return Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+}
+
+export const BLUR_TRANSITION_KINDS = new Set<TransitionKind>([
+  'whip_left',
+  'whip_right',
+  'whip_up',
+  'whip_down',
+  'spin_whip',
+  'speed_wipe',
+  'zoom_in',
+  'smooth_left',
+  'smooth_right',
+]);
+
+export const FLASH_TRANSITION_KINDS = new Set<TransitionKind>([
+  'flash',
+  'exposure_flash',
+  'invert_hit',
+  'strobe_finale',
+]);
+
+export const MASK_TRANSITION_KINDS = new Set<TransitionKind>([
+  'manga_split',
+  'manga_bars',
+  'venetian_diag',
+  'iris_portal',
+  'circle_open',
+  'slice_h',
+  'slice_v',
+  'diag_wipe',
+  'paper_tear',
+]);
+
+export const DISSOLVE_TRANSITION_KINDS = new Set<TransitionKind>([
+  'fade',
+  'ghost_dissolve',
+  'light_leak',
+  'burn_bloom',
+]);
+
+export function classifyTransitionTier(kind: TransitionKind, hasMaskAi = false, isMatchCut = false): TransitionTier {
+  if (kind === 'cut' || kind === 'slow_pan') return isMatchCut ? 'match_cut' : 'hard_cut';
+  if (kind === 'depth_push_3d' || kind === 'zoom_punch') return 'speed_based';
+  if (BLUR_TRANSITION_KINDS.has(kind)) return 'directional';
+  if (MASK_TRANSITION_KINDS.has(kind) || hasMaskAi) return 'mask';
+  if (DISSOLVE_TRANSITION_KINDS.has(kind)) return 'dissolve';
+  if (FLASH_TRANSITION_KINDS.has(kind) || kind === 'impact_bw' || kind === 'glitch' || kind === 'pixel_pop' || kind === 'zoom_warp' || kind === 'kaleidoscope_warp' || kind === 'black_dip') {
+    return 'stylized';
+  }
+  return 'hard_cut';
+}
+
+/**
+ * Evaluates visual continuity strictly between the OUTGOING clip's final/tail frame
+ * and the INCOMING clip's opening/head frame (never just scene averages!).
+ * Recommends the SIMPLEST effective transition tier following the 7-level hierarchy:
+ * 1. hard_cut -> 2. match_cut -> 3. directional -> 4. speed_based -> 5. mask -> 6. dissolve -> 7. stylized
+ */
+export function computeAdjacentCompatibility(
+  outgoing: SceneRecord | undefined,
+  incoming: SceneRecord | undefined,
+  opts?: {
+    isDrop?: boolean;
+    isClimaxPeak?: boolean;
+    isActShift?: boolean;
+    isCalm?: boolean;
+    sameMedia?: boolean;
+  }
+): AdjacentCompatibilityScore {
+  if (!outgoing || !incoming) {
+    return {
+      total: 0.72,
+      subjectPosScore: 0.75,
+      motionDirScore: 0.7,
+      cameraScore: 0.75,
+      colorScore: 0.7,
+      lightingScore: 0.7,
+      compositionScore: 0.75,
+      intensityScore: 0.7,
+      recommendedTier: 'hard_cut',
+      reason: 'clean editorial cut',
+    };
+  }
+
+  // Use tail frame of outgoing & head frame of incoming whenever available
+  const outPos = outgoing.tailSubjectPos || outgoing.subjectPosition;
+  const inPos = incoming.headSubjectPos || incoming.subjectPosition;
+  const posDist = Math.hypot(outPos.x - inPos.x, outPos.y - inPos.y);
+  const subjectPosScore = clamp(1 - posDist / 0.72, 0, 1);
+
+  const dirDiff = angleDiffDeg(outgoing.motionDirectionDeg, incoming.motionDirectionDeg);
+  const bothCalm = outgoing.motionEnergy < 0.14 && incoming.motionEnergy < 0.14;
+  const motionDirScore = bothCalm ? 0.85 : clamp(1 - dirDiff / 165, 0, 1);
+
+  // Camera compatibility: aligned/complementary camera motion flows smoothly; opposing pans jar
+  let cameraScore = 0.72;
+  if (outgoing.cameraMotion === incoming.cameraMotion) {
+    cameraScore = 0.9;
+  } else if (
+    (outgoing.cameraMotion === 'zoom_in' && incoming.cameraMotion === 'zoom_out') ||
+    (outgoing.cameraMotion === 'pan_left' && incoming.cameraMotion === 'pan_right') ||
+    (outgoing.cameraMotion === 'pan_right' && incoming.cameraMotion === 'pan_left')
+  ) {
+    cameraScore = 0.25;
+  } else if (outgoing.cameraMotion === 'static' || incoming.cameraMotion === 'static') {
+    cameraScore = 0.78;
+  }
+
+  const outRgb = outgoing.tailRgb || outgoing.dominantRgb;
+  const inRgb = incoming.headRgb || incoming.dominantRgb;
+  const cDist = rgbDist(outRgb, inRgb);
+  const colorScore = clamp(1 - cDist / 210, 0, 1);
+
+  const outLuma = outgoing.tailLuma ?? outgoing.brightness;
+  const inLuma = incoming.headLuma ?? incoming.brightness;
+  const lumaDiff = Math.abs(outLuma - inLuma);
+  const lightingScore = clamp(1 - lumaDiff / 115, 0, 1);
+
+  // Framing/composition score rewards intentional shot-size contrast while penalizing nearly identical framing
+  const outFrame = outgoing.framingClass || outgoing.shotType;
+  const inFrame = incoming.framingClass || incoming.shotType;
+  const headTailDist =
+    outgoing.tailDhash && incoming.headDhash
+      ? computeHammingDistanceHex(outgoing.tailDhash, incoming.headDhash)
+      : outgoing.dhash && incoming.dhash
+        ? computeHammingDistanceHex(outgoing.dhash, incoming.dhash)
+        : 24;
+
+  let compositionScore = 0.82;
+  if (headTailDist <= 9 && !opts?.sameMedia) {
+    compositionScore = 0.18; // visually near-duplicate cut
+  } else if (outFrame === inFrame && posDist < 0.14) {
+    compositionScore = 0.34; // nearly identical framing + subject spot back-to-back
+  } else if (outFrame !== inFrame) {
+    const bigJump =
+      ((outFrame === 'wide' || outFrame === 'environmental') && (inFrame === 'closeup' || inFrame === 'extreme_closeup')) ||
+      ((outFrame === 'closeup' || outFrame === 'extreme_closeup') && (inFrame === 'wide' || inFrame === 'environmental'));
+    compositionScore = bigJump ? 0.96 : 0.88;
+  }
+
+  const intDiff = Math.abs(outgoing.actionIntensity - incoming.actionIntensity);
+  const intensityScore = clamp(1 - intDiff / 0.85, 0, 1);
+
+  const total = clamp(
+    subjectPosScore * 0.16 +
+      motionDirScore * 0.18 +
+      cameraScore * 0.13 +
+      colorScore * 0.14 +
+      lightingScore * 0.15 +
+      compositionScore * 0.14 +
+      intensityScore * 0.1,
+    0,
+    1
+  );
+
+  // 7-Tier Transition Hierarchy — choose the SIMPLEST effective transition!
+  let recommendedTier: TransitionTier = 'hard_cut';
+  let reason = `clean cut (tail→head compat=${Math.round(total * 100)}%)`;
+
+  if (opts?.isClimaxPeak && opts?.isDrop) {
+    recommendedTier = 'stylized';
+    reason = 'climax primary drop accent';
+  } else if (opts?.isCalm && opts?.isActShift && (colorScore < 0.62 || !opts?.sameMedia)) {
+    recommendedTier = 'dissolve';
+    reason = 'emotional act transition';
+  } else if (subjectPosScore >= 0.78 && colorScore >= 0.68 && compositionScore >= 0.72 && outFrame !== inFrame) {
+    recommendedTier = 'match_cut';
+    reason = `eye/subject match cut (${outFrame}→${inFrame}, posΔ=${posDist.toFixed(2)})`;
+  } else if (
+    !opts?.isCalm &&
+    outgoing.motionEnergy >= 0.34 &&
+    incoming.motionEnergy >= 0.28 &&
+    motionDirScore >= 0.72 &&
+    dirDiff <= 50 &&
+    !opts?.sameMedia
+  ) {
+    recommendedTier = 'directional';
+    reason = `aligned fast motion (${Math.round(dirDiff)}°)`;
+  } else if (
+    !opts?.isCalm &&
+    (outgoing.cameraMotion === 'zoom_in' || incoming.cameraMotion === 'zoom_in') &&
+    total >= 0.56
+  ) {
+    recommendedTier = 'speed_based';
+    reason = 'camera push speed-ramp bridge';
+  } else if (!opts?.isCalm && opts?.isActShift && incoming.faceVisible && !opts?.sameMedia) {
+    recommendedTier = 'mask';
+    reason = 'character act reveal';
+  } else if (opts?.isDrop && !opts?.isCalm) {
+    recommendedTier = 'speed_based';
+    reason = 'impact cut-on-action punch';
+  } else {
+    recommendedTier = 'hard_cut';
+    reason =
+      total < 0.45
+        ? 'hard cut preferred over blur-masking weak continuity'
+        : `clean hard cut (${outFrame}→${inFrame}, lumaΔ=${Math.round(lumaDiff)})`;
+  }
+
+  return {
+    total: Number(total.toFixed(3)),
+    subjectPosScore: Number(subjectPosScore.toFixed(3)),
+    motionDirScore: Number(motionDirScore.toFixed(3)),
+    cameraScore: Number(cameraScore.toFixed(3)),
+    colorScore: Number(colorScore.toFixed(3)),
+    lightingScore: Number(lightingScore.toFixed(3)),
+    compositionScore: Number(compositionScore.toFixed(3)),
+    intensityScore: Number(intensityScore.toFixed(3)),
+    recommendedTier,
+    reason,
+  };
+}
+
+/** Maps a 7-tier transition decision onto a supported concrete TransitionKind while honoring style blocks & restraint. */
+export function pickSafeTransitionForTier(
+  tier: TransitionTier,
+  outgoing: SceneRecord | undefined,
+  allowed: TransitionKind[],
+  preferNoBlur = false
+): TransitionKind {
+  if (tier === 'hard_cut' || tier === 'match_cut') return 'cut';
+  if (tier === 'directional' && !preferNoBlur) {
+    const dir = outgoing?.motionDirectionDeg ?? 0;
+    const cands: TransitionKind[] =
+      dir >= 45 && dir < 135
+        ? ['whip_down', 'whip_up', 'whip_right']
+        : dir >= 135 && dir < 225
+          ? ['whip_left', 'whip_right']
+          : dir >= 225 && dir < 315
+            ? ['whip_up', 'whip_down', 'whip_left']
+            : ['whip_right', 'whip_left'];
+    return cands.find((c) => allowed.includes(c)) || 'cut';
+  }
+  if (tier === 'speed_based') {
+    if (allowed.includes('zoom_punch')) return 'zoom_punch';
+    if (allowed.includes('depth_push_3d')) return 'depth_push_3d';
+    return 'cut';
+  }
+  if (tier === 'mask') {
+    const maskCands: TransitionKind[] = ['manga_split', 'iris_portal', 'diag_wipe', 'circle_open'];
+    return maskCands.find((c) => allowed.includes(c)) || 'cut';
+  }
+  if (tier === 'dissolve') {
+    const dCands: TransitionKind[] = ['fade', 'ghost_dissolve', 'light_leak', 'burn_bloom'];
+    return dCands.find((c) => allowed.includes(c)) || 'cut';
+  }
+  if (tier === 'stylized') {
+    const sCands: TransitionKind[] = ['impact_bw', 'zoom_punch', 'exposure_flash'];
+    return sCands.find((c) => allowed.includes(c)) || 'cut';
+  }
+  return 'cut';
+}
+
+export interface RepetitionAuditResult {
+  compositionDupIndices: number[];
+  actionDupIndices: number[];
+  boundaryVisualDupPairs: Array<{ a: number; b: number; dist: number }>;
+  framingMonotonyPairs: Array<{ a: number; b: number; framing: string }>;
+}
+
+/**
+ * Deeper visual & action repetition audit beyond simple timestamps:
+ * checks peak/head/tail dHash across the whole timeline, repeated action signatures,
+ * and consecutive nearly-identical framing + character positions.
+ */
+export function detectVisualAndActionRepetition(
+  clips: ClipItem[],
+  sceneById: Map<string, SceneRecord>
+): RepetitionAuditResult {
+  const compositionDupIndices = new Set<number>();
+  const actionDupIndices = new Set<number>();
+  const boundaryVisualDupPairs: Array<{ a: number; b: number; dist: number }> = [];
+  const framingMonotonyPairs: Array<{ a: number; b: number; framing: string }> = [];
+
+  const footage = clips
+    .map((clip, index) => ({ clip, index, sc: clip.shotId ? sceneById.get(clip.shotId) : undefined }))
+    .filter((x) => !x.clip.blackCard && x.clip.phase !== 'outro' && Boolean(x.sc));
+
+  const actionSeen = new Map<string, number[]>();
+
+  for (let i = 0; i < footage.length; i++) {
+    const cur = footage[i];
+    const sc = cur.sc!;
+
+    // Action signature repetition globally (same framing + camera + energy + direction + subject band)
+    if (sc.actionSignature && !cur.clip.intentionalReuse) {
+      const prevs = actionSeen.get(sc.actionSignature) || [];
+      if (prevs.length >= 2) {
+        actionDupIndices.add(cur.index);
+      }
+      prevs.push(cur.index);
+      actionSeen.set(sc.actionSignature, prevs);
+    }
+
+    // Consecutive identical framing + close character position
+    if (i > 0) {
+      const prev = footage[i - 1];
+      const pSc = prev.sc!;
+      const fA = pSc.framingClass || pSc.shotType;
+      const fB = sc.framingClass || sc.shotType;
+      const pPos = pSc.tailSubjectPos || pSc.subjectPosition;
+      const cPos = sc.headSubjectPos || sc.subjectPosition;
+      if (fA === fB && Math.hypot(pPos.x - cPos.x, pPos.y - cPos.y) < 0.14 && !cur.clip.intentionalReuse) {
+        framingMonotonyPairs.push({ a: prev.index, b: cur.index, framing: fB });
+        compositionDupIndices.add(cur.index);
+      }
+    }
+
+    // Cross-timeline head/tail/peak perceptual similarity
+    for (let j = 0; j < i; j++) {
+      const prev = footage[j];
+      if (cur.clip.intentionalReuse || prev.clip.intentionalReuse) continue;
+      const pSc = prev.sc!;
+      const dPeak = sc.dhash && pSc.dhash ? computeHammingDistanceHex(sc.dhash, pSc.dhash) : 64;
+      const dHead = sc.headDhash && pSc.headDhash ? computeHammingDistanceHex(sc.headDhash, pSc.headDhash) : 64;
+      const dTail = sc.tailDhash && pSc.tailDhash ? computeHammingDistanceHex(sc.tailDhash, pSc.tailDhash) : 64;
+      const minD = Math.min(dPeak, dHead, dTail);
+      if (minD <= 9) {
+        boundaryVisualDupPairs.push({ a: prev.index, b: cur.index, dist: minD });
+        compositionDupIndices.add(cur.index);
+      }
+    }
+  }
+
+  return {
+    compositionDupIndices: Array.from(compositionDupIndices),
+    actionDupIndices: Array.from(actionDupIndices),
+    boundaryVisualDupPairs,
+    framingMonotonyPairs,
+  };
+}
+
+/**
+ * Places typography into real negative space opposite the scene's detected subject/face centroid
+ * so captions complement footage instead of covering eyes or action centers.
+ */
+export function computeNegativeSpacePosition(
+  scene: SceneRecord | undefined,
+  role: 'title' | 'character' | 'lyric' | 'climax',
+  fallbackIdx = 0
+): { x: number; y: number } {
+  if (!scene) {
+    if (role === 'title') return { x: 0.5, y: 0.78 };
+    if (role === 'climax') return { x: 0.5, y: 0.8 };
+    return { x: fallbackIdx % 2 === 0 ? 0.28 : 0.72, y: 0.78 };
+  }
+
+  const sx = scene.subjectPosition.x;
+  const sy = scene.subjectPosition.y;
+  const isClose = scene.framingClass === 'extreme_closeup' || scene.framingClass === 'closeup' || scene.faceVisible;
+
+  // Horizontal choice: push away from subject X when subject isn't dead center
+  let x = 0.5;
+  if (sx < 0.42) x = 0.7;
+  else if (sx > 0.58) x = 0.3;
+  else if (role === 'character' || role === 'lyric') x = fallbackIdx % 2 === 0 ? 0.28 : 0.72;
+
+  // Vertical choice: keep well off faces/center band!
+  let y = 0.79;
+  if (sy > 0.62) {
+    y = 0.2;
+  } else if (isClose) {
+    y = role === 'title' ? 0.8 : 0.82;
+  } else if (sy < 0.36) {
+    y = 0.8;
+  } else {
+    y = role === 'lyric' && fallbackIdx % 2 === 1 ? 0.22 : 0.8;
+  }
+
+  return { x: Number(clamp(x, 0.22, 0.78).toFixed(2)), y: Number(clamp(y, 0.18, 0.84).toFixed(2)) };
+}
+
+function textOverlapsSubject(ov: TextOverlay, scene: SceneRecord | undefined): boolean {
+  if (!scene || ov.style === 'outro_card') return false;
+  const tx = ov.positionX ?? 0.5;
+  const ty = ov.positionY ?? 0.5;
+  const dist = Math.hypot(tx - scene.subjectPosition.x, ty - scene.subjectPosition.y);
+  const tightFace = scene.faceVisible || scene.framingClass === 'extreme_closeup' || scene.framingClass === 'closeup';
+  return tightFace ? dist < 0.2 : dist < 0.14;
+}
+
+/**
+ * Computes the objective, measurable 10-dimension Creative Quality Score +
+ * timestamped weak-section diagnostics for targeted refinement.
+ */
+export function computeCreativeQualityScore(
+  project: ProjectData,
+  sceneById: Map<string, SceneRecord>,
+  music?: MusicTimeline
+): CreativeQualityReport {
+  const fps = 30;
+  const clips = project.clips || [];
+  const { items: timings, totalDuration } = computeTimelineTimings(clips, fps);
+  const footageTimings = timings.filter((t) => !t.clip.blackCard && t.clip.phase !== 'outro');
+  const footageClips = footageTimings.map((t) => t.clip);
+  const weakSections: CreativeQualityWeakSection[] = [];
+
+  // 1) Scene Diversity & Repetition
+  const rep = detectVisualAndActionRepetition(clips, sceneById);
+  const uniqueShots = new Set(footageClips.map((c) => c.shotId || `${c.mediaId}:${c.sourceStart.toFixed(1)}`));
+  const uniqueSceneRatio = footageClips.length > 0 ? uniqueShots.size / footageClips.length : 1;
+  const sceneDiversity = Math.round(
+    clamp(
+      uniqueSceneRatio * 100 -
+        rep.boundaryVisualDupPairs.length * 9 -
+        rep.framingMonotonyPairs.length * 4 -
+        rep.actionDupIndices.length * 5,
+      15,
+      100
+    )
+  );
+  for (const p of rep.framingMonotonyPairs.slice(0, 4)) {
+    const t = timings[p.b];
+    if (t) {
+      weakSections.push({
+        startSec: Number(t.start.toFixed(2)),
+        endSec: Number(t.end.toFixed(2)),
+        clipIndex: p.b,
+        dimension: 'sceneDiversity',
+        severity: 'warning',
+        explanation: `Back-to-back ${p.framing} framing with nearly identical subject placement.`,
+        suggestedFix: 'Swap clip with contrasting framingClass (e.g. wide/medium vs closeup).',
+      });
+    }
+  }
+  for (const d of rep.boundaryVisualDupPairs.slice(0, 4)) {
+    const t = timings[d.b];
+    if (t) {
+      weakSections.push({
+        startSec: Number(t.start.toFixed(2)),
+        endSec: Number(t.end.toFixed(2)),
+        clipIndex: d.b,
+        dimension: 'sceneDiversity',
+        severity: 'error',
+        explanation: `Near-duplicate visual frame with clip #${d.a + 1} (dHash=${d.dist}/64).`,
+        suggestedFix: 'Replace with an unused scene having dHash distance > 12.',
+      });
+    }
+  }
+
+  // 2) Visual Continuity (measured tail -> head compatibility)
+  let compatSum = 0;
+  let compatN = 0;
+  for (let i = 1; i < footageTimings.length; i++) {
+    const prevT = footageTimings[i - 1];
+    const curT = footageTimings[i];
+    const sa = prevT.clip.shotId ? sceneById.get(prevT.clip.shotId) : undefined;
+    const sb = curT.clip.shotId ? sceneById.get(curT.clip.shotId) : undefined;
+    const compat = computeAdjacentCompatibility(sa, sb, { sameMedia: prevT.clip.mediaId === curT.clip.mediaId });
+    compatSum += compat.total;
+    compatN++;
+    if (compat.total < 0.42 && curT.clip.transitionIn === 'cut') {
+      weakSections.push({
+        startSec: Number(curT.start.toFixed(2)),
+        endSec: Number(curT.end.toFixed(2)),
+        clipIndex: curT.index,
+        dimension: 'visualContinuity',
+        severity: 'warning',
+        explanation: `Low tail→head continuity (${Math.round(compat.total * 100)}%, lighting=${Math.round(compat.lightingScore * 100)}%).`,
+        suggestedFix: 'Swap incoming shot for better luma/color/motion match rather than blur.',
+      });
+    }
+  }
+  const avgBoundaryCompatibility = compatN > 0 ? compatSum / compatN : 0.72;
+  const visualContinuity = Math.round(clamp(avgBoundaryCompatibility * 112, 20, 100));
+
+  // 3) Pacing Variation (Coefficient of Variation of footage clip durations!)
+  const durs = footageTimings.map((t) => t.duration);
+  const meanDur = durs.reduce((a, b) => a + b, 0) / Math.max(1, durs.length);
+  const variance = durs.reduce((a, d) => a + (d - meanDur) ** 2, 0) / Math.max(1, durs.length);
+  const durationCV = meanDur > 0 ? Math.sqrt(variance) / meanDur : 0;
+  // Professional AMVs typically have duration CV between ~0.28 and ~0.68
+  const pacingVariation = Math.round(
+    clamp(durationCV < 0.14 ? 42 : durationCV < 0.24 ? 66 + (durationCV - 0.14) * 140 : durationCV <= 0.75 ? 84 + Math.min(16, (durationCV - 0.24) * 35) : 78, 25, 100)
+  );
+  if (durationCV < 0.18 && durs.length >= 6) {
+    weakSections.push({
+      startSec: 0,
+      endSec: Number(totalDuration.toFixed(2)),
+      dimension: 'pacingVariation',
+      severity: 'warning',
+      explanation: `Mechanical pacing detected (duration CV=${durationCV.toFixed(2)}; clips feel uniform).`,
+      suggestedFix: 'Contrast longer holds on calm/emotional beats with tighter impact cuts.',
+    });
+  }
+
+  // 4) Narrative Progression & 6-Act Climax Quality
+  const actsPresent = new Set<NarrativeAct>(footageClips.map((c) => c.narrativeAct).filter((a): a is NarrativeAct => Boolean(a)));
+  const intensities = footageClips.map((c) => (c.shotId ? sceneById.get(c.shotId)?.actionIntensity ?? 0.5 : 0.5));
+  const third = Math.max(1, Math.floor(intensities.length / 3));
+  const earlyInt = intensities.slice(0, third).reduce((a, b) => a + b, 0) / third;
+  const climaxClips = footageClips.filter((c) => c.phase === 'climax' || c.narrativeAct === 'CLIMAX');
+  const climaxInt =
+    climaxClips.length > 0
+      ? climaxClips.reduce((a, c) => a + (c.shotId ? sceneById.get(c.shotId)?.actionIntensity ?? 0.5 : 0.5), 0) / climaxClips.length
+      : intensities.slice(-third).reduce((a, b) => a + b, 0) / third;
+  const maxAvailableInt = Math.max(...intensities, 0.5);
+  const climaxIntensityRank = clamp(climaxInt / maxAvailableInt, 0, 1);
+  const buildsTowardClimax = climaxInt > earlyInt + 0.04;
+  const narrativeProgression = Math.round(
+    clamp(56 + actsPresent.size * 6.5 + (buildsTowardClimax ? 12 : -10), 25, 100)
+  );
+  const climaxQuality = Math.round(clamp(climaxIntensityRank * 92 + (climaxClips.length >= 2 ? 8 : -8), 25, 100));
+  if (!buildsTowardClimax && footageClips.length >= 6) {
+    weakSections.push({
+      startSec: Number((totalDuration * 0.65).toFixed(2)),
+      endSec: Number(totalDuration.toFixed(2)),
+      dimension: 'climaxQuality',
+      severity: 'warning',
+      explanation: `Climax intensity (${climaxInt.toFixed(2)}) does not clearly surpass opening (${earlyInt.toFixed(2)}).`,
+      suggestedFix: 'Reserve highest-intensity hero shots for CLIMAX instead of spending them early.',
+    });
+  }
+
+  // 5) Musical Synchronization
+  const beats = music?.beats || project.musicTimeline?.beats || [];
+  let driftSum = 0;
+  let driftN = 0;
+  for (let i = 1; i < footageTimings.length; i++) {
+    if (beats.length === 0) break;
+    let minD = Infinity;
+    for (const b of beats) minD = Math.min(minD, Math.abs(footageTimings[i].start - b.timeSec));
+    if (minD < 1.5) {
+      driftSum += minD;
+      driftN++;
+    }
+  }
+  const avgBeatDriftMs = driftN > 0 ? Math.round((driftSum / driftN) * 1000) : 0;
+  const musicalSync =
+    beats.length === 0 ? 70 : Math.round(clamp(100 - Math.max(0, avgBeatDriftMs - 55) * 0.34, 25, 100));
+
+  // 6) Transition Appropriateness (penalize blur/flash spam!)
+  const hardCount = footageClips.filter((c, i) => i === 0 || c.transitionIn === 'cut' || c.transitionIn === 'slow_pan').length;
+  const hardCutRatio = footageClips.length > 0 ? hardCount / footageClips.length : 1;
+  const blurTransitionCount = footageClips.filter((c) => BLUR_TRANSITION_KINDS.has(c.transitionIn)).length;
+  const flashTransitionCount = footageClips.filter((c) => FLASH_TRANSITION_KINDS.has(c.transitionIn)).length;
+  const blurLimit = Math.max(2, Math.floor(footageClips.length * 0.14));
+  const flashLimit = Math.max(1, Math.floor(footageClips.length * 0.09));
+  let trScore = 94;
+  if (blurTransitionCount > blurLimit) {
+    trScore -= (blurTransitionCount - blurLimit) * 10;
+    weakSections.push({
+      startSec: 0,
+      endSec: Number(totalDuration.toFixed(2)),
+      dimension: 'transitionAppropriateness',
+      severity: 'warning',
+      explanation: `Excessive blur transitions (${blurTransitionCount} used, recommended <= ${blurLimit}).`,
+      suggestedFix: 'Downgrade low-value whip/blur transitions to hard cuts or match cuts.',
+    });
+  }
+  if (flashTransitionCount > flashLimit) {
+    trScore -= (flashTransitionCount - flashLimit) * 12;
+    weakSections.push({
+      startSec: 0,
+      endSec: Number(totalDuration.toFixed(2)),
+      dimension: 'transitionAppropriateness',
+      severity: 'warning',
+      explanation: `Excessive flash/invert transitions (${flashTransitionCount} used, recommended <= ${flashLimit}).`,
+      suggestedFix: 'Reserve flashes strictly for primary drop or climax peak.',
+    });
+  }
+  if (hardCutRatio < 0.58) trScore -= Math.round((0.58 - hardCutRatio) * 80);
+  const transitionAppropriateness = Math.round(clamp(trScore, 20, 100));
+
+  // 7) Effect Restraint
+  const totalFx = footageClips.reduce((a, c) => a + (c.nodes || []).filter((n) => n.enabled).length, 0);
+  const avgEffectsPerClip = footageClips.length > 0 ? totalFx / footageClips.length : 0;
+  let fxScore = 96;
+  if (avgEffectsPerClip > 1.75) fxScore -= (avgEffectsPerClip - 1.75) * 28;
+  const overloaded = footageTimings.filter((t) => (t.clip.nodes || []).filter((n) => n.enabled).length >= 4);
+  fxScore -= overloaded.length * 8;
+  for (const ov of overloaded.slice(0, 3)) {
+    weakSections.push({
+      startSec: Number(ov.start.toFixed(2)),
+      endSec: Number(ov.end.toFixed(2)),
+      clipIndex: ov.index,
+      dimension: 'effectRestraint',
+      severity: 'warning',
+      explanation: `Clip #${ov.index + 1} stacks ${(ov.clip.nodes || []).filter((n) => n.enabled).length} effects, risking visual clutter.`,
+      suggestedFix: 'Trim to max 2-3 context-justified effects keeping subject clear.',
+    });
+  }
+  const effectRestraint = Math.round(clamp(fxScore, 20, 100));
+
+  // 8) Typography (non-overlap with subject/face + restrained density)
+  const nonOutroTexts = (project.texts || []).filter((t) => t.style !== 'outro_card');
+  let textFaceOverlapCount = 0;
+  for (const ov of nonOutroTexts) {
+    const owner = timings[clamp(ov.clipIndex, 0, Math.max(0, timings.length - 1))];
+    const sc = owner?.clip.shotId ? sceneById.get(owner.clip.shotId) : undefined;
+    if (textOverlapsSubject(ov, sc)) {
+      textFaceOverlapCount++;
+      weakSections.push({
+        startSec: Number((owner?.start ?? 0).toFixed(2)),
+        endSec: Number((owner?.end ?? 0).toFixed(2)),
+        clipIndex: owner?.index,
+        dimension: 'typography',
+        severity: 'warning',
+        explanation: `Overlay "${ov.text.slice(0, 20)}" overlaps subject/face area.`,
+        suggestedFix: 'Move text into opposite negative space (lower third / side band).',
+      });
+    }
+  }
+  const maxComfortTexts = Math.max(4, Math.round(totalDuration / 4.2));
+  const textPenalty = textFaceOverlapCount * 14 + Math.max(0, nonOutroTexts.length - maxComfortTexts) * 7;
+  const typography = Math.round(clamp(96 - textPenalty, 25, 100));
+
+  // 9) Ending / Integrated Outro Quality
+  const lastClip = clips[clips.length - 1];
+  const lastFoot = footageTimings[footageTimings.length - 1]?.clip;
+  const hasOutro = Boolean(lastClip && (lastClip.phase === 'outro' || lastClip.blackCard));
+  const outroIntegrated = Boolean(
+    hasOutro &&
+      lastClip.transitionIn === 'fade' &&
+      lastClip.transitionDuration >= 0.45 &&
+      (lastClip.outroAccentHex || lastClip.outroRevealMode || lastFoot?.velocityCurve === 'ramp_down')
+  );
+  const endingQuality = outroIntegrated ? 94 : hasOutro ? 68 : 48;
+  if (!outroIntegrated) {
+    weakSections.push({
+      startSec: Number(Math.max(0, totalDuration - 2.6).toFixed(2)),
+      endSec: Number(totalDuration.toFixed(2)),
+      clipIndex: clips.length - 1,
+      dimension: 'endingQuality',
+      severity: 'warning',
+      explanation: 'Outro feels abrupt rather than bridging the final shot palette & slow-down.',
+      suggestedFix: 'Apply ramp_down on final footage shot, palette-matched accent, and >=0.55s fade resolve.',
+    });
+  }
+
+  const dimensions: CreativeQualityDimensions = {
+    sceneDiversity,
+    visualContinuity,
+    narrativeProgression,
+    musicalSync,
+    transitionAppropriateness,
+    effectRestraint,
+    pacingVariation,
+    climaxQuality,
+    typography,
+    endingQuality,
+  };
+
+  const overallScore = Math.round(
+    sceneDiversity * 0.14 +
+      visualContinuity * 0.12 +
+      narrativeProgression * 0.1 +
+      musicalSync * 0.1 +
+      transitionAppropriateness * 0.12 +
+      effectRestraint * 0.1 +
+      pacingVariation * 0.08 +
+      climaxQuality * 0.09 +
+      typography * 0.07 +
+      endingQuality * 0.08
+  );
+
+  return {
+    overallScore,
+    dimensions,
+    measurableMetrics: {
+      uniqueSceneRatio: Number(uniqueSceneRatio.toFixed(3)),
+      compositionDupCount: rep.compositionDupIndices.length,
+      actionDupCount: rep.actionDupIndices.length,
+      durationCV: Number(durationCV.toFixed(3)),
+      hardCutRatio: Number(hardCutRatio.toFixed(3)),
+      blurTransitionCount,
+      flashTransitionCount,
+      avgEffectsPerClip: Number(avgEffectsPerClip.toFixed(2)),
+      avgBeatDriftMs,
+      avgBoundaryCompatibility: Number(avgBoundaryCompatibility.toFixed(3)),
+      textFaceOverlapCount,
+      climaxIntensityRank: Number(climaxIntensityRank.toFixed(3)),
+      outroIntegrated,
+    },
+    weakSections,
+    evaluatedAt: new Date().toISOString(),
+  };
+}
+
+/**
+ * Surgical, targeted post-score refinement pass:
+ * patches ONLY offending clips/transitions/effects/text/outro flagged in `weakSections`
+ * instead of regenerating the entire edit!
+ */
+export function applyTargetedCreativeRefinements(opts: {
+  clips: ClipItem[];
+  texts: TextOverlay[];
+  sceneById: Map<string, SceneRecord>;
+  scenePool: SceneRecord[];
+  plan: CreativeDirectionPlan;
+  accentHex: string;
+}): { clips: ClipItem[]; texts: TextOverlay[]; refinementsApplied: number } {
+  const clips = opts.clips.map((c) => ({
+    ...c,
+    nodes: c.nodes ? c.nodes.map((n) => ({ ...n })) : undefined,
+    aiTransition: c.aiTransition ? { ...c.aiTransition } : undefined,
+  }));
+  const texts = opts.texts.map((t) => ({ ...t }));
+  let refinementsApplied = 0;
+
+  const footageIndices = clips
+    .map((c, idx) => ({ c, idx }))
+    .filter((x) => !x.c.blackCard && x.c.phase !== 'outro');
+
+  // 1) Enforce strict blur & flash restraint budgets (keep ONLY the highest-impact ones!)
+  const blurLimit = Math.max(2, Math.floor(footageIndices.length * 0.14));
+  const blurCandidates = footageIndices
+    .filter((x) => BLUR_TRANSITION_KINDS.has(x.c.transitionIn))
+    .map((x) => {
+      const sc = x.c.shotId ? opts.sceneById.get(x.c.shotId) : undefined;
+      const keepScore =
+        (x.c.phase === 'climax' ? 4 : x.c.phase === 'drop' ? 3 : 0) + (sc?.motionEnergy ?? 0) * 2;
+      return { ...x, keepScore };
+    })
+    .sort((a, b) => b.keepScore - a.keepScore);
+  for (const dropBlur of blurCandidates.slice(blurLimit)) {
+    dropBlur.c.transitionIn = 'cut';
+    dropBlur.c.transitionDuration = 0.08;
+    dropBlur.c.transitionTier = 'hard_cut';
+    dropBlur.c.transitionReason = 'refined: removed excess blur transition';
+    if (dropBlur.c.nodes) {
+      dropBlur.c.nodes = dropBlur.c.nodes.filter((n) => n.kind !== 'directional_blur');
+    }
+    refinementsApplied++;
+  }
+
+  const flashLimit = Math.max(1, Math.floor(footageIndices.length * 0.09));
+  const flashCandidates = footageIndices
+    .filter((x) => FLASH_TRANSITION_KINDS.has(x.c.transitionIn))
+    .map((x) => ({
+      ...x,
+      keepScore: x.c.phase === 'drop' ? 4 : x.c.phase === 'climax' ? 3 : 0,
+    }))
+    .sort((a, b) => b.keepScore - a.keepScore);
+  for (const dropFlash of flashCandidates.slice(flashLimit)) {
+    dropFlash.c.transitionIn = 'cut';
+    dropFlash.c.transitionDuration = 0.08;
+    dropFlash.c.transitionTier = 'hard_cut';
+    dropFlash.c.transitionReason = 'refined: removed unnecessary beat flash';
+    if (dropFlash.c.nodes) {
+      dropFlash.c.nodes = dropFlash.c.nodes.filter((n) => n.kind !== 'exposure_bloom' && n.kind !== 'invert_flash');
+    }
+    refinementsApplied++;
+  }
+
+  // 2) Trim effect stacking > maxEffectsPerClip or excess non-climax chromatic aberration / shake
+  for (const { c } of footageIndices) {
+    if (!c.nodes) continue;
+    const isPeak = c.phase === 'climax' || c.phase === 'drop';
+    const sc = c.shotId ? opts.sceneById.get(c.shotId) : undefined;
+    const beforeLen = c.nodes.length;
+
+    c.nodes = c.nodes.filter((n) => {
+      if (n.kind === 'directional_blur' && (sc?.motionEnergy ?? 0) < 0.34) return false;
+      if (n.kind === 'rgb_split' && !isPeak) return false;
+      if (n.kind === 'shake_rot' && !isPeak && c.transitionIn === 'cut') return false;
+      return n.enabled;
+    });
+
+    const maxAllowed = isPeak ? Math.min(3, Math.max(2, opts.plan.rules.maxEffectsPerClip)) : Math.min(2, opts.plan.rules.maxEffectsPerClip);
+    if (c.nodes.length > maxAllowed) {
+      c.nodes = c.nodes.sort((a, b) => b.strength - a.strength).slice(0, maxAllowed);
+    }
+    if (c.nodes.length !== beforeLen) refinementsApplied++;
+  }
+
+  // 3) Fix framing monotony pairs by swapping ONLY the 2nd clip with an unused contrasting framing shot
+  const rep = detectVisualAndActionRepetition(clips, opts.sceneById);
+  const usedIds = new Set(clips.map((c) => c.shotId).filter((x): x is string => Boolean(x)));
+  const usedScenes: SceneRecord[] = clips
+    .map((c) => (c.shotId ? opts.sceneById.get(c.shotId) : undefined))
+    .filter((s): s is SceneRecord => Boolean(s));
+  const unused = opts.scenePool.filter((s) => s.usable && !usedIds.has(s.shotId));
+
+  for (const pair of rep.framingMonotonyPairs.slice(0, 8)) {
+    const target = clips[pair.b];
+    if (!target || target.blackCard || target.phase === 'climax' || target.phase === 'drop') continue;
+    const prevSc = clips[pair.a]?.shotId ? opts.sceneById.get(clips[pair.a].shotId!) : undefined;
+    const nextClip = clips[pair.b + 1];
+    const nextSc = nextClip && !nextClip.blackCard && nextClip.shotId ? opts.sceneById.get(nextClip.shotId) : undefined;
+    const alt = unused.find((cand) => {
+      if (usedIds.has(cand.shotId)) return false;
+      const candFraming = cand.framingClass || cand.shotType;
+      if (candFraming === pair.framing) return false;
+      if (nextSc && (nextSc.framingClass || nextSc.shotType) === candFraming) return false;
+      if (cand.duration < Math.max(0.45, (target.sourceEnd - target.sourceStart) * 0.65)) return false;
+      if (prevSc?.dhash && cand.dhash && computeHammingDistanceHex(prevSc.dhash, cand.dhash) <= 12) return false;
+      // Reject candidates visually similar to ANY already-used clip in the timeline
+      for (const us of usedScenes) {
+        if (cand.dhash && us.dhash && computeHammingDistanceHex(us.dhash, cand.dhash) <= 11) return false;
+        if (cand.headDhash && us.headDhash && computeHammingDistanceHex(us.headDhash, cand.headDhash) <= 10) return false;
+        if (cand.tailDhash && us.tailDhash && computeHammingDistanceHex(us.tailDhash, cand.tailDhash) <= 10) return false;
+      }
+      return true;
+    });
+    if (alt) {
+      const span = Math.min(alt.duration, Math.max(0.35, target.sourceEnd - target.sourceStart));
+      target.mediaId = alt.mediaId;
+      target.shotId = alt.shotId;
+      target.shotType = alt.shotType;
+      target.sourceStart = Number(Math.max(alt.start, alt.start + (alt.duration - span) * 0.45).toFixed(3));
+      target.sourceEnd = Number(Math.min(alt.end, target.sourceStart + span).toFixed(3));
+      target.brightnessLift = alt.brightnessLift;
+      target.boundaryValidated = true;
+      usedIds.add(alt.shotId);
+      usedScenes.push(alt);
+      refinementsApplied++;
+    }
+  }
+
+  // 4) Move any text overlay overlapping subject/face into negative space
+  for (let i = 0; i < texts.length; i++) {
+    const ov = texts[i];
+    if (ov.style === 'outro_card') continue;
+    const owner = clips[clamp(ov.clipIndex, 0, Math.max(0, clips.length - 1))];
+    const sc = owner?.shotId ? opts.sceneById.get(owner.shotId) : undefined;
+    if (textOverlapsSubject(ov, sc)) {
+      const role =
+        ov.style === 'character_title' || ov.style === 'hero_title'
+          ? 'title'
+          : ov.style === 'chrome_impact' || ov.style === 'impact'
+            ? 'climax'
+            : ov.style === 'bg_giant_name'
+              ? 'character'
+              : 'lyric';
+      const pos = computeNegativeSpacePosition(sc, role, i);
+      ov.positionX = pos.x;
+      ov.positionY = pos.y;
+      refinementsApplied++;
+    }
+  }
+
+  // 5) Ensure integrated outro (final clip ramp_down + palette-matched fade resolve)
+  const lastClip = clips[clips.length - 1];
+  const lastFoot = footageIndices[footageIndices.length - 1]?.c;
+  if (lastClip && (lastClip.phase === 'outro' || lastClip.blackCard)) {
+    const lastSc = lastFoot?.shotId ? opts.sceneById.get(lastFoot.shotId) : undefined;
+    if (lastFoot && lastFoot.velocityCurve !== 'ramp_down') {
+      lastFoot.velocityCurve = 'ramp_down';
+      refinementsApplied++;
+    }
+    if (lastClip.transitionIn !== 'fade' || lastClip.transitionDuration < 0.55 || !lastClip.outroRevealMode) {
+      lastClip.transitionIn = 'fade';
+      lastClip.transitionDuration = 0.62;
+      lastClip.outroAccentHex = lastSc?.dominantColorHex || opts.accentHex;
+      lastClip.outroRevealMode = 'fade_resolve';
+      lastClip.transitionTier = 'dissolve';
+      lastClip.transitionReason = 'integrated musical-phrase fade resolve';
+      refinementsApplied++;
+    }
+  }
+
+  return { clips, texts, refinementsApplied };
+}
+
+
+
+// ============================================================================
+// FILE: src/server/intelligentEditor.ts (lines 1015-1107)
+// ============================================================================
+
+ * - Glow bloom sparingly on lighting/hero/climax moments
+ * - Keeps subjects crisp and recognizable across the entire timeline!
+ */
+export function applyContextAwareEffects(opts: {
+  clips: ClipItem[];
+  plan: CreativeDirectionPlan;
+  sceneById?: Map<string, SceneRecord>;
+}): ClipItem[] {
+  const rules = opts.plan.rules;
+
+  return opts.clips.map((clip, idx) => {
+    if (clip.blackCard || clip.phase === 'outro' || clip.phase === 'breather') {
+      return { ...clip, shake: 0, cutInZoom: 1, velocityCurve: 'flat', nodes: [] };
+    }
+
+    const sc = clip.shotId && opts.sceneById ? opts.sceneById.get(clip.shotId) : undefined;
+    const isPeak = clip.phase === 'drop' || clip.phase === 'climax';
+    const isCalm = clip.phase === 'dialogue' || opts.plan.styleId === 'emotional' || opts.plan.styleId === 'storytelling';
+    const tr = clip.transitionIn;
+
+    // Velocity curve selected by style probability & clip role (preserve ramp_down on ending clip!)
+    let velocityCurve: VelocityCurve = clip.velocityCurve || 'flat';
+    if (!isCalm && velocityCurve === 'flat') {
+      const roll = ((idx * 37) % 100) / 100;
+      if (roll < rules.speedRampProbability) {
+        if (isPeak && (sc?.duration ?? 1) >= 0.65) velocityCurve = 'impact_ramp';
+        else if (clip.phase === 'hero' || clip.phase === 'character') velocityCurve = 'ramp_down';
+        else if (opts.plan.styleId === 'velocity') velocityCurve = idx % 2 === 0 ? 'impact_ramp' : 'ramp_up';
+      }
+    }
+    if (isCalm && velocityCurve !== 'ramp_down') velocityCurve = 'flat';
+
+    // Context-gated shake: ONLY on true drop/climax impacts (never routine action!)
+    let shake = 0;
+    if (!isCalm && isPeak) {
+      shake = rules.allowShakeMax * (clip.phase === 'climax' ? 0.78 : 0.62);
+    } else if (!isCalm && tr === 'impact_bw') {
+      shake = rules.allowShakeMax * 0.48;
+    }
+    shake = Number(clamp(shake, 0, rules.allowShakeMax).toFixed(2));
+
+    let cutInZoom = 1.0;
+    if (!isCalm) {
+      if (clip.phase === 'climax') cutInZoom = clamp(1.16, 1.0, rules.allowZoomMax);
+      else if (clip.phase === 'drop') cutInZoom = clamp(1.12, 1.0, rules.allowZoomMax);
+      else if (tr === 'zoom_punch' || tr === 'depth_push_3d') cutInZoom = clamp(1.1, 1.0, rules.allowZoomMax);
+    }
+    cutInZoom = Number(clamp(cutInZoom, 1.0, rules.allowZoomMax).toFixed(2));
+
+    // Strictly justified effect nodes — keep subjects clean & recognizable!
+    const nodes: EffectNode[] = [];
+    const maxAllowed = isPeak ? Math.min(3, Math.max(2, rules.maxEffectsPerClip)) : Math.min(1, rules.maxEffectsPerClip);
+    const pushNode = (kind: EffectNodeKind, strength: number) => {
+      if (nodes.length >= maxAllowed) return;
+      if (nodes.some((n) => n.kind === kind)) return;
+      nodes.push({
+        id: `fx_${idx}_${kind}`,
+        kind,
+        enabled: true,
+        strength: Number(clamp(strength, 0.2, 0.92).toFixed(2)),
+      });
+    };
+
+    if (opts.plan.styleId === 'emotional' || opts.plan.styleId === 'storytelling') {
+      if (isPeak || sc?.lighting === 'high_key') pushNode('glow_bloom', 0.26);
+    } else {
+      if (tr === 'impact_bw') pushNode('bw_impact', 0.85);
+      else if (tr === 'exposure_flash' && isPeak) pushNode('exposure_bloom', 0.48);
+      else if (BLUR_TRANSITION_KINDS.has(tr) && (sc?.motionEnergy ?? 0) >= 0.42) pushNode('directional_blur', 0.46);
+
+      if (clip.phase === 'climax' && (opts.plan.styleId === 'aggressive' || opts.plan.styleId === 'phonk')) {
+        pushNode('rgb_split', 0.44);
+      }
+      if (cutInZoom >= 1.12 && isPeak) pushNode('zoom_kick', 0.48);
+      if (shake >= 0.34 && isPeak) pushNode('shake_rot', shake);
+      if ((clip.phase === 'hero' || clip.phase === 'climax') && (sc?.lighting === 'high_contrast' || sc?.lighting === 'low_key')) {
+        pushNode('glow_bloom', 0.32);
+      }
+    }
+
+    return {
+      ...clip,
+      velocityCurve,
+      shake,
+      cutInZoom,
+      keyframes:
+        cutInZoom >= 1.12
+          ? { scaleStart: cutInZoom, scaleEnd: 1.0, curve: 'ease_out_exp' }
+          : undefined,
+      nodes,
+    };
+  });
+}
+
+
+// ============================================================================
+// FILE: src/server/aiEditEnhancer.ts (712 lines)
+// ============================================================================
+
+import crypto from 'crypto';
+import {
+  computeTimelineTimings,
+  type AITransitionSpec,
+  type ClipItem,
+  type ClipTiming,
+  type EffectNode,
+  type SceneRecord,
+  type TextOverlay,
+  type TextTone,
+  type TransitionBlueprintId,
+  type TransitionSfxKind,
+  type VelocityCurve,
+  type WordTimestamp,
+} from '../types';
+import {
+  buildBlueprintTransition,
+  runTransitionQualityControl,
+} from '../utils/transitionKeyframes';
+import { specToStructuredBlueprint } from '../utils/transitionBlueprint';
+import { buildKeyframesForStyle, mapToCanonicalStyle } from './captionEngine';
+import { computeNegativeSpacePosition } from './creativeQuality';
+
+const STOP_WORDS = new Set([
+  'the', 'and', 'for', 'with', 'from', 'that', 'this', 'into', 'your', 'edit', 'edits',
+  'clip', 'clips', 'video', 'videos', 'raw', 'footage', 'amv', 'mp4', 'mov', 'mkv', 'webm',
+  '1080p', '720p', '4k', 'hd', 'fps', 'screen', 'recording', 'naruto', 'shippuden', 'anime',
+  'full', 'hd', 'official', 'twixtor', 'scene', 'scenes', 'pack', 'best', 'moments', 'part',
+  'ep', 'episode', 'season', 'new', 'cut', 'final', 'v1', 'v2', 'v3', 'feat', 'ft',
+  'make', 'create', 'style', 'high', 'energy', 'fast', 'paced', 'cinematic', 'sick', 'cool',
+  'like', 'with', 'about', 'using', 'based', 'over', 'audio', 'song', 'track', 'music',
+]);
+
+function clamp(v: number, lo: number, hi: number): number {
+  return Math.max(lo, Math.min(hi, v));
+}
+
+export interface MediaNameRef {
+  id: string;
+  name: string;
+  displayName?: string;
+}
+
+/**
+ * Extracts crisp, human-meaningful subject/character names from footage filenames
+ * and the creative brief (e.g. "Itachi Uchiha Naruto Shippuden" -> "ITACHI").
+ */
+export function extractSubjectNamesFromMedia(
+  videos: MediaNameRef[],
+  brief = ''
+): { heroWord: string; subjects: string[]; subjectByMediaId: Map<string, string> } {
+  const subjectByMediaId = new Map<string, string>();
+  const seen = new Set<string>();
+  const subjects: string[] = [];
+
+  for (const v of videos) {
+    const raw = (v.displayName || v.name || '').replace(/\.[^.]+$/, '');
+    const tokens = raw
+      .replace(/[_-]+/g, ' ')
+      .split(/\s+/)
+      .map((t) => t.replace(/[^a-zA-Z0-9]/g, '').trim())
+      .filter((t) => t.length >= 3 && !/^\d+$/.test(t) && !STOP_WORDS.has(t.toLowerCase()));
+
+    const primary = tokens[0]?.toUpperCase();
+    if (primary) {
+      subjectByMediaId.set(v.id, primary);
+      if (!seen.has(primary)) {
+        seen.add(primary);
+        subjects.push(primary);
+      }
+    }
+  }
+
+  const briefWords = brief
+    .replace(/[_-]+/g, ' ')
+    .split(/\s+/)
+    .map((t) => t.replace(/[^a-zA-Z0-9]/g, '').trim())
+    .filter((t) => t.length >= 3 && !/^\d+$/.test(t) && !STOP_WORDS.has(t.toLowerCase()));
+
+  const heroWord =
+    briefWords.length > 0
+      ? briefWords.slice(0, 2).join(' ').toUpperCase()
+      : subjects[0] || 'LIMITLESS';
+
+  return { heroWord, subjects, subjectByMediaId };
+}
+
+/** Picks an accent color hex & text tone tailored to the edit theme/subjects. */
+export function pickThemeAccent(
+  brief: string,
+  subjects: string[] = []
+): { hex: string; tone: TextTone } {
+  const corpus = `${brief} ${subjects.join(' ')}`.toLowerCase();
+  if (/uchiha|itachi|sasuke|sharingan|akatsuki|crimson|blood|fire|rage|demon|sukuna|red|dark/.test(corpus)) {
+    return { hex: '#EF4444', tone: 'crimson' };
+  }
+  if (/cyber|edgerunner|neon|gojo|blue|ice|lightning|electric|thunder|cyan|water|storm/.test(corpus)) {
+    return { hex: '#22D3EE', tone: 'cyan' };
+  }
+  if (/gold|sun|light|yellow|king|crown|super|naruto|amber|god|divine|legend/.test(corpus)) {
+    return { hex: '#F59E0B', tone: 'gold' };
+  }
+  return { hex: '#EF4444', tone: 'crimson' };
+}
+
+function buildEnhancedNodesForClip(
+  clip: ClipItem,
+  idx: number,
+  isDropOrPeak: boolean
+): EffectNode[] {
+  const existingByKind = new Map<EffectNode['kind'], EffectNode>();
+  for (const n of clip.nodes || []) {
+    existingByKind.set(n.kind, { ...n });
+  }
+  const ensure = (kind: EffectNode['kind'], strength: number) => {
+    const prev = existingByKind.get(kind);
+    if (prev) {
+      prev.enabled = true;
+      prev.strength = Number(Math.max(prev.strength, strength).toFixed(2));
+      return;
+    }
+    existingByKind.set(kind, {
+      id: `ai_n_${idx}_${kind}`,
+      kind,
+      enabled: true,
+      strength: Number(clamp(strength, 0.25, 1.3).toFixed(2)),
+    });
+  };
+
+  if (clip.blackCard || clip.phase === 'outro' || clip.phase === 'breather') {
+    return [];
+  }
+
+  const tr = clip.transitionIn;
+  const isClimax = clip.phase === 'climax';
+  const isDrop = clip.phase === 'drop';
+  if (tr === 'impact_bw') {
+    ensure('bw_impact', 0.85);
+  } else if ((tr === 'exposure_flash' || tr === 'flash') && (isDrop || isClimax)) {
+    ensure('exposure_bloom', 0.48);
+  } else if (
+    (tr === 'whip_left' || tr === 'whip_right' || tr === 'whip_up' || tr === 'whip_down' || tr === 'spin_whip' || tr === 'speed_wipe') &&
+    isDropOrPeak
+  ) {
+    ensure('directional_blur', 0.48);
+  }
+  if ((tr === 'zoom_punch' || tr === 'depth_push_3d') && (isDrop || isClimax)) {
+    ensure('zoom_kick', 0.48);
+  }
+  if (isClimax && (tr === 'glitch' || clip.shake >= 0.45)) {
+    ensure('rgb_split', 0.44);
+  }
+  if ((isClimax || clip.phase === 'hero') && existingByKind.size < 2) {
+    ensure('glow_bloom', 0.34);
+  }
+  if (clip.shake >= 0.38 && (isDrop || isClimax)) {
+    ensure('shake_rot', Math.min(0.68, clip.shake));
+  }
+
+  return Array.from(existingByKind.values()).slice(0, isClimax ? 3 : 2);
+}
+
+/**
+ * Ensures AI-generated edits actually use dynamic velocity curves, shake, zoom punch,
+ * and rich per-clip effect stacks instead of leaving clips flat with empty nodes.
+ */
+export function enhanceClipEffectsAndVelocity(
+  clips: ClipItem[],
+  opts?: { brief?: string }
+): ClipItem[] {
+  const highEnergy = !opts?.brief || !/calm|sad|slow|ambient|soft|chill|nostalgic/i.test(opts.brief);
+  const velCycle: VelocityCurve[] = ['impact_ramp', 'ramp_up', 'ramp_down', 'impact_ramp'];
+
+  return clips.map((clip, idx) => {
+    if (clip.blackCard || clip.phase === 'outro' || clip.phase === 'breather') {
+      return clip;
+    }
+
+    const isAction = clip.phase === 'drop' || clip.phase === 'volley' || clip.phase === 'climax' || clip.phase === 'hero';
+    const isDropOrPeak =
+      clip.phase === 'drop' ||
+      clip.phase === 'climax' ||
+      clip.transitionIn === 'flash' ||
+      clip.transitionIn === 'strobe_finale' ||
+      clip.transitionIn === 'impact_bw';
+
+    let velocityCurve = clip.velocityCurve || 'flat';
+    if (highEnergy && velocityCurve === 'flat') {
+      if (clip.phase === 'drop' || clip.phase === 'climax') {
+        velocityCurve = 'impact_ramp';
+      } else if (clip.phase === 'volley' && idx % 2 === 0) {
+        velocityCurve = velCycle[idx % velCycle.length];
+      } else if (clip.phase === 'hero') {
+        velocityCurve = 'ramp_down';
+      } else if (clip.phase === 'opening' && idx > 0) {
+        velocityCurve = 'ramp_up';
+      }
+    }
+
+    let shake = clip.shake || 0;
+    if (highEnergy && isAction && shake < 0.28) {
+      if (clip.phase === 'drop' || clip.phase === 'climax') shake = 0.62;
+      else if (isDropOrPeak) shake = 0.52;
+      else if (clip.phase === 'volley' && clip.transitionIn !== 'cut') shake = 0.36;
+      else if (clip.phase === 'hero') shake = 0.28;
+    }
+
+    let cutInZoom = clip.cutInZoom || 1;
+    if (highEnergy && isAction && cutInZoom < 1.08 && clip.phase !== 'opening') {
+      if (clip.phase === 'drop') cutInZoom = 1.24;
+      else if (clip.phase === 'climax') cutInZoom = 1.22;
+      else if (clip.phase === 'volley' && idx % 3 === 1) cutInZoom = 1.18;
+    }
+
+    const updated: ClipItem = {
+      ...clip,
+      velocityCurve,
+      shake: Number(clamp(shake, 0, 1.15).toFixed(2)),
+      cutInZoom: Number(clamp(cutInZoom, 1, 1.38).toFixed(2)),
+      keyframes:
+        clip.keyframes ||
+        (cutInZoom >= 1.14
+          ? { scaleStart: Math.max(1.14, cutInZoom), scaleEnd: 1.0, curve: 'ease_out_exp' }
+          : undefined),
+    };
+    updated.nodes = buildEnhancedNodesForClip(updated, idx, isDropOrPeak);
+    return updated;
+  });
+}
+
+function nearestBeat(timeSec: number, beatsRel: number[]): number | undefined {
+  if (!beatsRel || beatsRel.length === 0) return undefined;
+  let best = beatsRel[0];
+  let bestDiff = Math.abs(timeSec - best);
+  for (let i = 1; i < beatsRel.length; i++) {
+    const d = Math.abs(timeSec - beatsRel[i]);
+    if (d < bestDiff) {
+      best = beatsRel[i];
+      bestDiff = d;
+    }
+  }
+  return Number(best.toFixed(3));
+}
+
+/**
+ * Connects AI Generate & Auto-Edit directly to the real AI Transition Engine:
+ * attaches verified, beat-synced AITransitionSpec + v2 StructuredTransitionBlueprint
+ * + procedural A3 SFX onto the edit's key emotional junctions in <5ms.
+ */
+export function attachAITransitionEngineToClips(
+  clips: ClipItem[],
+  opts: {
+    fps?: number;
+    brief?: string;
+    subjects?: string[];
+    beatsRel?: number[];
+    maxTransitions?: number;
+  }
+): { clips: ClipItem[]; attachedCount: number } {
+  const fps = opts.fps === 60 ? 60 : 30;
+  const { items } = computeTimelineTimings(clips, fps);
+  if (items.length < 3) return { clips, attachedCount: 0 };
+
+  const accent = pickThemeAccent(opts.brief || '', opts.subjects);
+  const maxCount = clamp(opts.maxTransitions ?? Math.max(5, Math.min(9, Math.round(items.length / 3.8))), 4, 10);
+
+  // Score every eligible junction (prev & cur must both be real video footage!)
+  const candidates: Array<{ idx: number; score: number; reason: string; preferred: TransitionBlueprintId }> = [];
+  for (let i = 1; i < items.length; i++) {
+    const prev = items[i - 1];
+    const cur = items[i];
+    if (prev.clip.blackCard || cur.clip.blackCard) continue;
+    if (cur.clip.phase === 'outro' || cur.clip.phase === 'breather') continue;
+    const minDur = Math.min(prev.duration, cur.duration);
+    if (minDur < 0.34) continue;
+
+    let score = 0;
+    let reason = 'rhythmic accent';
+    let preferred: TransitionBlueprintId = 'cinematic_zoom_overlay';
+
+    if (cur.clip.phase === 'drop') {
+      score += 100;
+      reason = 'beat-drop impact entry';
+      preferred = 'warp_impact';
+    } else if (cur.clip.phase === 'climax') {
+      score += 95;
+      reason = 'climax escalation burst';
+      preferred = 'rotational_impact';
+    } else if (cur.clip.phase === 'character' || prev.clip.phase === 'breather') {
+      score += 88;
+      reason = 'character reveal transition';
+      preferred = 'character_mask_reveal';
+    } else if (cur.clip.phase === 'hero') {
+      score += 76;
+      reason = 'hero payoff shot';
+      preferred = 'cinematic_zoom_overlay';
+    }
+
+    if (prev.clip.mediaId !== cur.clip.mediaId) {
+      score += 34;
+      if (score < 70) {
+        reason = 'cross-character kinetic switch';
+        preferred = i % 2 === 0 ? 'rotational_impact' : 'eye_match';
+      }
+    }
+
+    if (cur.clip.transitionIn !== 'cut') {
+      score += 18;
+      if (cur.clip.transitionIn === 'whip_left' || cur.clip.transitionIn === 'whip_right') {
+        preferred = 'rotational_impact';
+      } else if (cur.clip.transitionIn === 'light_leak' || cur.clip.transitionIn === 'burn_bloom') {
+        preferred = 'double_exposure_flow';
+      } else if (cur.clip.transitionIn === 'glitch' || cur.clip.transitionIn === 'impact_bw') {
+        preferred = 'warp_impact';
+      } else if (cur.clip.transitionIn === 'zoom_punch' || cur.clip.transitionIn === 'depth_push_3d') {
+        preferred = 'cinematic_zoom_overlay';
+      }
+    }
+
+    if (minDur >= 0.55) score += 12;
+    candidates.push({ idx: i, score, reason, preferred });
+  }
+
+  candidates.sort((a, b) => b.score - a.score);
+
+  // Pick top junctions enforcing minimum spacing so hard beat cuts breathe cleanly
+  const chosen: typeof candidates = [];
+  for (const cand of candidates) {
+    if (chosen.length >= maxCount) break;
+    if (chosen.some((c) => Math.abs(c.idx - cand.idx) < 2)) continue;
+    chosen.push(cand);
+  }
+  chosen.sort((a, b) => a.idx - b.idx);
+
+  const bpRotation: TransitionBlueprintId[] = [
+    'cinematic_zoom_overlay',
+    'rotational_impact',
+    'warp_impact',
+    'character_mask_reveal',
+    'double_exposure_flow',
+    'eye_match',
+  ];
+
+  const sfxByBlueprint: Record<TransitionBlueprintId, TransitionSfxKind> = {
+    cinematic_zoom_overlay: 'whoosh',
+    rotational_impact: 'swish',
+    character_mask_reveal: 'riser',
+    double_exposure_flow: 'swish',
+    warp_impact: 'glitch',
+    eye_match: 'impact',
+    custom: 'whoosh',
+  };
+
+  const outClips = clips.map((c) => ({ ...c }));
+  const usedCounts = new Map<TransitionBlueprintId, number>();
+
+  for (let k = 0; k < chosen.length; k++) {
+    const pick = chosen[k];
+    const prev = items[pick.idx - 1];
+    const cur = items[pick.idx];
+    const outDur = prev.duration;
+    const inDur = cur.duration;
+    const maxSafeDur = Math.max(0.16, Math.min(0.46, Math.min(outDur, inDur) * 0.42));
+
+    let bp = pick.preferred;
+    if ((usedCounts.get(bp) || 0) >= 2) {
+      bp = bpRotation.find((b) => (usedCounts.get(b) || 0) < 2) || bpRotation[k % bpRotation.length];
+    }
+    usedCounts.set(bp, (usedCounts.get(bp) || 0) + 1);
+
+    const isPeak = cur.clip.phase === 'drop' || cur.clip.phase === 'climax';
+    const beatSec = nearestBeat(cur.start, opts.beatsRel || []);
+    const dirDeg = [0, 180, 35, 325, 90, 270][k % 6];
+
+    const spec: AITransitionSpec = buildBlueprintTransition(bp, {
+      id: `aitr_auto_${pick.idx}_${crypto.randomBytes(2).toString('hex')}`,
+      duration: Number(clamp(isPeak ? maxSafeDur : maxSafeDur * 0.88, 0.16, 0.46).toFixed(3)),
+      intensity: isPeak ? 0.9 : 0.78,
+      directionDeg: dirDeg,
+      beatSyncMode: isPeak ? 'on_beat' : 'through_beat',
+      easing: isPeak ? 'velocity_curve' : 'ease_in_out',
+      aiReasoning: `AI Transition Engine applied ${bp.replace(/_/g, ' ')} on ${pick.reason}${
+        beatSec !== undefined ? ` (locked to beat at ${beatSec.toFixed(2)}s)` : ''
+      }.`,
+    });
+
+    // Enable theme-matched edge glow on character reveals, drops & climaxes
+    if (isPeak || bp === 'character_mask_reveal' || bp === 'warp_impact') {
+      spec.edge.enabled = true;
+      spec.edge.color = accent.hex;
+      spec.edge.intensity = isPeak ? 0.72 : 0.54;
+      spec.edge.glowRadius = 0.6;
+    }
+
+    // Wire real transition SFX so A3 audio fires on live playback!
+    spec.sfx = {
+      kind: isPeak ? 'bass_hit' : sfxByBlueprint[bp],
+      volume: isPeak ? 0.78 : 0.58,
+      timingOffsetSec: -0.02,
+      pitch: isPeak ? 0.9 : 1.0,
+    };
+
+    const { spec: qcSpec } = runTransitionQualityControl(spec, outDur, inDur);
+    qcSpec.blueprintV2 = specToStructuredBlueprint(qcSpec, fps);
+    if (beatSec !== undefined) {
+      qcSpec.blueprintV2.audioSync.targetBeatSec = beatSec;
+    }
+
+    outClips[pick.idx] = {
+      ...outClips[pick.idx],
+      transitionDuration: qcSpec.duration,
+      aiTransition: qcSpec,
+    };
+  }
+
+  return { clips: outClips, attachedCount: chosen.length };
+}
+
+/**
+ * Guarantees AI-generated edits include rich, readable, context-relevant text overlays
+ * anchored to real footage subjects, creative brief, and audio lyrics — never a tiny 6-frame blink.
+ */
+export function ensureReadableRelevantTexts(
+  existingTexts: TextOverlay[],
+  clips: ClipItem[],
+  timings: ClipTiming[],
+  opts: {
+    fps?: number;
+    brief: string;
+    videos: MediaNameRef[];
+    lyricWords?: WordTimestamp[];
+    customLyrics?: string;
+    creatorName?: string;
+    socialHandles?: string;
+    avatarUrl?: string;
+    sceneById?: Map<string, SceneRecord>;
+    maxBodyOverlays?: number;
+  }
+): TextOverlay[] {
+  const fps = opts.fps === 60 ? 60 : 30;
+  const { heroWord, subjects, subjectByMediaId } = extractSubjectNamesFromMedia(opts.videos, opts.brief);
+  const accent = pickThemeAccent(opts.brief, subjects);
+  const totalFrames = Math.max(30, Math.round((timings[timings.length - 1]?.end || 20) * fps));
+
+  const outroEntry = timings[timings.length - 1];
+  const outroClipIdx = outroEntry?.clip.blackCard && outroEntry.clip.phase === 'outro' ? outroEntry.index : -1;
+
+  // 1) Normalize every existing text so it stays readable (never clipped to 6 frames!)
+  const normalized: TextOverlay[] = existingTexts
+    .filter((ov) => ov.text?.trim())
+    .map((ov) => {
+      const owner = timings[clamp(ov.clipIndex, 0, Math.max(0, timings.length - 1))];
+      if (!owner) return ov;
+      if (ov.style === 'outro_card') {
+        const sF = Math.max(owner.startFrame + 2, Math.round((owner.start + 0.12) * fps));
+        const eF = Math.max(sF + 18, owner.endFrame);
+        return { ...ov, startFrame: sF, endFrame: eF, keyframes: buildKeyframesForStyle('outro', fps) };
+      }
+
+      const rawStart = owner.settledFrame;
+      // Minimum readable window: 0.75s (22f @30fps), allowed to gently carry past short rapid cuts
+      const minReadableFrames = Math.round(0.75 * fps);
+      const maxEndLimit = outroClipIdx >= 0 ? Math.max(rawStart + 10, timings[outroClipIdx].startFrame - 2) : totalFrames - 2;
+      const desiredEnd = Math.max(rawStart + minReadableFrames, owner.endFrame - 1);
+      const endFrame = Math.min(maxEndLimit, desiredEnd);
+      const startFrame = Math.max(0, Math.min(rawStart, endFrame - 8));
+      const sc = owner.clip.shotId && opts.sceneById ? opts.sceneById.get(owner.clip.shotId) : undefined;
+      const isHeroRole = ov.style === 'character_title' || ov.style === 'hero_title';
+      const isClimaxRole = ov.style === 'chrome_impact' || ov.style === 'impact';
+      const safePos =
+        owner.clip.blackCard || !sc
+          ? { x: ov.positionX ?? 0.5, y: ov.positionY ?? 0.78 }
+          : computeNegativeSpacePosition(sc, isHeroRole ? 'title' : isClimaxRole ? 'climax' : ov.style === 'bg_giant_name' ? 'character' : 'lyric', owner.index);
+      return {
+        ...ov,
+        positionX: owner.clip.blackCard ? 0.5 : safePos.x,
+        positionY: owner.clip.blackCard ? 0.5 : safePos.y,
+        chromatic: isClimaxRole || ov.style === 'impact',
+        letterSpacing: ov.letterSpacing ?? (isHeroRole ? 3 : isClimaxRole ? 2 : 1),
+        delayIn: Number(Math.max(0.06, (startFrame - owner.startFrame) / fps).toFixed(2)),
+        startFrame,
+        endFrame,
+        keyframes: buildKeyframesForStyle(mapToCanonicalStyle(ov.style), fps),
+      };
+    });
+
+  const nonOutro = normalized.filter((t) => t.style !== 'outro_card');
+  const existingTextLower = new Set(nonOutro.map((t) => t.text.trim().toLowerCase()));
+  const usedClipIndices = new Set(nonOutro.map((t) => t.clipIndex));
+
+  const wordsOf = (s: string) =>
+    s
+      .toLowerCase()
+      .replace(/[^a-z0-9\s]/g, '')
+      .split(/\s+/)
+      .filter((w) => w.length >= 2);
+
+  const isDuplicateText = (candidate: string): boolean => {
+    const low = candidate.trim().toLowerCase();
+    if (!low) return true;
+    if (existingTextLower.has(low)) return true;
+    const cw = new Set(wordsOf(candidate));
+    if (cw.size === 0) return false;
+    for (const prev of existingTextLower) {
+      if (prev.includes(low) || low.includes(prev)) return true;
+      const pw = wordsOf(prev);
+      if (pw.length === 0) continue;
+      let shared = 0;
+      for (const w of pw) if (cw.has(w)) shared++;
+      if (shared / Math.min(cw.size, pw.length) >= 0.6) return true;
+    }
+    return false;
+  };
+
+  const overlapsExistingWindow = (sF: number, eF: number): boolean =>
+    normalized.some(
+      (o) =>
+        o.style !== 'outro_card' &&
+        typeof o.startFrame === 'number' &&
+        typeof o.endFrame === 'number' &&
+        Math.max(sF, o.startFrame) < Math.min(eF, o.endFrame) - 3
+    );
+
+  const addOverlay = (
+    timing: ClipTiming,
+    text: string,
+    style: TextOverlay['style'],
+    tone: TextTone,
+    optsOv?: { subtext?: string; x?: number; y?: number; minSec?: number }
+  ) => {
+    const clean = text.trim();
+    if (!clean || isDuplicateText(clean)) return;
+
+    const maxEndLimit = outroClipIdx >= 0 ? Math.max(timing.settledFrame + 10, timings[outroClipIdx].startFrame - 2) : totalFrames - 2;
+    const minFrames = Math.round((optsOv?.minSec ?? 0.9) * fps);
+    const startFrame = Math.max(0, Math.min(timing.settledFrame, maxEndLimit - 8));
+    const endFrame = Math.min(maxEndLimit, Math.max(startFrame + minFrames, timing.endFrame - 1));
+    if (overlapsExistingWindow(startFrame, endFrame)) return;
+
+    existingTextLower.add(clean.toLowerCase());
+    usedClipIndices.add(timing.index);
+
+    normalized.push({
+      id: `ai_rel_${timing.index}_${crypto.randomBytes(2).toString('hex')}`,
+      clipIndex: timing.index,
+      text: clean.slice(0, 40),
+      subtext: optsOv?.subtext,
+      style,
+      anim: style === 'bg_giant_name' ? 'fade' : 'pop',
+      tone,
+      blendMode: style === 'scene_ink' ? 'multiply' : style === 'outro_card' ? 'normal' : 'screen',
+      chromatic: style !== 'outro_card',
+      tiltDeg: style === 'scene_ink' ? -4 : 0,
+      positionX: optsOv?.x ?? (style === 'scene_ink' ? 0.28 : 0.5),
+      positionY: optsOv?.y ?? (style === 'character_title' || style === 'bg_giant_name' ? 0.5 : style === 'thin_glow' ? 0.76 : 0.72),
+      delayIn: Number(Math.max(0.04, (startFrame - timing.startFrame) / fps).toFixed(2)),
+      tailPad: 0.03,
+      startFrame,
+      endFrame,
+      keyframes: buildKeyframesForStyle(mapToCanonicalStyle(style), fps),
+    });
+  };
+
+  const maxBodyOverlays = opts.maxBodyOverlays ?? Math.max(3, Math.min(5, Math.round((timings[timings.length - 1]?.end || 22) / 5.2)));
+  const sceneFor = (t: ClipTiming) => (t.clip.shotId && opts.sceneById ? opts.sceneById.get(t.clip.shotId) : undefined);
+
+  // 2) Ensure opening/hero brief title exists in negative space (never hiding faces!)
+  const openingTiming = timings.find((t) => !t.clip.blackCard && t.index >= 0 && t.index <= 2);
+  if (openingTiming && !existingTextLower.has(heroWord.toLowerCase())) {
+    const pos = computeNegativeSpacePosition(sceneFor(openingTiming), 'title', 0);
+    addOverlay(openingTiming, heroWord, 'character_title', 'white', {
+      subtext: subjects.length > 1 ? subjects.slice(0, 2).join(' · ') : 'ACT I',
+      x: pos.x,
+      y: pos.y,
+      minSec: 1.15,
+    });
+  }
+
+  // 3) Restrained character/subject accents (max 2 subjects so footage breathes!)
+  for (let sIdx = 0; sIdx < Math.min(2, subjects.length); sIdx++) {
+    if (normalized.filter((t) => t.style !== 'outro_card').length >= maxBodyOverlays - 1) break;
+    const subj = subjects[sIdx];
+    if (existingTextLower.has(subj.toLowerCase())) continue;
+    const targetTiming =
+      timings.find(
+        (t) =>
+          !t.clip.blackCard &&
+          t.index > 0 &&
+          t.index !== outroClipIdx &&
+          !usedClipIndices.has(t.index) &&
+          subjectByMediaId.get(t.clip.mediaId) === subj &&
+          t.index >= Math.floor(timings.length * (0.22 + sIdx * 0.28))
+      ) ||
+      timings.find(
+        (t) =>
+          !t.clip.blackCard &&
+          t.index > 0 &&
+          t.index !== outroClipIdx &&
+          !usedClipIndices.has(t.index) &&
+          subjectByMediaId.get(t.clip.mediaId) === subj
+      );
+
+    if (targetTiming) {
+      const pos = computeNegativeSpacePosition(sceneFor(targetTiming), 'character', sIdx);
+      addOverlay(targetTiming, subj, 'thin_glow', sIdx === 0 ? accent.tone : 'white', {
+        x: pos.x,
+        y: pos.y,
+        minSec: 0.95,
+      });
+    }
+  }
+
+  // 4) Optional single verbatim lyric accent ONLY when budget allows
+  const lyricPhrases: Array<{ text: string; startSec: number }> = [];
+  if (opts.lyricWords && opts.lyricWords.length > 0) {
+    let chunk: WordTimestamp[] = [];
+    for (const w of opts.lyricWords) {
+      if (chunk.length === 0) {
+        chunk.push(w);
+      } else if (chunk.length < 3 && w.start_sec - chunk[chunk.length - 1].end_sec < 0.65) {
+        chunk.push(w);
+      } else {
+        lyricPhrases.push({
+          text: chunk.map((x) => x.word).join(' ').toUpperCase(),
+          startSec: chunk[0].start_sec,
+        });
+        chunk = [w];
+      }
+    }
+    if (chunk.length > 0) {
+      lyricPhrases.push({
+        text: chunk.map((x) => x.word).join(' ').toUpperCase(),
+        startSec: chunk[0].start_sec,
+      });
+    }
+  } else if (opts.customLyrics?.trim()) {
+    const lines = opts.customLyrics.split(/\n+/).map((l) => l.trim()).filter(Boolean);
+    lines.slice(0, 2).forEach((line, idx) => {
+      const totalDur = timings[timings.length - 1]?.end || 20;
+      lyricPhrases.push({ text: line.toUpperCase().slice(0, 26), startSec: totalDur * (0.38 + idx * 0.22) });
+    });
+  }
+
+  let addedLyrics = 0;
+  for (const ph of lyricPhrases) {
+    if (addedLyrics >= 1 || normalized.filter((t) => t.style !== 'outro_card').length >= maxBodyOverlays - 1) break;
+    const owner = timings.find(
+      (t) =>
+        !t.clip.blackCard &&
+        t.index !== outroClipIdx &&
+        !usedClipIndices.has(t.index) &&
+        t.start <= ph.startSec + 0.6 &&
+        t.end >= ph.startSec - 0.3
+    );
+    if (owner) {
+      const before = normalized.length;
+      const pos = computeNegativeSpacePosition(sceneFor(owner), 'lyric', addedLyrics);
+      addOverlay(owner, ph.text, 'floating_lyric', 'white', {
+        x: pos.x,
+        y: pos.y,
+        minSec: 0.9,
+      });
+      if (normalized.length > before) addedLyrics++;
+    }
+  }
+
+  // 5) Single climax impact accent placed in negative space on the climax peak
+  const climaxTiming = timings.find(
+    (t) => !t.clip.blackCard && t.clip.phase === 'climax' && !usedClipIndices.has(t.index)
+  );
+  if (climaxTiming && normalized.filter((t) => t.style !== 'outro_card').length < maxBodyOverlays) {
+    const corpus = `${opts.brief} ${subjects.join(' ')}`.toLowerCase();
+    const peakWord = /uchiha|itachi|sasuke|sharingan/.test(corpus)
+      ? 'MANGEKYOU'
+      : /cyber|edgerunner|neon/.test(corpus)
+        ? 'OVERDRIVE'
+        : /gojo|jujutsu|sukuna/.test(corpus)
+          ? 'DOMAIN'
+          : 'UNLEASHED';
+    const pos = computeNegativeSpacePosition(sceneFor(climaxTiming), 'climax', 0);
+    addOverlay(climaxTiming, peakWord, 'chrome_impact', accent.tone === 'crimson' ? 'gold' : accent.tone, {
+      x: pos.x,
+      y: pos.y,
+      minSec: 0.95,
+    });
+  }
+
+  // 6) Guarantee clean Outro Creator Card exists
+  if (outroEntry && !normalized.some((t) => t.style === 'outro_card')) {
+    const sF = Math.max(outroEntry.startFrame + 2, Math.round((outroEntry.start + 0.14) * fps));
+    normalized.push({
+      id: `ai_outro_${crypto.randomBytes(2).toString('hex')}`,
+      clipIndex: outroEntry.index,
+      text: opts.creatorName || 'XADER',
+      subtext: opts.socialHandles || '@tiktok · @instagram · @youtube',
+      style: 'outro_card',
+      anim: 'fade',
+      tone: 'white',
+      avatarUrl: opts.avatarUrl,
+      positionX: 0.5,
+      positionY: 0.5,
+      delayIn: 0.14,
+      tailPad: 0,
+      startFrame: sF,
+      endFrame: Math.max(sF + 18, outroEntry.endFrame),
+      keyframes: buildKeyframesForStyle('outro', fps),
+    });
+  }
+
+  return normalized.sort((a, b) => (a.startFrame ?? 0) - (b.startFrame ?? 0));
+}
+
+
+
+// ============================================================================
+// FILE: src/server/aiDirector.ts (lines 1117-1143)
+// ============================================================================
+
+function buildNodesForClip(c: {
+  transitionIn: TransitionKind;
+  shake: number;
+  cutInZoom: number;
+  phase: EditPhase;
+  idx: number;
+}): EffectNode[] {
+  const nodes: EffectNode[] = [];
+  const mkId = (k: string) => `ai_n_${c.idx}_${k}`;
+  const isPeak = c.phase === 'drop' || c.phase === 'climax';
+  if (c.shake >= 0.36 && isPeak) {
+    nodes.push({ id: mkId('shake'), kind: 'shake_rot', enabled: true, strength: Number(clamp(c.shake, 0.3, 0.75).toFixed(2)) });
+  }
+  if ((c.cutInZoom >= 1.12 || c.transitionIn === 'zoom_punch') && isPeak) {
+    nodes.push({ id: mkId('zoom'), kind: 'zoom_kick', enabled: true, strength: 0.48 });
+  }
+  if ((c.transitionIn === 'flash' || c.transitionIn === 'exposure_flash') && isPeak) {
+    nodes.push({ id: mkId('exp'), kind: 'exposure_bloom', enabled: true, strength: 0.46 });
+  }
+  if (c.transitionIn === 'impact_bw') {
+    nodes.push({ id: mkId('bw'), kind: 'bw_impact', enabled: true, strength: 0.85 });
+  }
+  if (c.phase === 'climax' && nodes.length < 2) {
+    nodes.push({ id: mkId('glow'), kind: 'glow_bloom', enabled: true, strength: 0.34 });
+  }
+  return nodes.slice(0, isPeak ? 2 : 1);
+}
+
+
+// ============================================================================
+// FILE: src/types.ts (1975 lines)
+// ============================================================================
+
+export type TransitionKind =
+  | 'cut'
+  | 'whip_left'
+  | 'whip_right'
+  | 'whip_up'
+  | 'whip_down'
+  | 'zoom_punch'
+  | 'flash'
+  | 'exposure_flash'
+  | 'impact_bw'
+  | 'invert_hit'
+  | 'glitch'
+  | 'manga_split'
+  | 'manga_bars'
+  | 'venetian_diag'
+  | 'iris_portal'
+  | 'zoom_warp'
+  | 'kaleidoscope_warp'
+  | 'vhs_crt'
+  | 'slow_pan'
+  | 'strobe_finale'
+  | 'black_dip'
+  | 'fade'
+  | 'spin_whip'
+  | 'smooth_left'
+  | 'smooth_right'
+  | 'ghost_dissolve'
+  | 'zoom_in'
+  | 'slice_h'
+  | 'slice_v'
+  | 'diag_wipe'
+  | 'circle_open'
+  | 'pixel_pop'
+  | 'light_leak'
+  | 'burn_bloom'
+  | 'paper_tear'
+  | 'depth_push_3d'
+  | 'collage_grid'
+  | 'speed_wipe';
+
+export type StylePresetId = 'monster_trio' | 'big_three' | 'like_him' | 'edgerunners';
+
+export type VelocityCurve = 'flat' | 'impact_ramp' | 'ramp_down' | 'ramp_up';
+
+export type ShotType = 'wide' | 'medium' | 'closeup' | 'action' | 'reaction';
+
+export type EditPhase = 'opening' | 'character' | 'breather' | 'drop' | 'volley' | 'hero' | 'climax' | 'dialogue' | 'outro';
+
+export type TextBlendMode = 'normal' | 'screen' | 'overlay' | 'multiply' | 'soft-light' | 'difference';
+
+export type TextStyle =
+  | 'lyric_box'
+  | 'thin_glow'
+  | 'scene_ink'
+  | 'impact'
+  | 'character_title'
+  | 'technique'
+  | 'retro_pixel'
+  | 'punch_quote'
+  | 'bg_giant_name'
+  | 'watermark'
+  | 'clean_dialogue'
+  | 'echo_serif'
+  | 'hero_title'
+  | 'floating_lyric'
+  | 'stacked_dialogue'
+  | 'quote_title'
+  | 'power_3d'
+  | 'chrome_impact'
+  | 'outro_card';
+
+export type TextAnim = 'pop' | 'slide_up' | 'drift_down' | 'fade';
+
+export type TextTone = 'white' | 'crimson' | 'cyan' | 'gold';
+
+export type KeyframeCurve = 'ease_out_exp' | 'ease_in_out' | 'snap_linear' | 'bounce';
+
+export type CutoutMode = 'none' | 'focus_depth' | 'split_duo';
+
+export type EffectNodeKind =
+  | 'shake_rot'
+  | 'zoom_kick'
+  | 'exposure_bloom'
+  | 'directional_blur'
+  | 'rgb_split'
+  | 'bw_impact'
+  | 'invert_flash'
+  | 'glow_bloom';
+
+export interface EffectNode {
+  id: string;
+  kind: EffectNodeKind;
+  enabled: boolean;
+  strength: number; // 0.1 .. 1.0
+}
+
+export interface ClipKeyframes {
+  scaleStart: number; // 1.0 .. 1.45
+  scaleEnd: number;   // 1.0 .. 1.45
+  curve: KeyframeCurve;
+}
+
+export interface MediaAsset {
+  id: string;
+  name: string;
+  displayName: string;
+  type: 'video' | 'audio' | 'image';
+  url: string;
+  proxyUrl?: string;
+  duration: number;
+  width?: number;
+  height?: number;
+  fps?: number;
+  thumbnailUrl?: string;
+}
+
+export interface ShotListEntry {
+  shot_id: string;
+  source_clip: string;
+  media_id: string;
+  start_time: number;
+  end_time: number;
+  duration: number;
+  motion_score: number;
+  face_present: boolean;
+  brightness: number;
+  saturation: number;
+  shot_type: ShotType;
+}
+
+export interface WordTimestamp {
+  word: string;
+  start_sec: number;
+  end_sec: number;
+  start_frame: number;
+  end_frame: number;
+  is_impact?: boolean;
+}
+
+export interface CaptionKeyframe {
+  frame_offset: number;
+  scale?: number;
+  scale_x?: number;
+  opacity: number; // 0..255
+  blur: number; // px
+  shake_x?: number; // px
+  shake_y?: number; // px
+  rotation?: number; // deg (-2..0 max)
+  tracking?: number; // letter spacing
+  rgb_split?: number; // px (impact only)
+}
+
+export interface CaptionTrack {
+  caption_id: number;
+  text: string;
+  subtext?: string;
+  start_frame: number;
+  end_frame: number;
+  whisper_start_frame?: number;
+  clip_index: number;
+  style:
+    | 'lyric_box'
+    | 'impact'
+    | 'character_title'
+    | 'technique'
+    | 'retro_pixel'
+    | 'punch_quote'
+    | 'bg_giant_name'
+    | 'watermark'
+    | 'clean_dialogue'
+    | 'outro';
+  tone?: TextTone;
+  position_y: number;
+  keyframes: CaptionKeyframe[];
+}
+
+export type EditingStyleId =
+  | 'cinematic_amv'
+  | 'velocity'
+  | 'aggressive'
+  | 'emotional'
+  | 'character_showcase'
+  | 'storytelling'
+  | 'phonk'
+  | 'anime_trailer';
+
+export type CameraMotionKind =
+  | 'static'
+  | 'pan_left'
+  | 'pan_right'
+  | 'tilt_up'
+  | 'tilt_down'
+  | 'zoom_in'
+  | 'zoom_out'
+  | 'handheld'
+  | 'complex';
+
+export type SceneLightingKind = 'low_key' | 'balanced' | 'high_key' | 'high_contrast';
+
+export type ColorTempKind = 'warm' | 'cool' | 'neutral';
+
+export type MusicSectionKind =
+  | 'intro'
+  | 'verse'
+  | 'build'
+  | 'drop'
+  | 'breakdown'
+  | 'chorus'
+  | 'climax'
+  | 'outro';
+
+export interface SceneRecord {
+  shotId: string;
+  mediaId: string;
+  mediaName: string;
+  start: number;
+  end: number;
+  duration: number;
+  /** Real FFmpeg signal/pixel metrics */
+  brightness: number; // 0..255 YAVG
+  saturation: number; // 0..180 SATAVG
+  dynamicRange: number; // YHIGH - YLOW
+  sharpnessQuality: number; // 0..1 Laplacian edge-detail metric
+  dominantColorHex: string; // e.g. "#C44536"
+  dominantRgb: [number, number, number];
+  colorTemp: ColorTempKind;
+  lighting: SceneLightingKind;
+  /** Real optical-flow-like grid motion analysis */
+  motionEnergy: number; // 0..1 mean inter-frame diff
+  motionDirectionDeg: number; // 0..360 (0=right, 90=down, 180=left, 270=up)
+  cameraMotion: CameraMotionKind;
+  subjectPosition: { x: number; y: number }; // 0..1 motion-energy centroid
+  actionPeakOffset: number; // 0..1 normalized offset inside shot
+  actionIntensity: number; // 0..1 combined intensity
+  /** Derived/classified attributes (source indicated by tagSource) */
+  shotType: ShotType;
+  faceVisible: boolean;
+  composition: string;
+  expressionHint: string;
+  characterTags: string[];
+  tags: string[];
+  tagSource: 'pixel_heuristic' | 'gemini_multimodal';
+  qualityScore: number; // 0..1 overall visual quality
+  chapter: 'early' | 'mid' | 'late';
+  brightnessLift: number;
+  /** True if flagged as dark/blown/blurry/static-weak */
+  usable: boolean;
+  analyzedAt: string;
+  /** Perceptual 64-bit difference hash (16-char hex) computed from raw pixels for visual duplicate detection */
+  dhash?: string;
+  /** Representative frame timestamps (seconds) sampled inside [start, end] */
+  repFrameTimestamps?: number[];
+  /** Stage C rich semantic descriptors (populated by Gemini contact-sheet / shortlist vision pass) */
+  description?: string;
+  actionClass?: string;
+  emotionClass?: string;
+  editingSuitability?: number; // 0..1
+  motifGroup?: string;
+  /** Boundary-frame fingerprints (computed from outgoing tail & incoming head frames inside the scene window) */
+  headDhash?: string;
+  tailDhash?: string;
+  headRgb?: [number, number, number];
+  tailRgb?: [number, number, number];
+  headLuma?: number;
+  tailLuma?: number;
+  headSubjectPos?: { x: number; y: number };
+  tailSubjectPos?: { x: number; y: number };
+  headEdgeDensity?: number;
+  tailEdgeDensity?: number;
+  /** Refined composition framing classification for intentional shot-size variation */
+  framingClass?: FramingClass;
+  cameraAngleHint?: 'low' | 'eye' | 'high' | 'dutch' | 'unknown';
+  /** Compact action-sequence signature for detecting repeated choreography/motion patterns */
+  actionSignature?: string;
+  /** Peak-frame luma (used to reject blown-out white-flash peaks) */
+  peakLuma?: number;
+}
+
+export type FramingClass =
+  | 'extreme_closeup'
+  | 'closeup'
+  | 'medium'
+  | 'wide'
+  | 'environmental'
+  | 'reveal';
+
+export type NarrativeAct =
+  | 'OPENING'
+  | 'BUILD_UP'
+  | 'FIRST_IMPACT'
+  | 'MAIN'
+  | 'CLIMAX'
+  | 'ENDING';
+
+export type TransitionTier =
+  | 'hard_cut'
+  | 'match_cut'
+  | 'directional'
+  | 'speed_based'
+  | 'mask'
+  | 'dissolve'
+  | 'stylized';
+
+export interface AdjacentCompatibilityScore {
+  total: number; // 0..1
+  subjectPosScore: number; // 0..1
+  motionDirScore: number; // 0..1
+  cameraScore: number; // 0..1
+  colorScore: number; // 0..1
+  lightingScore: number; // 0..1
+  compositionScore: number; // 0..1 (rewards intentional framing variety, penalizes near-identical framing)
+  intensityScore: number; // 0..1
+  recommendedTier: TransitionTier;
+  reason: string;
+}
+
+export interface CreativeQualityDimensions {
+  sceneDiversity: number; // 0..100
+  visualContinuity: number; // 0..100
+  narrativeProgression: number; // 0..100
+  musicalSync: number; // 0..100
+  transitionAppropriateness: number; // 0..100
+  effectRestraint: number; // 0..100
+  pacingVariation: number; // 0..100
+  climaxQuality: number; // 0..100
+  typography: number; // 0..100
+  endingQuality: number; // 0..100
+}
+
+export interface CreativeQualityWeakSection {
+  startSec: number;
+  endSec: number;
+  clipIndex?: number;
+  dimension: keyof CreativeQualityDimensions;
+  severity: 'error' | 'warning' | 'info';
+  explanation: string;
+  suggestedFix: string;
+}
+
+export interface CreativeQualityReport {
+  overallScore: number; // 0..100 weighted measurable creative precision score
+  dimensions: CreativeQualityDimensions;
+  measurableMetrics: {
+    uniqueSceneRatio: number;
+    compositionDupCount: number;
+    actionDupCount: number;
+    durationCV: number; // stdDev / mean (higher = more organic, non-mechanical pacing)
+    hardCutRatio: number;
+    blurTransitionCount: number;
+    flashTransitionCount: number;
+    avgEffectsPerClip: number;
+    avgBeatDriftMs: number;
+    avgBoundaryCompatibility: number;
+    textFaceOverlapCount: number;
+    climaxIntensityRank: number; // 0..1 (1 = strongest shots successfully reserved for climax)
+    outroIntegrated: boolean;
+  };
+  weakSections: CreativeQualityWeakSection[];
+  evaluatedAt: string;
+}
+
+export interface BeatMarker {
+  timeSec: number;
+  strength: number; // 0..1 combined onset + bass energy
+  bassEnergy: number; // 0..1
+  midEnergy: number; // 0..1
+  highEnergy: number; // 0..1
+  isDownbeat: boolean;
+  isStrongBeat: boolean;
+  kind: 'downbeat' | 'strong' | 'kick' | 'snare' | 'beat';
+}
+
+export interface MusicSection {
+  id: string;
+  kind: MusicSectionKind;
+  startSec: number;
+  endSec: number;
+  durationSec: number;
+  avgEnergy: number; // 0..1
+  peakEnergy: number; // 0..1
+  vocalLikely: boolean;
+  suggestedPacing: 'slow' | 'medium' | 'fast' | 'burst';
+  description: string;
+}
+
+export interface MusicTimeline {
+  mediaId: string;
+  durationSec: number;
+  windowStartSec: number;
+  windowEndSec: number;
+  bpm: number;
+  bpmConfidence: number; // 0..1
+  beatSec: number;
+  dropOffset: number;
+  dropRelSec: number;
+  beats: BeatMarker[];
+  downbeats: number[];
+  strongBeats: number[];
+  drops: number[];
+  pauses: Array<{ startSec: number; endSec: number; durationSec: number }>;
+  vocalRanges: Array<{ startSec: number; endSec: number; source: 'band_ratio' | 'transcript' }>;
+  instrumentalRanges: Array<{ startSec: number; endSec: number }>;
+  changePoints: number[];
+  sections: MusicSection[];
+  energyCurve: Array<{ t: number; rms: number; low: number; mid: number; high: number }>;
+  analysisSource: 'ffmpeg_triband' | 'fallback_grid';
+}
+
+export interface CreativeDirectionRules {
+  minClipDurSec: number;
+  maxClipDurSec: number;
+  targetAvgDurSec: number;
+  targetHardCutRatio: number; // 0..1
+  maxEffectsPerClip: number;
+  allowShakeMax: number; // 0..1.2
+  allowZoomMax: number; // 1.0..1.42
+  speedRampProbability: number; // 0..1
+  allowSlowTransitionsInCalm: boolean;
+  cutOnlyOnStrongBeats: boolean;
+  pauseWeight: number; // 0..1 how strongly to preserve breathers/pauses
+  aiTransitionBudgetRatio: number; // fraction of junctions eligible for AI transitions
+  allowedTransitions: TransitionKind[];
+  blockedTransitions: TransitionKind[];
+  preferredBlueprints: TransitionBlueprintId[];
+  colorMood: {
+    contrastBias: number;
+    saturationBias: number;
+    warmthBias: number;
+    halationBias: number;
+    vignetteBias: number;
+  };
+  textDensity: 'minimal' | 'moderate' | 'expressive';
+}
+
+export interface CreativeDirectionPlan {
+  styleId: EditingStyleId;
+  styleName: string;
+  theme: string;
+  intendedEmotion: string;
+  pacingSummary: string;
+  narrativeArc: string[];
+  visualConsistency: string;
+  transitionIntensity: 'restrained' | 'balanced' | 'bold' | 'aggressive';
+  effectsStrategy: string;
+  rules: CreativeDirectionRules;
+  learnedStyleNote?: string;
+  /** Structured pre-timeline creative blueprint grounded strictly in real analyzed scenes */
+  directorBlueprint?: {
+    openingConcept: string;
+    narrativeProgression: string;
+    climaxConcept: string;
+    endingConcept: string;
+    sceneSequencingIntent: string[];
+    groundedInRealScenes: boolean;
+  };
+}
+
+export interface PipelineProgressEvent {
+  stage:
+    | 'footage_analysis'
+    | 'contact_sheets'
+    | 'music_analysis'
+    | 'transcription'
+    | 'creative_plan'
+    | 'clip_selection'
+    | 'timeline_built'
+    | 'transitions'
+    | 'effects'
+    | 'quality_inspection'
+    | 'self_critique'
+    | 'final_verify'
+    | 'done'
+    | 'error';
+  label: string;
+  progress: number; // 0..100 real milestone percentage
+  status: 'running' | 'done' | 'error';
+  detail?: string;
+  ts: string;
+}
+
+export interface VisualInspectionIssue {
+  timestamp: number;
+  clipIndex?: number;
+  category:
+    | 'poor_clip'
+    | 'bad_cut'
+    | 'awkward_transition'
+    | 'duplicate_visual'
+    | 'dark_or_black'
+    | 'freeze_or_blur'
+    | 'sync_issue'
+    | 'weak_opening'
+    | 'weak_ending'
+    | 'color_mismatch'
+    | 'effect_excess';
+  severity: 'error' | 'warning' | 'info';
+  explanation: string;
+  recommendedCorrection: string;
+}
+
+export interface QcIssue {
+  id: string;
+  severity: 'error' | 'warning' | 'info';
+  code:
+    | 'low_quality_clip'
+    | 'repeated_source'
+    | 'visual_near_duplicate'
+    | 'source_boundary_clamped'
+    | 'repetitive_transition'
+    | 'slow_transition_chain'
+    | 'fast_dissolve'
+    | 'effect_stack_excess'
+    | 'repetitive_effects'
+    | 'luma_jump'
+    | 'color_jump'
+    | 'beat_sync_drift'
+    | 'weak_opening'
+    | 'weak_ending'
+    | 'over_cutting'
+    | 'audio_fade_missing'
+    | 'audio_level_risk'
+    | 'black_frame_mp4'
+    | 'freeze_frame_mp4'
+    | 'visual_frame_issue';
+  clipIndex?: number;
+  message: string;
+  repaired: boolean;
+  repairAction?: string;
+}
+
+export interface RenderedVideoQcReport {
+  filePath: string;
+  blackSegments: Array<{ start: number; end: number; duration: number }>;
+  freezeSegments: Array<{ start: number; end: number; duration: number }>;
+  visualIssues?: VisualInspectionIssue[];
+  framesInspected?: number;
+  visionSource?: 'gemini_multimodal' | 'ffmpeg_pixel_only';
+  contactSheetPath?: string;
+  passed: boolean;
+  checkedAt: string;
+}
+
+export interface ApprovedEditReference {
+  id: string;
+  styleId: EditingStyleId;
+  projectName: string;
+  theme: string;
+  approvedAt: string;
+  clipCount: number;
+  totalDurationSec: number;
+  avgClipDurSec: number;
+  hardCutRatio: number;
+  avgEffectsPerClip: number;
+  topTransitions: Array<{ kind: TransitionKind; count: number }>;
+  topEffects: Array<{ kind: EffectNodeKind; count: number }>;
+  topBlueprints: Array<{ id: TransitionBlueprintId; count: number }>;
+  pacingCurve: number[]; // normalized clip durations binned into 4 quarters
+  colorGrade: ColorGrade;
+  clipSelectionStats: {
+    uniqueVideos: number;
+    avgMotionScore: number;
+    closeupRatio: number;
+  };
+  userCorrections: string[];
+  notes?: string;
+}
+
+export interface EdlEntry {
+  cut_index: number;
+  shot_id: string;
+  source_clip: string;
+  media_id: string;
+  source_in: number;
+  source_out: number;
+  timeline_start: number;
+  timeline_end: number;
+  duration?: number;
+  start_frame: number;
+  end_frame: number;
+  beat_time: number;
+  beat_delta_sec: number;
+  transition_type: TransitionKind;
+  transition_frames: number;
+  phase: EditPhase;
+  shot_type: ShotType;
+  velocity_curve: VelocityCurve;
+  black_card: boolean;
+  /** Structured editing intelligence metadata (optional for backward compatibility) */
+  editing_purpose?: string;
+  musical_reference?: string;
+  effects?: Array<{ kind: EffectNodeKind; strength: number }>;
+  speed?: number;
+  color_adjustments?: { brightnessLift: number; colorTemp?: ColorTempKind; dominantColorHex?: string };
+  motion_match_note?: string;
+  ai_transition_blueprint?: TransitionBlueprintId;
+  style_id?: EditingStyleId;
+}
+
+export interface VerificationCheck {
+  id: string;
+  label: string;
+  passed: boolean;
+  detail: string;
+}
+
+export interface VerificationReport {
+  passed: boolean;
+  fps: number;
+  totalCuts: number;
+  hardCutRatio: number;
+  fastSectionCuts: number;
+  fastSectionBeats: number;
+  captionCount: number;
+  drawnOverlaysCount: number;
+  checks: VerificationCheck[];
+  styleId?: EditingStyleId;
+  qualityScore?: number; // 0..100
+  creativeQualityScore?: number; // 0..100 measurable 10-dimension creative precision score
+  qcIssues?: QcIssue[];
+  repairsApplied?: number;
+  renderedVideoQc?: RenderedVideoQcReport;
+}
+
+export interface ClipItem {
+  id: string;
+  mediaId: string;
+  shotId?: string;
+  shotType?: ShotType;
+  phase?: EditPhase;
+  beatTime?: number;
+  label: string;
+  sourceStart: number;
+  sourceEnd: number;
+  speed: number;
+  velocityCurve?: VelocityCurve;
+  transitionIn: TransitionKind;
+  transitionDuration: number;
+  shake: number; // 0..1
+  cutInZoom?: number; // 1.0..1.45
+  cutoutMode?: CutoutMode;
+  keyframes?: ClipKeyframes;
+  nodes?: EffectNode[];
+  brightnessLift: number; // 0..0.25 per-clip lift for dark scenes
+  blackCard?: boolean;
+  muted?: boolean;
+  volume?: number;
+  pan?: number; // -1..1
+  aiTransition?: AITransitionSpec;
+  // Professional NLE Video Inspector Controls
+  zoomX?: number; // 0.2..4.0 (default 1.0)
+  zoomY?: number; // 0.2..4.0 (default 1.0)
+  zoomLinked?: boolean; // default true
+  posX?: number; // -100..100 (% frame offset)
+  posY?: number; // -100..100 (% frame offset)
+  rotation?: number; // -180..180 deg
+  anchorX?: number; // 0..1 (default 0.5)
+  anchorY?: number; // 0..1 (default 0.5)
+  pitch?: number; // -45..45 deg perspective tilt
+  yaw?: number; // -45..45 deg perspective pan
+  flipH?: boolean;
+  flipV?: boolean;
+  cropLeft?: number; // 0..50 %
+  cropRight?: number; // 0..50 %
+  cropTop?: number; // 0..50 %
+  cropBottom?: number; // 0..50 %
+  cropSoftness?: number; // 0..100
+  dynamicZoom?: boolean;
+  opacity?: number; // 0..100 (default 100)
+  compositeMode?: 'normal' | 'screen' | 'multiply' | 'overlay' | 'soft-light' | 'lighten' | 'difference';
+  stabilize?: boolean;
+  stabilizeStrength?: number; // 0..1
+  lensDistortion?: number; // -0.5..0.5
+  /** Editing intelligence metadata (optional, backward-compatible) */
+  editingPurpose?: string;
+  musicalRef?: string;
+  motionMatchNote?: string;
+  /** True when explicitly marked as an intentional motif, replay, or flashback callback */
+  intentionalReuse?: boolean;
+  reuseReason?: string;
+  /** True when sourceStart/sourceEnd were strictly validated inside scene + media boundaries */
+  boundaryValidated?: boolean;
+  /** Explicit 6-act narrative role (OPENING -> BUILD_UP -> FIRST_IMPACT -> MAIN -> CLIMAX -> ENDING) */
+  narrativeAct?: NarrativeAct;
+  /** Transition hierarchy tier applied at this clip's cut-in */
+  transitionTier?: TransitionTier;
+  /** Concise reason why this transition tier was chosen */
+  transitionReason?: string;
+  /** Measured outgoing-tail -> incoming-head visual continuity score (0..1) */
+  adjacentCompatibility?: number;
+  /** Integrated outro styling hints synced to final clip palette & phrase */
+  outroAccentHex?: string;
+  outroRevealMode?: 'fade_resolve' | 'motion_bridge' | 'brand_glow';
+}
+
+export interface TextOverlay {
+  id: string;
+  clipIndex: number; // anchored relative to this clip
+  text: string;
+  subtext?: string;
+  accentWord?: string;
+  style: TextStyle;
+  anim?: TextAnim;
+  tone: TextTone;
+  blendMode?: TextBlendMode; // blends text directly into scene lighting (screen, overlay, multiply, etc.)
+  chromatic?: boolean; // lens-matched cyan/orange-red chromatic aberration fringes
+  tiltDeg?: number; // subtle architectural angle (-12..12 deg)
+  positionX?: number; // 0.16..0.84 (defaults to 0.50 center; offset into negative space!)
+  avatarUrl?: string;
+  positionY: number; // 0.15..0.88
+  delayIn: number; // seconds after clip start (forced >= settle duration)
+  tailPad: number; // seconds trimmed before clip end
+  startFrame?: number;
+  endFrame?: number;
+  whisperStartFrame?: number;
+  keyframes?: CaptionKeyframe[];
+  fontFamily?: string;
+  fontSizeScale?: number; // 0.5..2.0
+  letterSpacing?: number; // -4..20 px
+  customColor?: string;
+}
+
+export interface AudioEqSettings {
+  lowDb: number; // -12..12 dB
+  midDb: number; // -12..12 dB
+  highDb: number; // -12..12 dB
+}
+
+export interface AudioTrack {
+  mediaId: string | null;
+  startOffset: number;
+  volume: number;
+  gainDb?: number; // -18..12 dB preamp trim
+  pan?: number; // -1..1 stereo balance
+  eq?: AudioEqSettings;
+  fadeIn: number;
+  fadeOut: number;
+  muted: boolean;
+}
+
+export type WorkspacePage =
+  | 'media'
+  | 'cut'
+  | 'edit'
+  | 'ai_studio'
+  | 'effects'
+  | 'color'
+  | 'audio'
+  | 'deliver';
+
+export type LeftBrowserTab = 'media_pool' | 'effects' | 'edit_index' | 'sound_library';
+
+export type InspectorTab = 'video' | 'audio' | 'effects' | 'transitions' | 'text' | 'ai';
+
+export interface AudioMeterSnapshot {
+  a1L: number;
+  a1R: number;
+  a2L: number;
+  a2R: number;
+  a3L: number;
+  a3R: number;
+  masterL: number;
+  masterR: number;
+}
+
+export interface ColorGrade {
+  brightness: number; // -0.2..0.3
+  contrast: number;   // 0.85..1.35
+  saturation: number; // 0..1.8
+  gamma: number;      // 0.85..1.35
+  sharpness: number;  // 0..1
+  vignette: number;   // 0..0.5
+  warmth?: number;    // -0.35..0.35 (cool cyan/magenta <-> warm golden amber split-tone)
+  halation?: number;  // 0..1.0 selective optical highlight bloom
+  chromatic?: number; // 0..1.0 impact-only RGB split multiplier (never constant!)
+}
+
+export interface AutoEditSummary {
+  videosAnalyzed: number;
+  shotsDetected: number;
+  clipsPicked: number;
+  bpm: number;
+  dropOffset: number;
+  dropAtSec: number;
+  beatCount: number;
+  avgBrightness: number;
+  wordsTranscribed?: number;
+  transcriptionSource?: 'gemini' | 'custom' | 'instrumental';
+  hardCutRatio?: number;
+  editingStyle?: EditingStyleId;
+  musicSections?: number;
+  dropsDetected?: number;
+  sceneDbCount?: number;
+  qcRepairsApplied?: number;
+}
+
+export interface ProjectData {
+  name: string;
+  theme?: string;
+  desiredLength?: number;
+  clips: ClipItem[];
+  texts: TextOverlay[];
+  audio: AudioTrack;
+  grade: ColorGrade;
+  creatorName: string;
+  socialHandles: string;
+  avatarUrl: string;
+  analysis?: AutoEditSummary;
+  shotList?: ShotListEntry[];
+  edl?: EdlEntry[];
+  captions?: CaptionTrack[];
+  verification?: VerificationReport;
+  editingStyle?: EditingStyleId;
+  creativeDirection?: CreativeDirectionPlan;
+  musicTimeline?: MusicTimeline;
+  sceneCount?: number;
+  creativeQuality?: CreativeQualityReport;
+}
+
+export interface RenderDeliverables {
+  finalMp4Url: string;
+  edlJsonUrl: string;
+  captionsJsonUrl: string;
+  shotListJsonUrl: string;
+}
+
+export interface RenderStatus {
+  id: string;
+  status: 'running' | 'done' | 'error';
+  progress: number;
+  stage: string;
+  duration: number;
+  width: number;
+  height: number;
+  fps: number;
+  sizeBytes?: number;
+  outputName?: string;
+  videoUrl?: string;
+  downloadUrl?: string;
+  deliverables?: RenderDeliverables;
+  verification?: VerificationReport;
+  error?: string;
+}
+
+export interface ClipTiming {
+  index: number;
+  clip: ClipItem;
+  start: number;
+  end: number;
+  duration: number;
+  overlap: number;
+  startFrame: number;
+  endFrame: number;
+  settledFrame: number;
+}
+
+export const TRANSITION_LABELS: Record<TransitionKind, string> = {
+  cut: 'Hard Cut (Beat Lock)',
+  whip_left: 'Whip Pan Left (Blur Bridge)',
+  whip_right: 'Whip Pan Right (Blur Bridge)',
+  whip_up: 'Whip Pan Up (Blur Bridge)',
+  whip_down: 'Whip Pan Down (Blur Bridge)',
+  zoom_punch: 'Velocity Zoom Punch-In',
+  flash: 'White-Out Flash Frame',
+  exposure_flash: 'Exposure Impact Flash',
+  impact_bw: 'B&W Impact Frame',
+  invert_hit: 'Invert Impact Frame',
+  glitch: 'Scanline / RGB Glitch Cut',
+  manga_split: '3-Panel Horizontal Slice',
+  manga_bars: 'Vertical Column Slices',
+  venetian_diag: 'Diagonal Masked Slice',
+  iris_portal: 'Circular Iris Reveal',
+  zoom_warp: 'Fisheye Zoom Warp',
+  kaleidoscope_warp: 'Kaleidoscope Mirror Warp',
+  vhs_crt: 'VHS / CRT Tracking Cut',
+  slow_pan: 'Slow Pan + Hard Cut (Calm)',
+  strobe_finale: 'Finale Strobe / Invert',
+  black_dip: 'Cut to Black Dip',
+  fade: 'Outro Fade Dissolve',
+  spin_whip: 'Spin Whip Pan',
+  smooth_left: 'Smooth Whip Left',
+  smooth_right: 'Smooth Whip Right',
+  ghost_dissolve: 'Ghost Dissolve (Slow)',
+  zoom_in: 'Blur Rush Cut',
+  slice_h: 'Horizontal Slice Cut',
+  slice_v: 'Vertical Slice Cut',
+  diag_wipe: 'Diagonal Slice Cut',
+  circle_open: 'Circular Mask Reveal',
+  pixel_pop: 'Pixelation Glitch Cut',
+  light_leak: 'Light Leak & Lens Flare',
+  burn_bloom: 'Burn & Optical Bloom',
+  paper_tear: 'Paper Tear Reveal',
+  depth_push_3d: '3D Depth Push Transition',
+  collage_grid: '4-Panel Collage Reveal',
+  speed_wipe: 'Speed-Streak Wipe',
+};
+
+export const VELOCITY_CURVE_LABELS: Record<VelocityCurve, string> = {
+  flat: 'Linear Speed (1.0x)',
+  impact_ramp: 'Speed Ramp (0.5x → 2.4x → 0.7x)',
+  ramp_down: 'Beat Ramp Down (Burst → Slow)',
+  ramp_up: 'Anticipation Ramp Up (Slow → Fast)',
+};
+
+export const TEXT_STYLE_LABELS: Record<TextStyle, string> = {
+  thin_glow: 'Thin Luminous Glow + RGB (Scene)',
+  scene_ink: 'Scene Dark Ink + RGB (Staggered)',
+  bg_giant_name: 'Giant Blended Backdrop ("SAVE ME")',
+  lyric_box: 'Tall Condensed Lyric + RGB',
+  impact: 'Impact Display (Shake + RGB)',
+  character_title: 'Character Title Card (On Black)',
+  technique: 'Technique / Power Caption',
+  retro_pixel: 'Cyber Glitch Pixel Caption',
+  punch_quote: 'Punch-In Quote ("TOO SLOW")',
+  watermark: 'Editor Watermark Signature',
+  clean_dialogue: 'Clean Whisper Dialogue',
+  echo_serif: 'Echo Serif Display (Dual-Scale)',
+  hero_title: 'Hero Opening Display',
+  floating_lyric: 'Atmospheric Lyric',
+  stacked_dialogue: 'Stacked Dialogue + Accent',
+  quote_title: 'Quote Card (On Black)',
+  power_3d: 'Power Display Impact',
+  chrome_impact: 'Metallic Chrome Title',
+  outro_card: 'EDITED BY Outro Card',
+};
+
+export const NODE_LABELS: Record<EffectNodeKind, string> = {
+  shake_rot: 'Impact Camera Shake (4–10f)',
+  zoom_kick: 'Beat Scale Punch (4–8f)',
+  exposure_bloom: 'Boundary Exposure Flash',
+  directional_blur: 'Whip / Zoom Motion Blur',
+  rgb_split: 'Impact RGB Split (4–10px)',
+  bw_impact: 'B&W Impact Frames (2–3f)',
+  invert_flash: 'Color Invert Hit (2–3f)',
+  glow_bloom: 'Selective Highlight Bloom',
+};
+
+export const CURVE_LABELS: Record<KeyframeCurve, string> = {
+  ease_out_exp: 'Cubic / Exp Ease-Out',
+  ease_in_out: 'Smooth S-Curve',
+  snap_linear: 'Linear',
+  bounce: 'Overshoot Settle',
+};
+
+export const XFADE_KINDS = new Set<TransitionKind>([
+  'whip_left',
+  'whip_right',
+  'whip_up',
+  'whip_down',
+  'smooth_left',
+  'smooth_right',
+  'zoom_punch',
+  'zoom_warp',
+  'spin_whip',
+  'glitch',
+  'manga_split',
+  'manga_bars',
+  'collage_grid',
+  'venetian_diag',
+  'speed_wipe',
+  'paper_tear',
+  'depth_push_3d',
+  'light_leak',
+  'burn_bloom',
+  'iris_portal',
+  'ghost_dissolve',
+  'zoom_in',
+  'slice_h',
+  'slice_v',
+  'diag_wipe',
+  'circle_open',
+  'pixel_pop',
+  'fade',
+  'black_dip',
+]);
+
+export const SLOW_TRANSITION_KINDS = new Set<TransitionKind>([
+  'fade',
+  'ghost_dissolve',
+  'black_dip',
+  'slow_pan',
+  'vhs_crt',
+]);
+
+/**
+ * Returns how many frames at the start of a clip are occupied by transition motion/blur/flash
+ * so captions NEVER appear on transition blur/flash frames (mandatory settled-frame rule).
+ */
+export function getTransitionSettleFrames(t: TransitionKind, transitionDurationSec: number, fps = 30): number {
+  if (t === 'cut' || t === 'slow_pan') return 0;
+  if (t === 'flash' || t === 'exposure_flash' || t === 'impact_bw' || t === 'invert_hit') {
+    return Math.max(3, Math.ceil(0.11 * fps)); // ~3-4 frames after flash/invert decays
+  }
+  if (t === 'zoom_punch' || t === 'spin_whip') {
+    return Math.max(5, Math.ceil(0.18 * fps)); // 5-6 frames until zoom ease-out settles
+  }
+  if (t === 'glitch' || t === 'strobe_finale') {
+    return Math.max(6, Math.ceil(0.22 * fps));
+  }
+  if (t === 'zoom_warp' || t === 'kaleidoscope_warp') {
+    return Math.max(10, Math.ceil(0.36 * fps));
+  }
+  if (XFADE_KINDS.has(t)) {
+    return Math.max(4, Math.ceil(Math.min(0.28, transitionDurationSec || 0.16) * fps));
+  }
+  return 2;
+}
+
+export function computeTimelineTimings(
+  clips: ClipItem[],
+  fps = 30
+): { items: ClipTiming[]; totalDuration: number } {
+  const items: ClipTiming[] = [];
+  let cursor = 0;
+  for (let i = 0; i < clips.length; i++) {
+    const c = clips[i];
+    const srcSpan = Math.max(0.25, c.sourceEnd - c.sourceStart);
+    const dur = Math.max(0.2, srcSpan / Math.max(0.3, Math.min(3.5, c.speed || 1)));
+    let overlap = 0;
+    if (i > 0 && c.aiTransition?.enabled) {
+      const prevDur = items[i - 1].duration;
+      const maxOverlap = Math.min(prevDur * 0.48, dur * 0.48, 0.9);
+      overlap = Math.max(0.08, Math.min(maxOverlap, c.aiTransition.duration || 0.36));
+    } else if (i > 0 && XFADE_KINDS.has(c.transitionIn)) {
+      const prevDur = items[i - 1].duration;
+      const isFeatureXfade =
+        c.transitionIn === 'manga_split' ||
+        c.transitionIn === 'manga_bars' ||
+        c.transitionIn === 'collage_grid' ||
+        c.transitionIn === 'paper_tear' ||
+        c.transitionIn === 'depth_push_3d' ||
+        c.transitionIn === 'light_leak' ||
+        c.transitionIn === 'burn_bloom' ||
+        c.transitionIn === 'venetian_diag' ||
+        c.transitionIn === 'speed_wipe' ||
+        c.transitionIn === 'iris_portal' ||
+        c.transitionIn === 'ghost_dissolve' ||
+        c.transitionIn === 'pixel_pop' ||
+        c.transitionIn === 'fade';
+      const maxOverlap = isFeatureXfade
+        ? Math.min(prevDur * 0.46, dur * 0.46, 0.56)
+        : Math.min(prevDur * 0.36, dur * 0.36, 0.44);
+      overlap = Math.max(0.06, Math.min(maxOverlap, c.transitionDuration || 0.18));
+    }
+    const start = Math.max(0, cursor - overlap);
+    const end = start + dur;
+    const startFrame = Math.round(start * fps);
+    const endFrame = Math.round(end * fps);
+    const settleFrames = c.blackCard
+      ? 1
+      : c.aiTransition?.enabled
+        ? Math.max(4, Math.ceil(overlap * 0.85 * fps))
+        : getTransitionSettleFrames(c.transitionIn, c.transitionDuration, fps);
+    const settledFrame = Math.min(endFrame - 2, startFrame + settleFrames);
+    items.push({ index: i, clip: c, start, end, duration: dur, overlap, startFrame, endFrame, settledFrame });
+    cursor = end;
+  }
+  return { items, totalDuration: cursor };
+}
+
+// ============================================================
+// AI Editing Intelligence — Reference Learning, Continuous Knowledge Base,
+// Original Creative Direction, Self-Critique & User Feedback Memory
+// ============================================================
+
+export type PrincipleCategory =
+  | 'pacing'
+  | 'sequencing'
+  | 'transitions'
+  | 'motion_flow'
+  | 'speed_ramping'
+  | 'beat_sync'
+  | 'sound_design'
+  | 'color'
+  | 'typography'
+  | 'vfx_compositing'
+  | 'storytelling';
+
+export const PRINCIPLE_CATEGORY_LABELS: Record<PrincipleCategory, string> = {
+  pacing: 'Pacing & Rhythm',
+  sequencing: 'Sequencing & Flow',
+  transitions: 'Transitions',
+  motion_flow: 'Camera & Motion',
+  speed_ramping: 'Speed Ramping',
+  beat_sync: 'Beat & Music Sync',
+  sound_design: 'Sound Design',
+  color: 'Color & Mood',
+  typography: 'Typography',
+  vfx_compositing: 'VFX & Optics',
+  storytelling: 'Storytelling & Arc',
+};
+
+export interface EditingPrinciple {
+  id: string;
+  category: PrincipleCategory;
+  title: string;
+  principle: string;
+  whyItWorks: string;
+  whenToUse: string;
+  whenToAvoid: string;
+  confidence: number; // 0.1 .. 1.0
+  weight: number; // 0.2 .. 2.0 (reinforced by multiple refs & user approvals)
+  sourceRefIds: string[];
+  sourceRefNames: string[];
+  updatedAt: string;
+}
+
+export interface ReferenceTelemetry {
+  duration: number;
+  detectedCuts: number;
+  avgShotSec: number;
+  minShotSec: number;
+  maxShotSec: number;
+  fastCutRatio: number;
+  avgLuma: number;
+  avgSat: number;
+  bpm?: number;
+}
+
+export interface StudiedReference {
+  id: string;
+  mediaId: string;
+  name: string;
+  mediaType: 'video' | 'image';
+  studiedAt: string;
+  userNotes?: string;
+  telemetry?: ReferenceTelemetry;
+  summary: string;
+  creativeIntent: string;
+  emotionalArc: string;
+  uncertainties: string[];
+  extractedPrincipleIds: string[];
+}
+
+export interface CreativeIdentity {
+  manifesto: string;
+  signatureStrengths: string[];
+  preferredCombos: string[];
+  guardrails: string[];
+  maturityLevel: 'Apprentice' | 'Journeyman' | 'Auteur';
+  updatedAt: string;
+}
+
+export type FeedbackRating = 'approve' | 'reject' | 'modify';
+export type FeedbackScope =
+  | 'overall'
+  | 'pacing'
+  | 'transition'
+  | 'cut_in'
+  | 'color'
+  | 'typography'
+  | 'sound'
+  | 'sequence';
+
+export interface FeedbackEntry {
+  id: string;
+  rating: FeedbackRating;
+  scope: FeedbackScope;
+  summary: string;
+  lesson: string;
+  clipLabel?: string;
+  createdAt: string;
+}
+
+export interface CritiqueDimension {
+  key:
+    | 'flow'
+    | 'cut_intentionality'
+    | 'music_pacing'
+    | 'transitions'
+    | 'color_consistency'
+    | 'sound_design'
+    | 'storytelling'
+    | 'overall_polish';
+  label: string;
+  score: number; // 1 .. 10
+  assessment: string;
+}
+
+export interface TimelineRefinementPatch {
+  clipIndex?: number; // undefined = global color grade patch
+  reason: string;
+  clipPatch?: {
+    transitionIn?: TransitionKind;
+    transitionDuration?: number;
+    speed?: number;
+    velocityCurve?: VelocityCurve;
+    shake?: number;
+    cutInZoom?: number;
+    brightnessLift?: number;
+    durationScale?: number; // e.g., 0.65 to tighten, 1.25 to let breathe
+  };
+  gradePatch?: Partial<ColorGrade>;
+}
+
+export interface CritiqueReport {
+  id: string;
+  createdAt: string;
+  overallScore: number; // 1 .. 10
+  summary: string;
+  strengths: string[];
+  weaknesses: string[];
+  dimensions: CritiqueDimension[];
+  refinements: TimelineRefinementPatch[];
+  appliedCount: number;
+}
+
+export interface DirectorDecisionLog {
+  creativeVision: string;
+  emotionalArc: string;
+  originalIdentityNote: string;
+  pacingRationale: string;
+  colorRationale: string;
+  principlesApplied: Array<{
+    title: string;
+    category: PrincipleCategory;
+    sourceRefs: string[];
+    howApplied: string;
+  }>;
+  uncertainties: string[];
+}
+
+export interface EditingKnowledgeBase {
+  version: number;
+  references: StudiedReference[];
+  principles: EditingPrinciple[];
+  identity: CreativeIdentity;
+  feedback: FeedbackEntry[];
+  approvedEdits?: ApprovedEditReference[];
+  lastCritique?: CritiqueReport;
+  lastDirectorLog?: DirectorDecisionLog;
+}
+
+// ============================================================
+// Advanced AI Transition Engine — Professional Anime AMV System
+// ============================================================
+
+export type EasingType =
+  | 'linear'
+  | 'ease_in'
+  | 'ease_out'
+  | 'ease_in_out'
+  | 'cubic_bezier'
+  | 'velocity_curve'
+  | 'overshoot_settle';
+
+export interface CubicBezierPoints {
+  p1x: number;
+  p1y: number;
+  p2x: number;
+  p2y: number;
+}
+
+export type TransitionBlueprintId =
+  | 'cinematic_zoom_overlay'
+  | 'rotational_impact'
+  | 'character_mask_reveal'
+  | 'eye_match'
+  | 'double_exposure_flow'
+  | 'warp_impact'
+  | 'custom';
+
+export type ZoomTransitionVariant =
+  | 'zoom_in'
+  | 'zoom_out'
+  | 'directional_zoom'
+  | 'focal_zoom'
+  | 'zoom_through'
+  | 'accelerated_zoom'
+  | 'smooth_zoom'
+  | 'rotational_zoom';
+
+export type RotationTransitionVariant =
+  | 'clockwise'
+  | 'counterclockwise'
+  | 'rotational_zoom'
+  | 'opposing'
+  | 'short_impact'
+  | 'directional_swing';
+
+export type OverlayBlendMode =
+  | 'screen'
+  | 'overlay'
+  | 'lighten'
+  | 'soft-light'
+  | 'source-over';
+
+export type OverlayTransitionVariant =
+  | 'double_exposure'
+  | 'cross_opacity'
+  | 'offset_double'
+  | 'ghost_character'
+  | 'delayed_reveal'
+  | 'layered_blend'
+  | 'directional_overlay';
+
+export type TransitionMaskKind =
+  | 'none'
+  | 'linear'
+  | 'circular'
+  | 'radial'
+  | 'eye'
+  | 'silhouette'
+  | 'object_follow'
+  | 'geometric';
+
+export type WarpTransitionVariant =
+  | 'turbulent'
+  | 'directional'
+  | 'horizontal'
+  | 'vertical'
+  | 'rgb_split'
+  | 'wave'
+  | 'ripple'
+  | 'impact'
+  | 'liquid';
+
+export type FlashTransitionVariant =
+  | 'white_flash'
+  | 'black_flash'
+  | 'exposure_flash'
+  | 'radial_flash'
+  | 'light_leak'
+  | 'glow_burst'
+  | 'impact_frame';
+
+export type CameraShakeMode =
+  | 'position'
+  | 'rotational'
+  | 'zoom'
+  | 'directional'
+  | 'impact'
+  | 'handheld'
+  | 'distortion';
+
+export type TransitionSfxKind =
+  | 'none'
+  | 'whoosh'
+  | 'impact'
+  | 'bass_hit'
+  | 'swish'
+  | 'riser'
+  | 'glitch';
+
+export type BeatSyncMode = 'pre_beat' | 'on_beat' | 'through_beat';
+
+export interface FocalPoint {
+  x: number; // 0..1 normalized
+  y: number; // 0..1 normalized
+  label?: string;
+}
+
+export interface ZoomMotionSpec {
+  enabled: boolean;
+  variant: ZoomTransitionVariant;
+  amount: number; // 0.05..2.2
+  scaleXRatio: number; // 0.7..1.4 independent X scale multiplier
+  scaleYRatio: number; // 0.7..1.4 independent Y scale multiplier
+  continuousAcrossCut: boolean; // zoom-through without reset
+  motionBlur: number; // 0..1
+  outgoingCurve: EasingType;
+  incomingCurve: EasingType;
+}
+
+export interface RotationMotionSpec {
+  enabled: boolean;
+  variant: RotationTransitionVariant;
+  angleDeg: number; // -90..90 controlled angles
+  opposingIncoming: boolean;
+  directionalDrift: number; // 0..1
+}
+
+export interface DoubleOverlaySpec {
+  enabled: boolean;
+  variant: OverlayTransitionVariant;
+  blendMode: OverlayBlendMode;
+  peakOpacity: number; // 0.1..0.95
+  offsetX: number; // -0.25..0.25 normalized screen width
+  offsetY: number; // -0.25..0.25 normalized screen height
+  scaleDelta: number; // -0.35..0.55
+  rotationDeltaDeg: number; // -25..25
+  blur: number; // 0..1
+  colorTint: string; // hex e.g. '#A78BFA' or 'none'
+  delayReveal: number; // 0..0.45 normalized progress offset
+  ghostDecay: number; // 0.4..1.0 higher = cleaner decay with zero lingering
+}
+
+export interface TransitionMaskSpec {
+  enabled: boolean;
+  kind: TransitionMaskKind;
+  x: number; // 0..1 start center X
+  y: number; // 0..1 start center Y
+  endX: number; // 0..1 end center X
+  endY: number; // 0..1 end center Y
+  scaleStart: number; // 0.05..2.2
+  scaleEnd: number; // 0.2..3.0
+  rotationDeg: number; // -180..180
+  feather: number; // 0..1
+  expansion: number; // -0.5..1.0
+  invert: boolean;
+  opacity: number; // 0.2..1
+  sides?: number; // for geometric polygon mask (3..8)
+}
+
+export interface EdgeOutlineSpec {
+  enabled: boolean;
+  threshold: number; // 0.1..0.9
+  thickness: number; // 1..4
+  intensity: number; // 0.1..1
+  color: string; // hex e.g. '#22D3EE', '#F43F5E', '#FFFFFF'
+  glowRadius: number; // 0..1
+  persistAcrossCut: boolean;
+  edgeReveal: boolean;
+}
+
+export interface WarpDisplacementSpec {
+  enabled: boolean;
+  variant: WarpTransitionVariant;
+  strength: number; // 0..1
+  frequency: number; // 1..20
+  rgbSplit: number; // 0..1
+  angleDeg: number; // 0..360
+}
+
+export interface FlashImpactSpec {
+  enabled: boolean;
+  variant: FlashTransitionVariant;
+  intensity: number; // 0.1..0.95 (clamped to never blind full transition)
+  durationRatio: number; // 0.1..0.45 share of transition duration
+  peakAt: number; // 0.3..0.7 normalized midpoint
+  color: string; // hex tint for leak/glow/radial flash
+}
+
+export interface CameraShakeSpec {
+  enabled: boolean;
+  mode: CameraShakeMode;
+  intensity: number; // 0..1
+  frequency: number; // 6..55 Hz
+  duration: number; // 0.08..0.65 sec (post-cut or across-cut window)
+  decay: number; // 2..24 exponential decay factor
+  directionDeg: number; // 0..360 for directional shake
+  randomness: number; // 0..1
+  smoothness: number; // 0..1
+}
+
+export interface TransitionSfxSpec {
+  kind: TransitionSfxKind;
+  volume: number; // 0..1
+  timingOffsetSec: number; // -0.25..0.25 relative to cut midpoint
+  pitch: number; // 0.6..1.6
+}
+
+export interface TransitionKeyframe {
+  id: string;
+  time: number; // 0..1 normalized across transition duration
+  easing: EasingType;
+  bezier?: CubicBezierPoints;
+  posX?: number; // -0.6..0.6 normalized width
+  posY?: number; // -0.6..0.6 normalized height
+  scaleX?: number; // 0.5..3.0
+  scaleY?: number; // 0.5..3.0
+  rotation?: number; // degrees
+  opacity?: number; // 0..1 incoming reveal mix
+  blur?: number; // 0..1
+  motionBlurAngle?: number; // degrees
+  maskX?: number; // 0..1
+  maskY?: number; // 0..1
+  maskScale?: number; // 0..3.5
+  maskFeather?: number; // 0..1
+  maskExpansion?: number; // -0.5..1
+  glow?: number; // 0..1
+  displacement?: number; // 0..1
+  rgbSplit?: number; // 0..1
+  shake?: number; // 0..1
+}
+
+export interface EvaluatedTransitionChannels {
+  posX: number;
+  posY: number;
+  scaleX: number;
+  scaleY: number;
+  rotation: number;
+  opacity: number;
+  blur: number;
+  motionBlurAngle: number;
+  maskX: number;
+  maskY: number;
+  maskScale: number;
+  maskFeather: number;
+  maskExpansion: number;
+  glow: number;
+  displacement: number;
+  rgbSplit: number;
+  shake: number;
+}
+
+export interface BoundingBoxNorm {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  label: string;
+}
+
+export interface ClipVisualProfile {
+  characterBox?: BoundingBoxNorm;
+  facePoint?: FocalPoint;
+  eyePoint?: FocalPoint;
+  mainFocalPoint: FocalPoint;
+  cameraMovement: string;
+  cameraDirectionDeg: number;
+  subjectMovement: string;
+  subjectVelocity: 'static' | 'slow' | 'medium' | 'fast' | 'explosive';
+  composition: string;
+  backgroundMovement: string;
+  dominantColors: string[];
+  lighting: 'dark' | 'moody' | 'balanced' | 'bright' | 'high_contrast';
+  motionIntensity: number; // 0..1
+  actionMoment: string;
+  negativeSpaceZone: string;
+}
+
+export interface AudioBeatContext {
+  bpm: number;
+  cutTimeSec: number;
+  nearestBeatSec: number;
+  beatDeltaSec: number;
+  eventType: 'main_beat' | 'strong_beat' | 'bass_hit' | 'snare_hit' | 'drop' | 'crescendo' | 'pause' | 'flow';
+  energy: number; // 0..1
+}
+
+export interface ClipPairAnalysis {
+  outgoing: ClipVisualProfile;
+  incoming: ClipVisualProfile;
+  relationshipType:
+    | 'directional_match'
+    | 'eye_to_eye'
+    | 'zoom_to_closeup'
+    | 'energy_explosion'
+    | 'silhouette_contrast'
+    | 'spatial_flow'
+    | 'thematic_bridge';
+  relationshipSummary: string;
+  movementAlignmentScore: number; // 0..1
+  recommendedBlueprint: TransitionBlueprintId;
+  whyThisTransition: string;
+  audioContext?: AudioBeatContext;
+  analyzedAt: string;
+}
+
+export interface TransitionQCCheck {
+  id: string;
+  label: string;
+  passed: boolean;
+  score: number; // 0..10
+  detail: string;
+}
+
+export interface TransitionQualityReport {
+  overallScore: number; // 0..10
+  passed: boolean;
+  autoRefined: boolean;
+  refinementNotes: string[];
+  checks: TransitionQCCheck[];
+}
+
+export interface AITransitionSpec {
+  id: string;
+  enabled: boolean;
+  blueprint: TransitionBlueprintId;
+  name: string;
+  duration: number; // 0.12..0.85 sec
+  intensity: number; // 0.1..1.0
+  directionDeg: number; // 0..360
+  focalPointA: FocalPoint;
+  focalPointB: FocalPoint;
+  beatSyncMode: BeatSyncMode;
+  easing: EasingType;
+  bezier?: CubicBezierPoints;
+  zoom: ZoomMotionSpec;
+  rotation: RotationMotionSpec;
+  overlay: DoubleOverlaySpec;
+  mask: TransitionMaskSpec;
+  edge: EdgeOutlineSpec;
+  warp: WarpDisplacementSpec;
+  flash: FlashImpactSpec;
+  shake: CameraShakeSpec;
+  sfx: TransitionSfxSpec;
+  keyframes: TransitionKeyframe[];
+  analysis?: ClipPairAnalysis;
+  qc?: TransitionQualityReport;
+  aiReasoning?: string;
+  blueprintV2?: StructuredTransitionBlueprint;
+  originalBlueprintV2?: StructuredTransitionBlueprint;
+  executionReport?: TransitionExecutionReport;
+  sourceReferenceId?: string;
+  sourceRecipeId?: string;
+}
+
+export const AI_BLUEPRINT_META: Record<
+  TransitionBlueprintId,
+  { label: string; short: string; description: string }
+> = {
+  cinematic_zoom_overlay: {
+    label: 'Cinematic Zoom + Overlay',
+    short: 'Zoom Overlay',
+    description: 'Continuous focal zoom-through with directional motion blur, double exposure ghost, and smooth landing shake.',
+  },
+  rotational_impact: {
+    label: 'Rotational Impact',
+    short: 'Rot Impact',
+    description: 'Accelerated whip-rotation into opposing impact snap, flash burst, and damped rotational camera shake.',
+  },
+  character_mask_reveal: {
+    label: 'Character Mask Reveal',
+    short: 'Char Mask',
+    description: 'Luminance silhouette/radial character mask isolation with luminous Sobel edge outline and layered reveal.',
+  },
+  eye_match: {
+    label: 'Eye Match Transition',
+    short: 'Eye Match',
+    description: 'Anatomical eye-shaped mask & focal zoom bridging outgoing eye directly into incoming eye focal point.',
+  },
+  double_exposure_flow: {
+    label: 'Double Exposure Flow',
+    short: 'Dbl Exposure',
+    description: 'Poetic multi-layer screen/overlay blend with offset silhouette drift, feathered reveal, and clean ghost decay.',
+  },
+  warp_impact: {
+    label: 'Warp Impact Transition',
+    short: 'Warp Impact',
+    description: 'Turbulent/liquid distortion peaking at midpoint with RGB chromatic separation, exposure flash, and impact shake.',
+  },
+  custom: {
+    label: 'Custom Composed',
+    short: 'Custom',
+    description: 'Bespoke multi-layer transition customized directly via manual effect modules and keyframe curves.',
+  },
+};
+
+// ============================================================
+// Reliable AI Transition Engineering — Registry, Strict Blueprints,
+// Temporal Reference Analysis, Verification Loop & Recipe Memory
+// ============================================================
+
+export type EffectParameterType = 'number' | 'boolean' | 'enum' | 'color';
+
+export interface EffectParameterSpec {
+  key: string;
+  label: string;
+  type: EffectParameterType;
+  min?: number;
+  max?: number;
+  options?: string[];
+  defaultValue: number | boolean | string;
+}
+
+export interface TransitionEffectRegistryEntry {
+  id: string;
+  name: string;
+  category: 'zoom' | 'rotation' | 'overlay' | 'mask' | 'edge' | 'warp' | 'flash' | 'shake' | 'audio';
+  description: string;
+  parameters: EffectParameterSpec[];
+  previewImplementation: string;
+  exportImplementation: string;
+  exportCompatibility: 'full' | 'equivalent';
+  performance: {
+    estimatedFrameMs: number;
+    gpuFriendly: boolean;
+    maxSafeFps: number;
+  };
+}
+
+export interface UnsupportedCapabilityNotice {
+  id: string;
+  aliases: string[];
+  reason: string;
+  suggestedAlternative: string;
+}
+
+export interface ClipTransformKeyframe {
+  frame: number;
+  timeNorm: number; // 0..1 exact normalized timestamp
+  posX: number; // -0.6..0.6 normalized width
+  posY: number; // -0.6..0.6 normalized height
+  scaleX: number; // 0.4..3.0
+  scaleY: number; // 0.4..3.0
+  rotationDeg: number; // -72..72
+  opacity: number; // 0..1
+  motionBlur: number; // 0..0.85
+  easing: EasingType;
+  bezier?: CubicBezierPoints;
+}
+
+export interface ClipAnimationTrack {
+  focalPoint: FocalPoint;
+  easing: EasingType;
+  bezier?: CubicBezierPoints;
+  keyframes: ClipTransformKeyframe[];
+}
+
+export interface BlueprintEffectInstance {
+  effectId: string;
+  enabled: boolean;
+  params: Record<string, number | boolean | string>;
+}
+
+export interface StructuredTransitionBlueprint {
+  schemaVersion: 2;
+  id: string;
+  blueprintHash: string; // deterministic content hash for reproducibility
+  name: string;
+  transitionType: TransitionBlueprintId;
+  durationSec: number;
+  fps: number;
+  totalFrames: number;
+  intensity: number;
+  directionDeg: number;
+  outgoingAnimation: ClipAnimationTrack;
+  incomingAnimation: ClipAnimationTrack;
+  mask: TransitionMaskSpec;
+  easing: EasingType;
+  bezier?: CubicBezierPoints;
+  motionBlur: {
+    enabled: boolean;
+    strength: number;
+    radial: boolean;
+    angleDeg: number;
+  };
+  cameraMovement: {
+    driftX: number;
+    driftY: number;
+    continuousZoomAcrossCut: boolean;
+    shake: CameraShakeSpec;
+  };
+  effects: BlueprintEffectInstance[];
+  audioSync: {
+    beatSyncMode: BeatSyncMode;
+    targetBeatSec?: number;
+    sfx: TransitionSfxSpec;
+  };
+  sourceReferenceId?: string;
+  sourceRecipeId?: string;
+}
+
+export type ValidationErrorCode =
+  | 'MALFORMED_BLUEPRINT'
+  | 'UNSUPPORTED_EFFECT'
+  | 'INVALID_ANIMATION_PARAMS'
+  | 'INSUFFICIENT_CLIP_DURATION'
+  | 'INSUFFICIENT_REFERENCE_FOOTAGE'
+  | 'CHARACTER_SEGMENTATION_UNAVAILABLE'
+  | 'RENDERING_LIMITATION';
+
+export interface BlueprintValidationIssue {
+  code: ValidationErrorCode;
+  field: string;
+  message: string;
+  severity: 'error' | 'warning';
+}
+
+export interface BlueprintValidationResult {
+  valid: boolean;
+  blueprint: StructuredTransitionBlueprint | null;
+  errors: BlueprintValidationIssue[];
+  warnings: BlueprintValidationIssue[];
+  unsupportedEffects: Array<{ effectId: string; reason: string; alternative?: string }>;
+  clampedParameters: Array<{ field: string; original: number; clamped: number }>;
+}
+
+export interface CompiledFrameState {
+  frame: number;
+  timeNorm: number;
+  timeSec: number;
+  outgoing: {
+    posX: number;
+    posY: number;
+    scaleX: number;
+    scaleY: number;
+    rotationDeg: number;
+    opacity: number;
+    motionBlur: number;
+    focalX: number;
+    focalY: number;
+  };
+  incoming: {
+    posX: number;
+    posY: number;
+    scaleX: number;
+    scaleY: number;
+    rotationDeg: number;
+    opacity: number;
+    motionBlur: number;
+    focalX: number;
+    focalY: number;
+  };
+  cameraShake: {
+    offsetX: number;
+    offsetY: number;
+    rotationRad: number;
+    zoomDelta: number;
+    distortionAmt: number;
+  };
+}
+
+export interface ReferenceFrameSample {
+  index: number;
+  timeSec: number;
+  timeNorm: number;
+  meanLuma: number; // 0..255 directly measured
+  lumaStdDev: number;
+  motionDelta: number; // 0..1 pixel diff from prev frame
+  shiftX: number; // measured horizontal flow (-1..1)
+  shiftY: number; // measured vertical flow (-1..1)
+  radialScaleDelta: number; // >0 zoom-in, <0 zoom-out directly measured
+  edgeDensity: number; // 0..1 directly measured Sobel gradient density
+}
+
+export interface ReferenceTransitionProfile {
+  id: string;
+  mediaId: string;
+  mediaName: string;
+  analyzedAt: string;
+  windowStartSec: number;
+  windowEndSec: number;
+  /** Directly measured from decoded video pixel buffers (deterministic & objective) */
+  observable: {
+    transitionDurationSec: number;
+    fps: number;
+    sampleCount: number;
+    detectedCutMidpointNorm: number;
+    dominantDirectionDeg: number;
+    movementMagnitude: number; // 0..1
+    zoomProgression: 'zoom_in' | 'zoom_out' | 'static' | 'pulse';
+    zoomMagnitude: number; // 0..1
+    lumaCurve: number[];
+    motionEnergyCurve: number[];
+    flashPeakNorm: number | null;
+    flashPeakLumaDelta: number;
+    blackFrameCount: number;
+    opacityCrossfadeScore: number; // 0..1
+    dominantColors: string[];
+    frameSamples: ReferenceFrameSample[];
+  };
+  /** Inferred / estimated semantic traits clearly distinguished from observable measurements */
+  estimated: {
+    estimationSource: 'gemini_multimodal' | 'temporal_cv_heuristic';
+    recommendedBlueprint: TransitionBlueprintId;
+    cameraMovement: string;
+    rotationEstimateDeg: number;
+    maskMovement: string;
+    effectsIntensity: number; // 0..1
+    visualComposition: string;
+    suggestedEffectIds: string[];
+    confidence: number; // 0..1
+    notes: string;
+    limitations: string[];
+  };
+}
+
+export type TechnicalDefectCode =
+  | 'BLACK_FRAME_DETECTED'
+  | 'OPACITY_DISCONTINUITY'
+  | 'EXCESSIVE_CAMERA_SHAKE'
+  | 'EXCESSIVE_BLUR'
+  | 'UNWANTED_FLICKER'
+  | 'BROKEN_MASK'
+  | 'INVALID_DURATION'
+  | 'MOVEMENT_DISCONTINUITY'
+  | 'REFERENCE_MISMATCH'
+  | 'EXPORT_PARITY_GAP'
+  | 'AUDIO_SYNC_DRIFT';
+
+export interface TechnicalCheckResult {
+  id: string;
+  category:
+    | 'motion_continuity'
+    | 'timing_accuracy'
+    | 'visual_similarity'
+    | 'composition'
+    | 'effect_intensity'
+    | 'frame_consistency'
+    | 'audio_sync'
+    | 'export_parity';
+  label: string;
+  passed: boolean;
+  measuredValue: string;
+  threshold: string;
+  score: number; // 0..10
+  defectCode?: TechnicalDefectCode;
+  detail: string;
+}
+
+export interface TransitionTechnicalEvaluation {
+  passed: boolean;
+  overallScore: number; // 0..10 derived purely from measurable checks
+  defects: Array<{
+    code: TechnicalDefectCode;
+    severity: 'critical' | 'warning';
+    message: string;
+    targetField: string;
+  }>;
+  checks: TechnicalCheckResult[];
+  frameMetrics: Array<{
+    timeNorm: number;
+    meanLuma: number;
+    lumaStdDev: number;
+    sharpness: number;
+    diffFromPrev: number;
+    isBlackFrame: boolean;
+    thumbnailDataUrl?: string;
+  }>;
+}
+
+export interface CorrectionAttemptLog {
+  attempt: number;
+  blueprintHash: string;
+  passed: boolean;
+  score: number;
+  detectedDefects: TechnicalDefectCode[];
+  appliedCorrections: Array<{
+    field: string;
+    before: string;
+    after: string;
+    reason: string;
+  }>;
+  preservedPassingFields: string[];
+  evaluation: TransitionTechnicalEvaluation;
+}
+
+export interface TransitionExecutionReport {
+  status: 'completed' | 'corrected' | 'failed';
+  planningMode: 'ai_multimodal' | 'deterministic_cv' | 'recipe_adapted' | 'manual_verified';
+  attemptsCount: number;
+  maxAttempts: number;
+  revertedToOriginal: boolean;
+  previewVideoUrl?: string;
+  finalEvaluation: TransitionTechnicalEvaluation;
+  attempts: CorrectionAttemptLog[];
+  failureReasons: Array<{ code: ValidationErrorCode | TechnicalDefectCode; message: string; suggestion?: string }>;
+  renderedAt: string;
+}
+
+export interface SavedTransitionRecipe {
+  id: string;
+  name: string;
+  description: string;
+  tags: string[];
+  approvedByUser: boolean;
+  /** Immutable snapshot of the originally approved blueprint */
+  originalBlueprint: StructuredTransitionBlueprint;
+  /** Latest user-approved edits (never overwritten by unapproved AI runs!) */
+  userModifiedBlueprint: StructuredTransitionBlueprint;
+  effectCombination: string[];
+  animationCurves: {
+    masterEasing: EasingType;
+    outgoingEasing: EasingType;
+    incomingEasing: EasingType;
+  };
+  successfulParameterRanges: {
+    durationMin: number;
+    durationMax: number;
+    intensityMin: number;
+    intensityMax: number;
+    zoomAmountRange?: [number, number];
+    shakeIntensityRange?: [number, number];
+  };
+  sourceReferenceId?: string;
+  usageCount: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+
+
+

@@ -1,0 +1,2209 @@
+// KINETICUT LATEST SOURCE EXPORT — TYPOGRAPHY SYSTEM
+// Generated: 2026-12-29T08:56:37.851Z
+// Files included (5):
+//   - src/server/captionEngine.ts
+//   - src/server/aiEditEnhancer.ts
+//   - src/server/creativeQuality.ts (lines 362-410)
+//   - src/server/creativeQuality.ts (lines 825-868)
+//   - src/utils/textRenderer.ts
+
+
+// ============================================================================
+// FILE: src/server/captionEngine.ts (398 lines)
+// ============================================================================
+
+import type {
+  CaptionKeyframe,
+  CaptionTrack,
+  ClipTiming,
+  TextOverlay,
+  TextStyle,
+  TextTone,
+} from '../types';
+
+export type CanonicalCaptionStyle = CaptionTrack['style'];
+
+export function mapToCanonicalStyle(style: TextStyle): CanonicalCaptionStyle {
+  switch (style) {
+    case 'lyric_box':
+    case 'floating_lyric':
+    case 'stacked_dialogue':
+    case 'thin_glow':
+    case 'scene_ink':
+      return 'lyric_box';
+    case 'impact':
+    case 'echo_serif':
+    case 'power_3d':
+    case 'chrome_impact':
+      return 'impact';
+    case 'character_title':
+    case 'quote_title':
+    case 'hero_title':
+      return 'character_title';
+    case 'technique':
+      return 'technique';
+    case 'retro_pixel':
+      return 'retro_pixel';
+    case 'punch_quote':
+      return 'punch_quote';
+    case 'bg_giant_name':
+      return 'bg_giant_name';
+    case 'watermark':
+      return 'watermark';
+    case 'clean_dialogue':
+      return 'clean_dialogue';
+    case 'outro_card':
+      return 'outro';
+    default:
+      return 'lyric_box';
+  }
+}
+
+/**
+ * Mandatory keyframe recipes matching the specification strictly:
+ * - No flying from edges, no bouncing, no wobbling, no idle breathing (except outro CTA).
+ * - Interpolate with ease-out cubic, HOLD constant after last keyframe, hard cut exit (except outro).
+ */
+export function buildKeyframesForStyle(
+  style: CanonicalCaptionStyle,
+  fps = 30
+): CaptionKeyframe[] {
+  const f = (n30: number) => Math.max(0, Math.round((n30 * fps) / 30));
+
+  switch (style) {
+    case 'impact':
+      // Frame 0: scale=160, opacity=255, blur=12, shake_x=0, rgb_split=6
+      // Frame +3: scale=108, opacity=255, blur=0, shake_x=+6, rgb_split=3
+      // Frame +6: scale=100, opacity=255, blur=0, shake_x=-4, rgb_split=0
+      // Frame +9: scale=100, opacity=255, blur=0, shake_x=0, rgb_split=0
+      return [
+        { frame_offset: 0, scale: 160, opacity: 255, blur: 12, shake_x: 0, rotation: -1.5, rgb_split: 6 },
+        { frame_offset: f(3), scale: 108, opacity: 255, blur: 0, shake_x: 6, rotation: 0, rgb_split: 3 },
+        { frame_offset: f(6), scale: 100, opacity: 255, blur: 0, shake_x: -4, rotation: 0, rgb_split: 0 },
+        { frame_offset: f(9), scale: 100, opacity: 255, blur: 0, shake_x: 0, rotation: 0, rgb_split: 0 },
+      ];
+
+    case 'character_title':
+      // Frame 0: scale=115, opacity=0, blur=10, tracking=300
+      // Frame +4: scale=100, opacity=255, blur=0, tracking=200 (then static hold)
+      return [
+        { frame_offset: 0, scale: 115, opacity: 0, blur: 10, tracking: 300 },
+        { frame_offset: f(4), scale: 100, opacity: 255, blur: 0, tracking: 200 },
+      ];
+
+    case 'technique':
+      // Frame 0: scale_x=60, opacity=0, blur=20
+      // Frame +4: scale_x=110, opacity=255, blur=2
+      // Frame +7: scale_x=100, opacity=255, blur=0
+      return [
+        { frame_offset: 0, scale: 100, scale_x: 60, opacity: 0, blur: 20 },
+        { frame_offset: f(4), scale: 100, scale_x: 110, opacity: 255, blur: 2 },
+        { frame_offset: f(7), scale: 100, scale_x: 100, opacity: 255, blur: 0 },
+      ];
+
+    case 'retro_pixel':
+      // Pop-in 130->105->100 in 5 frames + 2px vertical jitter + brief RGB split
+      return [
+        { frame_offset: 0, scale: 130, opacity: 255, blur: 4, shake_y: 2, rgb_split: 4 },
+        { frame_offset: f(2), scale: 105, opacity: 255, blur: 0, shake_y: -2, rgb_split: 2 },
+        { frame_offset: f(5), scale: 100, opacity: 255, blur: 0, shake_y: 0, rgb_split: 0 },
+      ];
+
+    case 'punch_quote':
+      // Rapid 80 -> 105 -> 100 over 6 frames
+      return [
+        { frame_offset: 0, scale: 80, opacity: 0, blur: 8 },
+        { frame_offset: f(3), scale: 105, opacity: 255, blur: 0 },
+        { frame_offset: f(6), scale: 100, opacity: 255, blur: 0 },
+      ];
+
+    case 'bg_giant_name':
+      // Transparent outline giant letters, slow push-in 100 -> 105
+      return [
+        { frame_offset: 0, scale: 100, opacity: 210, blur: 0 },
+        { frame_offset: f(24), scale: 105, opacity: 210, blur: 0 },
+      ];
+
+    case 'watermark':
+      // Sharp scale-down 120 -> 100 in 5 frames with tiny RGB shift
+      return [
+        { frame_offset: 0, scale: 120, opacity: 190, blur: 4, rgb_split: 3 },
+        { frame_offset: f(5), scale: 100, opacity: 190, blur: 0, rgb_split: 0 },
+      ];
+
+    case 'clean_dialogue':
+      return [
+        { frame_offset: 0, scale: 100, opacity: 0, blur: 2 },
+        { frame_offset: f(6), scale: 100, opacity: 255, blur: 0 },
+      ];
+
+    case 'outro':
+      return [
+        { frame_offset: 0, scale: 96, opacity: 0, blur: 6 },
+        { frame_offset: f(12), scale: 100, opacity: 255, blur: 0 },
+      ];
+
+    case 'lyric_box':
+    default:
+      // Frame 0: scale=130, opacity=0, blur=8
+      // Frame +2: scale=105, opacity=255, blur=0
+      // Frame +5: scale=100, opacity=255, blur=0
+      return [
+        { frame_offset: 0, scale: 130, opacity: 0, blur: 8 },
+        { frame_offset: f(2), scale: 105, opacity: 255, blur: 0 },
+        { frame_offset: f(5), scale: 100, opacity: 255, blur: 0 },
+      ];
+  }
+}
+
+/**
+ * Generates formal captions.json tracks from project TextOverlays, strictly enforcing:
+ * 1) Every caption has an explicit keyframe track
+ * 2) start_frame >= clip.settledFrame (NEVER starts on transition blur/flash frames!)
+ */
+export function buildCaptionTracks(
+  overlays: TextOverlay[],
+  timings: ClipTiming[],
+  totalDuration: number,
+  fps = 30
+): CaptionTrack[] {
+  const totalFrames = Math.max(1, Math.round(totalDuration * fps));
+  const tracks: CaptionTrack[] = [];
+
+  overlays.forEach((ov, idx) => {
+    const style = mapToCanonicalStyle(ov.style);
+    const clipTiming = timings[Math.min(timings.length - 1, Math.max(0, ov.clipIndex))];
+    if (!clipTiming) return;
+
+    // Determine exact start frame (either whisper timestamp or clip-anchored), ALWAYS >= settledFrame!
+    const rawStartFrame =
+      typeof ov.startFrame === 'number' && Number.isFinite(ov.startFrame)
+        ? Math.round(ov.startFrame)
+        : Math.round((clipTiming.start + Math.max(0, ov.delayIn || 0)) * fps);
+
+    // Find which clip owns rawStartFrame so we enforce its settledFrame
+    const ownerClip =
+      timings.find((t) => rawStartFrame >= t.startFrame && rawStartFrame < t.endFrame) || clipTiming;
+
+    const minSafeFrame =
+      typeof ov.startFrame === 'number' && Number.isFinite(ov.startFrame) ? 0 : ownerClip.settledFrame;
+    const startFrame = Math.max(minSafeFrame, Math.min(totalFrames - 6, rawStartFrame));
+
+    const rawEndFrame =
+      typeof ov.endFrame === 'number' && Number.isFinite(ov.endFrame)
+        ? Math.round(ov.endFrame)
+        : Math.round((clipTiming.end - Math.max(0, ov.tailPad || 0)) * fps);
+
+    const endFrame = Math.max(startFrame + Math.max(6, Math.round(0.22 * fps)), Math.min(totalFrames, rawEndFrame));
+
+    const keyframes =
+      Array.isArray(ov.keyframes) && ov.keyframes.length >= 2
+        ? ov.keyframes
+        : buildKeyframesForStyle(style, fps);
+
+    tracks.push({
+      caption_id: idx + 1,
+      text: ov.text,
+      subtext: ov.subtext,
+      start_frame: startFrame,
+      end_frame: endFrame,
+      whisper_start_frame:
+        typeof ov.whisperStartFrame === 'number' ? ov.whisperStartFrame : startFrame,
+      clip_index: ownerClip.index,
+      style,
+      tone: ov.tone || 'white',
+      position_y: Number((ov.positionY ?? 0.5).toFixed(3)),
+      keyframes,
+    });
+  });
+
+  return tracks;
+}
+
+function fmtAssTime(sec: number): string {
+  const safe = Math.max(0, sec);
+  const h = Math.floor(safe / 3600);
+  const m = Math.floor((safe % 3600) / 60);
+  const s = safe % 60;
+  const cs = Math.min(99, Math.round((s - Math.floor(s)) * 100));
+  const wholeS = Math.floor(s);
+  return `${h}:${String(m).padStart(2, '0')}:${String(wholeS).padStart(2, '0')}.${String(cs).padStart(2, '0')}`;
+}
+
+function escapeAssText(text: string): string {
+  return text
+    .replace(/\\/g, '\\\\')
+    .replace(/\{/g, '\\{')
+    .replace(/\}/g, '\\}')
+    .replace(/\r?\n/g, '\\N');
+}
+
+function toneToAssBgr(tone?: TextTone): string {
+  switch (tone) {
+    case 'crimson':
+      return '&H003B3BFF&'; // vivid anime red (BBGGRR)
+    case 'cyan':
+      return '&H00FCE038&'; // electric cyan
+    case 'gold':
+      return '&H0048C8FF&'; // warm shonen gold
+    default:
+      return '&H00FFFFFF&';
+  }
+}
+
+/**
+ * Compiles captions.json keyframe tracks into a real Advanced SubStation Alpha (ASS) subtitle file
+ * for FFmpeg's libass engine (`ass=...`).
+ * Note: 'outro' cards are rendered via the circular-avatar outro plate on the final black segment.
+ */
+export function compileCaptionsToAss(
+  tracks: CaptionTrack[],
+  width: number,
+  height: number,
+  fps = 30
+): string {
+  // Always ensure main caption height >= 5% of frame height (e.g. >= 54px at 1080p!)
+  const minFont = Math.max(38, Math.round(height * 0.056));
+  const impactFont = Math.round(height * 0.115);
+  const titleFont = Math.round(height * 0.082);
+  const techFont = Math.round(height * 0.092);
+  const bgGiantFont = Math.round(height * 0.24);
+  const cleanFont = Math.round(height * 0.054);
+  const bordMain = Math.max(3, Math.round(height * 0.0065)); // ~7px at 1080p
+
+  const header = `[Script Info]
+ScriptType: v4.00+
+PlayResX: ${width}
+PlayResY: ${height}
+ScaledBorderAndShadow: yes
+WrapStyle: 2
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: LyricBox,DejaVu Sans,${Math.round(minFont * 1.18)},&H00FFFFFF,&H00FFFFFF,&H00000000,&H90000000,-1,0,0,0,100,100,2,0,1,${bordMain},3,5,40,40,40,1
+Style: Impact,DejaVu Sans,${impactFont},&H00FFFFFF,&H00FFFFFF,&H00000000,&H70000000,-1,0,0,0,100,100,3,0,1,${Math.round(bordMain * 1.2)},4,5,40,40,40,1
+Style: CharacterTitle,DejaVu Serif,${titleFont},&H00FFFFFF,&H00FFFFFF,&H00000000,&H55000000,-1,0,0,0,100,100,14,0,1,2,3,5,40,40,40,1
+Style: Technique,DejaVu Serif,${techFont},&H00FFFFFF,&H00FFFFFF,&H00000000,&H80000000,-1,-1,0,0,100,100,4,0,1,${Math.round(bordMain * 1.1)},3,5,40,40,40,1
+Style: RetroPixel,DejaVu Sans Mono,${Math.round(minFont * 1.1)},&H00FFFFFF,&H00FFFFFF,&H00000000,&H88000000,-1,0,0,0,100,100,2,0,1,${Math.round(bordMain * 0.85)},3,5,40,40,40,1
+Style: PunchQuote,DejaVu Sans,${Math.round(minFont * 1.25)},&H00FFFFFF,&H00FFFFFF,&H00000000,&H65000000,-1,-1,0,0,110,100,4,0,1,${bordMain},3,5,40,40,40,1
+Style: BgGiant,DejaVu Sans,${bgGiantFont},&HFF000000,&HFF000000,&H38FFFFFF,&HFF000000,-1,0,0,0,105,105,8,0,1,${Math.max(4, Math.round(height * 0.005))},0,5,10,10,10,1
+Style: Watermark,DejaVu Sans,${Math.round(height * 0.042)},&H45FFFFFF,&H45FFFFFF,&H45000000,&HFF000000,-1,0,0,0,100,100,3,0,1,3,0,5,24,24,24,1
+Style: CleanDialogue,DejaVu Sans,${cleanFont},&H00FFFFFF,&H00FFFFFF,&H60000000,&H60000000,0,0,0,0,100,100,1,0,1,2,2,5,40,40,40,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+`;
+
+  const events: string[] = [];
+
+  for (const tr of tracks) {
+    if (tr.style === 'outro') continue; // Outro card rendered cleanly on black ending card with circular avatar
+    const startSec = tr.start_frame / fps;
+    const endSec = tr.end_frame / fps;
+    if (endSec - startSec < 0.06) continue;
+
+    const cx = Math.round(width / 2);
+    const cy = Math.round(height * Math.max(0.14, Math.min(0.88, tr.position_y || 0.5)));
+    const escapedText = escapeAssText(
+      tr.style === 'clean_dialogue'
+        ? tr.text
+        : tr.style === 'punch_quote' && !tr.text.startsWith('"')
+          ? `"${tr.text.toUpperCase()}"`
+          : tr.text.toUpperCase()
+    );
+
+    const styleNameMap: Record<Exclude<CanonicalCaptionStyle, 'outro'>, string> = {
+      lyric_box: 'LyricBox',
+      impact: 'Impact',
+      character_title: 'CharacterTitle',
+      technique: 'Technique',
+      retro_pixel: 'RetroPixel',
+      punch_quote: 'PunchQuote',
+      bg_giant_name: 'BgGiant',
+      watermark: 'Watermark',
+      clean_dialogue: 'CleanDialogue',
+    };
+    const assStyle = styleNameMap[tr.style];
+    const layer = tr.style === 'bg_giant_name' ? 0 : tr.style === 'watermark' ? 1 : 2;
+    const kfs = tr.keyframes && tr.keyframes.length > 0 ? tr.keyframes : buildKeyframesForStyle(tr.style, fps);
+    const k0 = kfs[0];
+
+    const primaryColor =
+      tr.style === 'bg_giant_name'
+        ? ''
+        : tr.tone && tr.tone !== 'white'
+          ? `\\1c${toneToAssBgr(tr.tone)}`
+          : '';
+
+    // Check if keyframes include discrete shake/RGB split steps (impact / retro_pixel / watermark)
+    const hasShakeOrRgb = kfs.some((k) => (k.shake_x || 0) !== 0 || (k.shake_y || 0) !== 0 || (k.rgb_split || 0) !== 0);
+
+    if (hasShakeOrRgb && kfs.length >= 2) {
+      // Emit exact frame-stepped ASS slices for the burst phase (0..lastKf), then clean static hold until end_frame!
+      for (let i = 0; i < kfs.length; i++) {
+        const cur = kfs[i];
+        const next = kfs[i + 1];
+        const segStart = startSec + cur.frame_offset / fps;
+        const segEnd = next ? Math.min(endSec, startSec + next.frame_offset / fps) : endSec;
+        if (segEnd <= segStart) continue;
+
+        const durMs = Math.max(16, Math.round((segEnd - segStart) * 1000));
+        const sx0 = Math.round(cur.scale_x ?? cur.scale ?? 100);
+        const sy0 = Math.round(cur.scale ?? 100);
+        const sx1 = next ? Math.round(next.scale_x ?? next.scale ?? sx0) : sx0;
+        const sy1 = next ? Math.round(next.scale ?? sy0) : sy0;
+        const blur0 = Math.round((cur.blur || 0) * (height / 1080));
+        const blur1 = next ? Math.round((next.blur || 0) * (height / 1080)) : blur0;
+        const alpha0 = Math.max(0, Math.min(255, 255 - (cur.opacity ?? 255)));
+        const alpha1 = next ? Math.max(0, Math.min(255, 255 - (next.opacity ?? 255))) : alpha0;
+        const dx = Math.round((cur.shake_x || 0) * (width / 1920));
+        const dy = Math.round((cur.shake_y || 0) * (height / 1080));
+        const rot = cur.rotation ? `\\frz${(-cur.rotation).toFixed(1)}` : '';
+
+        const transformTag =
+          next && (sx0 !== sx1 || sy0 !== sy1 || blur0 !== blur1 || alpha0 !== alpha1)
+            ? `\\t(0,${durMs},0.45,\\fscx${sx1}\\fscy${sy1}\\blur${blur1}\\alpha&H${alpha1.toString(16).padStart(2, '0').toUpperCase()}&)`
+            : '';
+
+        const rgb = Math.round((cur.rgb_split || 0) * (width / 1920));
+        if (rgb > 0) {
+          // Red & Cyan split channels ONLY during impact frames (decays to 0!)
+          const redTags = `{\\an5\\pos(${cx + dx + rgb},${cy + dy})\\1c&H002222FF&\\3c&H00000000&\\alpha&H66&\\fscx${sx0}\\fscy${sy0}\\blur${Math.max(1, blur0)}${rot}}`;
+          const cyanTags = `{\\an5\\pos(${cx + dx - rgb},${cy + dy})\\1c&H00FFEE22&\\3c&H00000000&\\alpha&H66&\\fscx${sx0}\\fscy${sy0}\\blur${Math.max(1, blur0)}${rot}}`;
+          events.push(`Dialogue: ${layer},${fmtAssTime(segStart)},${fmtAssTime(segEnd)},${assStyle},,0,0,0,,${redTags}${escapedText}`);
+          events.push(`Dialogue: ${layer},${fmtAssTime(segStart)},${fmtAssTime(segEnd)},${assStyle},,0,0,0,,${cyanTags}${escapedText}`);
+        }
+
+        const baseTags = `{\\an5\\pos(${cx + dx},${cy + dy})${primaryColor}\\alpha&H${alpha0.toString(16).padStart(2, '0').toUpperCase()}&\\fscx${sx0}\\fscy${sy0}\\blur${blur0}${rot}${transformTag}}`;
+        events.push(`Dialogue: ${layer + 1},${fmtAssTime(segStart)},${fmtAssTime(segEnd)},${assStyle},,0,0,0,,${baseTags}${escapedText}`);
+      }
+    } else {
+      // Single dialogue event with chained \t() ease-out transforms, holding static until hard-cut end_frame!
+      const sx0 = Math.round(k0.scale_x ?? k0.scale ?? 100);
+      const sy0 = Math.round(k0.scale ?? 100);
+      const blur0 = Math.round((k0.blur || 0) * (height / 1080));
+      const alpha0 = Math.max(0, Math.min(255, 255 - (k0.opacity ?? 255)));
+      const fsp0 = typeof k0.tracking === 'number' ? `\\fsp${Math.round((k0.tracking / 14) * (height / 1080))}` : '';
+
+      const tBlocks: string[] = [];
+      for (let i = 1; i < kfs.length; i++) {
+        const prev = kfs[i - 1];
+        const cur = kfs[i];
+        const t1 = Math.round((prev.frame_offset / fps) * 1000);
+        const t2 = Math.max(t1 + 16, Math.round((cur.frame_offset / fps) * 1000));
+        const sx = Math.round(cur.scale_x ?? cur.scale ?? 100);
+        const sy = Math.round(cur.scale ?? 100);
+        const blur = Math.round((cur.blur || 0) * (height / 1080));
+        const alpha = Math.max(0, Math.min(255, 255 - (cur.opacity ?? 255)));
+        const fsp = typeof cur.tracking === 'number' ? `\\fsp${Math.round((cur.tracking / 14) * (height / 1080))}` : '';
+        // accel=0.45 gives cubic ease-out!
+        tBlocks.push(
+          `\\t(${t1},${t2},0.45,\\fscx${sx}\\fscy${sy}\\blur${blur}\\alpha&H${alpha.toString(16).padStart(2, '0').toUpperCase()}&${fsp})`
+        );
+      }
+
+      const tags = `{\\an5\\pos(${cx},${cy})${primaryColor}\\alpha&H${alpha0.toString(16).padStart(2, '0').toUpperCase()}&\\fscx${sx0}\\fscy${sy0}\\blur${blur0}${fsp0}${tBlocks.join('')}}`;
+      events.push(`Dialogue: ${layer},${fmtAssTime(startSec)},${fmtAssTime(endSec)},${assStyle},,0,0,0,,${tags}${escapedText}`);
+    }
+  }
+
+  return header + events.join('\n') + '\n';
+}
+
+
+
+// ============================================================================
+// FILE: src/server/aiEditEnhancer.ts (712 lines)
+// ============================================================================
+
+import crypto from 'crypto';
+import {
+  computeTimelineTimings,
+  type AITransitionSpec,
+  type ClipItem,
+  type ClipTiming,
+  type EffectNode,
+  type SceneRecord,
+  type TextOverlay,
+  type TextTone,
+  type TransitionBlueprintId,
+  type TransitionSfxKind,
+  type VelocityCurve,
+  type WordTimestamp,
+} from '../types';
+import {
+  buildBlueprintTransition,
+  runTransitionQualityControl,
+} from '../utils/transitionKeyframes';
+import { specToStructuredBlueprint } from '../utils/transitionBlueprint';
+import { buildKeyframesForStyle, mapToCanonicalStyle } from './captionEngine';
+import { computeNegativeSpacePosition } from './creativeQuality';
+
+const STOP_WORDS = new Set([
+  'the', 'and', 'for', 'with', 'from', 'that', 'this', 'into', 'your', 'edit', 'edits',
+  'clip', 'clips', 'video', 'videos', 'raw', 'footage', 'amv', 'mp4', 'mov', 'mkv', 'webm',
+  '1080p', '720p', '4k', 'hd', 'fps', 'screen', 'recording', 'naruto', 'shippuden', 'anime',
+  'full', 'hd', 'official', 'twixtor', 'scene', 'scenes', 'pack', 'best', 'moments', 'part',
+  'ep', 'episode', 'season', 'new', 'cut', 'final', 'v1', 'v2', 'v3', 'feat', 'ft',
+  'make', 'create', 'style', 'high', 'energy', 'fast', 'paced', 'cinematic', 'sick', 'cool',
+  'like', 'with', 'about', 'using', 'based', 'over', 'audio', 'song', 'track', 'music',
+]);
+
+function clamp(v: number, lo: number, hi: number): number {
+  return Math.max(lo, Math.min(hi, v));
+}
+
+export interface MediaNameRef {
+  id: string;
+  name: string;
+  displayName?: string;
+}
+
+/**
+ * Extracts crisp, human-meaningful subject/character names from footage filenames
+ * and the creative brief (e.g. "Itachi Uchiha Naruto Shippuden" -> "ITACHI").
+ */
+export function extractSubjectNamesFromMedia(
+  videos: MediaNameRef[],
+  brief = ''
+): { heroWord: string; subjects: string[]; subjectByMediaId: Map<string, string> } {
+  const subjectByMediaId = new Map<string, string>();
+  const seen = new Set<string>();
+  const subjects: string[] = [];
+
+  for (const v of videos) {
+    const raw = (v.displayName || v.name || '').replace(/\.[^.]+$/, '');
+    const tokens = raw
+      .replace(/[_-]+/g, ' ')
+      .split(/\s+/)
+      .map((t) => t.replace(/[^a-zA-Z0-9]/g, '').trim())
+      .filter((t) => t.length >= 3 && !/^\d+$/.test(t) && !STOP_WORDS.has(t.toLowerCase()));
+
+    const primary = tokens[0]?.toUpperCase();
+    if (primary) {
+      subjectByMediaId.set(v.id, primary);
+      if (!seen.has(primary)) {
+        seen.add(primary);
+        subjects.push(primary);
+      }
+    }
+  }
+
+  const briefWords = brief
+    .replace(/[_-]+/g, ' ')
+    .split(/\s+/)
+    .map((t) => t.replace(/[^a-zA-Z0-9]/g, '').trim())
+    .filter((t) => t.length >= 3 && !/^\d+$/.test(t) && !STOP_WORDS.has(t.toLowerCase()));
+
+  const heroWord =
+    briefWords.length > 0
+      ? briefWords.slice(0, 2).join(' ').toUpperCase()
+      : subjects[0] || 'LIMITLESS';
+
+  return { heroWord, subjects, subjectByMediaId };
+}
+
+/** Picks an accent color hex & text tone tailored to the edit theme/subjects. */
+export function pickThemeAccent(
+  brief: string,
+  subjects: string[] = []
+): { hex: string; tone: TextTone } {
+  const corpus = `${brief} ${subjects.join(' ')}`.toLowerCase();
+  if (/uchiha|itachi|sasuke|sharingan|akatsuki|crimson|blood|fire|rage|demon|sukuna|red|dark/.test(corpus)) {
+    return { hex: '#EF4444', tone: 'crimson' };
+  }
+  if (/cyber|edgerunner|neon|gojo|blue|ice|lightning|electric|thunder|cyan|water|storm/.test(corpus)) {
+    return { hex: '#22D3EE', tone: 'cyan' };
+  }
+  if (/gold|sun|light|yellow|king|crown|super|naruto|amber|god|divine|legend/.test(corpus)) {
+    return { hex: '#F59E0B', tone: 'gold' };
+  }
+  return { hex: '#EF4444', tone: 'crimson' };
+}
+
+function buildEnhancedNodesForClip(
+  clip: ClipItem,
+  idx: number,
+  isDropOrPeak: boolean
+): EffectNode[] {
+  const existingByKind = new Map<EffectNode['kind'], EffectNode>();
+  for (const n of clip.nodes || []) {
+    existingByKind.set(n.kind, { ...n });
+  }
+  const ensure = (kind: EffectNode['kind'], strength: number) => {
+    const prev = existingByKind.get(kind);
+    if (prev) {
+      prev.enabled = true;
+      prev.strength = Number(Math.max(prev.strength, strength).toFixed(2));
+      return;
+    }
+    existingByKind.set(kind, {
+      id: `ai_n_${idx}_${kind}`,
+      kind,
+      enabled: true,
+      strength: Number(clamp(strength, 0.25, 1.3).toFixed(2)),
+    });
+  };
+
+  if (clip.blackCard || clip.phase === 'outro' || clip.phase === 'breather') {
+    return [];
+  }
+
+  const tr = clip.transitionIn;
+  const isClimax = clip.phase === 'climax';
+  const isDrop = clip.phase === 'drop';
+  if (tr === 'impact_bw') {
+    ensure('bw_impact', 0.85);
+  } else if ((tr === 'exposure_flash' || tr === 'flash') && (isDrop || isClimax)) {
+    ensure('exposure_bloom', 0.48);
+  } else if (
+    (tr === 'whip_left' || tr === 'whip_right' || tr === 'whip_up' || tr === 'whip_down' || tr === 'spin_whip' || tr === 'speed_wipe') &&
+    isDropOrPeak
+  ) {
+    ensure('directional_blur', 0.48);
+  }
+  if ((tr === 'zoom_punch' || tr === 'depth_push_3d') && (isDrop || isClimax)) {
+    ensure('zoom_kick', 0.48);
+  }
+  if (isClimax && (tr === 'glitch' || clip.shake >= 0.45)) {
+    ensure('rgb_split', 0.44);
+  }
+  if ((isClimax || clip.phase === 'hero') && existingByKind.size < 2) {
+    ensure('glow_bloom', 0.34);
+  }
+  if (clip.shake >= 0.38 && (isDrop || isClimax)) {
+    ensure('shake_rot', Math.min(0.68, clip.shake));
+  }
+
+  return Array.from(existingByKind.values()).slice(0, isClimax ? 3 : 2);
+}
+
+/**
+ * Ensures AI-generated edits actually use dynamic velocity curves, shake, zoom punch,
+ * and rich per-clip effect stacks instead of leaving clips flat with empty nodes.
+ */
+export function enhanceClipEffectsAndVelocity(
+  clips: ClipItem[],
+  opts?: { brief?: string }
+): ClipItem[] {
+  const highEnergy = !opts?.brief || !/calm|sad|slow|ambient|soft|chill|nostalgic/i.test(opts.brief);
+  const velCycle: VelocityCurve[] = ['impact_ramp', 'ramp_up', 'ramp_down', 'impact_ramp'];
+
+  return clips.map((clip, idx) => {
+    if (clip.blackCard || clip.phase === 'outro' || clip.phase === 'breather') {
+      return clip;
+    }
+
+    const isAction = clip.phase === 'drop' || clip.phase === 'volley' || clip.phase === 'climax' || clip.phase === 'hero';
+    const isDropOrPeak =
+      clip.phase === 'drop' ||
+      clip.phase === 'climax' ||
+      clip.transitionIn === 'flash' ||
+      clip.transitionIn === 'strobe_finale' ||
+      clip.transitionIn === 'impact_bw';
+
+    let velocityCurve = clip.velocityCurve || 'flat';
+    if (highEnergy && velocityCurve === 'flat') {
+      if (clip.phase === 'drop' || clip.phase === 'climax') {
+        velocityCurve = 'impact_ramp';
+      } else if (clip.phase === 'volley' && idx % 2 === 0) {
+        velocityCurve = velCycle[idx % velCycle.length];
+      } else if (clip.phase === 'hero') {
+        velocityCurve = 'ramp_down';
+      } else if (clip.phase === 'opening' && idx > 0) {
+        velocityCurve = 'ramp_up';
+      }
+    }
+
+    let shake = clip.shake || 0;
+    if (highEnergy && isAction && shake < 0.28) {
+      if (clip.phase === 'drop' || clip.phase === 'climax') shake = 0.62;
+      else if (isDropOrPeak) shake = 0.52;
+      else if (clip.phase === 'volley' && clip.transitionIn !== 'cut') shake = 0.36;
+      else if (clip.phase === 'hero') shake = 0.28;
+    }
+
+    let cutInZoom = clip.cutInZoom || 1;
+    if (highEnergy && isAction && cutInZoom < 1.08 && clip.phase !== 'opening') {
+      if (clip.phase === 'drop') cutInZoom = 1.24;
+      else if (clip.phase === 'climax') cutInZoom = 1.22;
+      else if (clip.phase === 'volley' && idx % 3 === 1) cutInZoom = 1.18;
+    }
+
+    const updated: ClipItem = {
+      ...clip,
+      velocityCurve,
+      shake: Number(clamp(shake, 0, 1.15).toFixed(2)),
+      cutInZoom: Number(clamp(cutInZoom, 1, 1.38).toFixed(2)),
+      keyframes:
+        clip.keyframes ||
+        (cutInZoom >= 1.14
+          ? { scaleStart: Math.max(1.14, cutInZoom), scaleEnd: 1.0, curve: 'ease_out_exp' }
+          : undefined),
+    };
+    updated.nodes = buildEnhancedNodesForClip(updated, idx, isDropOrPeak);
+    return updated;
+  });
+}
+
+function nearestBeat(timeSec: number, beatsRel: number[]): number | undefined {
+  if (!beatsRel || beatsRel.length === 0) return undefined;
+  let best = beatsRel[0];
+  let bestDiff = Math.abs(timeSec - best);
+  for (let i = 1; i < beatsRel.length; i++) {
+    const d = Math.abs(timeSec - beatsRel[i]);
+    if (d < bestDiff) {
+      best = beatsRel[i];
+      bestDiff = d;
+    }
+  }
+  return Number(best.toFixed(3));
+}
+
+/**
+ * Connects AI Generate & Auto-Edit directly to the real AI Transition Engine:
+ * attaches verified, beat-synced AITransitionSpec + v2 StructuredTransitionBlueprint
+ * + procedural A3 SFX onto the edit's key emotional junctions in <5ms.
+ */
+export function attachAITransitionEngineToClips(
+  clips: ClipItem[],
+  opts: {
+    fps?: number;
+    brief?: string;
+    subjects?: string[];
+    beatsRel?: number[];
+    maxTransitions?: number;
+  }
+): { clips: ClipItem[]; attachedCount: number } {
+  const fps = opts.fps === 60 ? 60 : 30;
+  const { items } = computeTimelineTimings(clips, fps);
+  if (items.length < 3) return { clips, attachedCount: 0 };
+
+  const accent = pickThemeAccent(opts.brief || '', opts.subjects);
+  const maxCount = clamp(opts.maxTransitions ?? Math.max(5, Math.min(9, Math.round(items.length / 3.8))), 4, 10);
+
+  // Score every eligible junction (prev & cur must both be real video footage!)
+  const candidates: Array<{ idx: number; score: number; reason: string; preferred: TransitionBlueprintId }> = [];
+  for (let i = 1; i < items.length; i++) {
+    const prev = items[i - 1];
+    const cur = items[i];
+    if (prev.clip.blackCard || cur.clip.blackCard) continue;
+    if (cur.clip.phase === 'outro' || cur.clip.phase === 'breather') continue;
+    const minDur = Math.min(prev.duration, cur.duration);
+    if (minDur < 0.34) continue;
+
+    let score = 0;
+    let reason = 'rhythmic accent';
+    let preferred: TransitionBlueprintId = 'cinematic_zoom_overlay';
+
+    if (cur.clip.phase === 'drop') {
+      score += 100;
+      reason = 'beat-drop impact entry';
+      preferred = 'warp_impact';
+    } else if (cur.clip.phase === 'climax') {
+      score += 95;
+      reason = 'climax escalation burst';
+      preferred = 'rotational_impact';
+    } else if (cur.clip.phase === 'character' || prev.clip.phase === 'breather') {
+      score += 88;
+      reason = 'character reveal transition';
+      preferred = 'character_mask_reveal';
+    } else if (cur.clip.phase === 'hero') {
+      score += 76;
+      reason = 'hero payoff shot';
+      preferred = 'cinematic_zoom_overlay';
+    }
+
+    if (prev.clip.mediaId !== cur.clip.mediaId) {
+      score += 34;
+      if (score < 70) {
+        reason = 'cross-character kinetic switch';
+        preferred = i % 2 === 0 ? 'rotational_impact' : 'eye_match';
+      }
+    }
+
+    if (cur.clip.transitionIn !== 'cut') {
+      score += 18;
+      if (cur.clip.transitionIn === 'whip_left' || cur.clip.transitionIn === 'whip_right') {
+        preferred = 'rotational_impact';
+      } else if (cur.clip.transitionIn === 'light_leak' || cur.clip.transitionIn === 'burn_bloom') {
+        preferred = 'double_exposure_flow';
+      } else if (cur.clip.transitionIn === 'glitch' || cur.clip.transitionIn === 'impact_bw') {
+        preferred = 'warp_impact';
+      } else if (cur.clip.transitionIn === 'zoom_punch' || cur.clip.transitionIn === 'depth_push_3d') {
+        preferred = 'cinematic_zoom_overlay';
+      }
+    }
+
+    if (minDur >= 0.55) score += 12;
+    candidates.push({ idx: i, score, reason, preferred });
+  }
+
+  candidates.sort((a, b) => b.score - a.score);
+
+  // Pick top junctions enforcing minimum spacing so hard beat cuts breathe cleanly
+  const chosen: typeof candidates = [];
+  for (const cand of candidates) {
+    if (chosen.length >= maxCount) break;
+    if (chosen.some((c) => Math.abs(c.idx - cand.idx) < 2)) continue;
+    chosen.push(cand);
+  }
+  chosen.sort((a, b) => a.idx - b.idx);
+
+  const bpRotation: TransitionBlueprintId[] = [
+    'cinematic_zoom_overlay',
+    'rotational_impact',
+    'warp_impact',
+    'character_mask_reveal',
+    'double_exposure_flow',
+    'eye_match',
+  ];
+
+  const sfxByBlueprint: Record<TransitionBlueprintId, TransitionSfxKind> = {
+    cinematic_zoom_overlay: 'whoosh',
+    rotational_impact: 'swish',
+    character_mask_reveal: 'riser',
+    double_exposure_flow: 'swish',
+    warp_impact: 'glitch',
+    eye_match: 'impact',
+    custom: 'whoosh',
+  };
+
+  const outClips = clips.map((c) => ({ ...c }));
+  const usedCounts = new Map<TransitionBlueprintId, number>();
+
+  for (let k = 0; k < chosen.length; k++) {
+    const pick = chosen[k];
+    const prev = items[pick.idx - 1];
+    const cur = items[pick.idx];
+    const outDur = prev.duration;
+    const inDur = cur.duration;
+    const maxSafeDur = Math.max(0.16, Math.min(0.46, Math.min(outDur, inDur) * 0.42));
+
+    let bp = pick.preferred;
+    if ((usedCounts.get(bp) || 0) >= 2) {
+      bp = bpRotation.find((b) => (usedCounts.get(b) || 0) < 2) || bpRotation[k % bpRotation.length];
+    }
+    usedCounts.set(bp, (usedCounts.get(bp) || 0) + 1);
+
+    const isPeak = cur.clip.phase === 'drop' || cur.clip.phase === 'climax';
+    const beatSec = nearestBeat(cur.start, opts.beatsRel || []);
+    const dirDeg = [0, 180, 35, 325, 90, 270][k % 6];
+
+    const spec: AITransitionSpec = buildBlueprintTransition(bp, {
+      id: `aitr_auto_${pick.idx}_${crypto.randomBytes(2).toString('hex')}`,
+      duration: Number(clamp(isPeak ? maxSafeDur : maxSafeDur * 0.88, 0.16, 0.46).toFixed(3)),
+      intensity: isPeak ? 0.9 : 0.78,
+      directionDeg: dirDeg,
+      beatSyncMode: isPeak ? 'on_beat' : 'through_beat',
+      easing: isPeak ? 'velocity_curve' : 'ease_in_out',
+      aiReasoning: `AI Transition Engine applied ${bp.replace(/_/g, ' ')} on ${pick.reason}${
+        beatSec !== undefined ? ` (locked to beat at ${beatSec.toFixed(2)}s)` : ''
+      }.`,
+    });
+
+    // Enable theme-matched edge glow on character reveals, drops & climaxes
+    if (isPeak || bp === 'character_mask_reveal' || bp === 'warp_impact') {
+      spec.edge.enabled = true;
+      spec.edge.color = accent.hex;
+      spec.edge.intensity = isPeak ? 0.72 : 0.54;
+      spec.edge.glowRadius = 0.6;
+    }
+
+    // Wire real transition SFX so A3 audio fires on live playback!
+    spec.sfx = {
+      kind: isPeak ? 'bass_hit' : sfxByBlueprint[bp],
+      volume: isPeak ? 0.78 : 0.58,
+      timingOffsetSec: -0.02,
+      pitch: isPeak ? 0.9 : 1.0,
+    };
+
+    const { spec: qcSpec } = runTransitionQualityControl(spec, outDur, inDur);
+    qcSpec.blueprintV2 = specToStructuredBlueprint(qcSpec, fps);
+    if (beatSec !== undefined) {
+      qcSpec.blueprintV2.audioSync.targetBeatSec = beatSec;
+    }
+
+    outClips[pick.idx] = {
+      ...outClips[pick.idx],
+      transitionDuration: qcSpec.duration,
+      aiTransition: qcSpec,
+    };
+  }
+
+  return { clips: outClips, attachedCount: chosen.length };
+}
+
+/**
+ * Guarantees AI-generated edits include rich, readable, context-relevant text overlays
+ * anchored to real footage subjects, creative brief, and audio lyrics — never a tiny 6-frame blink.
+ */
+export function ensureReadableRelevantTexts(
+  existingTexts: TextOverlay[],
+  clips: ClipItem[],
+  timings: ClipTiming[],
+  opts: {
+    fps?: number;
+    brief: string;
+    videos: MediaNameRef[];
+    lyricWords?: WordTimestamp[];
+    customLyrics?: string;
+    creatorName?: string;
+    socialHandles?: string;
+    avatarUrl?: string;
+    sceneById?: Map<string, SceneRecord>;
+    maxBodyOverlays?: number;
+  }
+): TextOverlay[] {
+  const fps = opts.fps === 60 ? 60 : 30;
+  const { heroWord, subjects, subjectByMediaId } = extractSubjectNamesFromMedia(opts.videos, opts.brief);
+  const accent = pickThemeAccent(opts.brief, subjects);
+  const totalFrames = Math.max(30, Math.round((timings[timings.length - 1]?.end || 20) * fps));
+
+  const outroEntry = timings[timings.length - 1];
+  const outroClipIdx = outroEntry?.clip.blackCard && outroEntry.clip.phase === 'outro' ? outroEntry.index : -1;
+
+  // 1) Normalize every existing text so it stays readable (never clipped to 6 frames!)
+  const normalized: TextOverlay[] = existingTexts
+    .filter((ov) => ov.text?.trim())
+    .map((ov) => {
+      const owner = timings[clamp(ov.clipIndex, 0, Math.max(0, timings.length - 1))];
+      if (!owner) return ov;
+      if (ov.style === 'outro_card') {
+        const sF = Math.max(owner.startFrame + 2, Math.round((owner.start + 0.12) * fps));
+        const eF = Math.max(sF + 18, owner.endFrame);
+        return { ...ov, startFrame: sF, endFrame: eF, keyframes: buildKeyframesForStyle('outro', fps) };
+      }
+
+      const rawStart = owner.settledFrame;
+      // Minimum readable window: 0.75s (22f @30fps), allowed to gently carry past short rapid cuts
+      const minReadableFrames = Math.round(0.75 * fps);
+      const maxEndLimit = outroClipIdx >= 0 ? Math.max(rawStart + 10, timings[outroClipIdx].startFrame - 2) : totalFrames - 2;
+      const desiredEnd = Math.max(rawStart + minReadableFrames, owner.endFrame - 1);
+      const endFrame = Math.min(maxEndLimit, desiredEnd);
+      const startFrame = Math.max(0, Math.min(rawStart, endFrame - 8));
+      const sc = owner.clip.shotId && opts.sceneById ? opts.sceneById.get(owner.clip.shotId) : undefined;
+      const isHeroRole = ov.style === 'character_title' || ov.style === 'hero_title';
+      const isClimaxRole = ov.style === 'chrome_impact' || ov.style === 'impact';
+      const safePos =
+        owner.clip.blackCard || !sc
+          ? { x: ov.positionX ?? 0.5, y: ov.positionY ?? 0.78 }
+          : computeNegativeSpacePosition(sc, isHeroRole ? 'title' : isClimaxRole ? 'climax' : ov.style === 'bg_giant_name' ? 'character' : 'lyric', owner.index);
+      return {
+        ...ov,
+        positionX: owner.clip.blackCard ? 0.5 : safePos.x,
+        positionY: owner.clip.blackCard ? 0.5 : safePos.y,
+        chromatic: isClimaxRole || ov.style === 'impact',
+        letterSpacing: ov.letterSpacing ?? (isHeroRole ? 3 : isClimaxRole ? 2 : 1),
+        delayIn: Number(Math.max(0.06, (startFrame - owner.startFrame) / fps).toFixed(2)),
+        startFrame,
+        endFrame,
+        keyframes: buildKeyframesForStyle(mapToCanonicalStyle(ov.style), fps),
+      };
+    });
+
+  const nonOutro = normalized.filter((t) => t.style !== 'outro_card');
+  const existingTextLower = new Set(nonOutro.map((t) => t.text.trim().toLowerCase()));
+  const usedClipIndices = new Set(nonOutro.map((t) => t.clipIndex));
+
+  const wordsOf = (s: string) =>
+    s
+      .toLowerCase()
+      .replace(/[^a-z0-9\s]/g, '')
+      .split(/\s+/)
+      .filter((w) => w.length >= 2);
+
+  const isDuplicateText = (candidate: string): boolean => {
+    const low = candidate.trim().toLowerCase();
+    if (!low) return true;
+    if (existingTextLower.has(low)) return true;
+    const cw = new Set(wordsOf(candidate));
+    if (cw.size === 0) return false;
+    for (const prev of existingTextLower) {
+      if (prev.includes(low) || low.includes(prev)) return true;
+      const pw = wordsOf(prev);
+      if (pw.length === 0) continue;
+      let shared = 0;
+      for (const w of pw) if (cw.has(w)) shared++;
+      if (shared / Math.min(cw.size, pw.length) >= 0.6) return true;
+    }
+    return false;
+  };
+
+  const overlapsExistingWindow = (sF: number, eF: number): boolean =>
+    normalized.some(
+      (o) =>
+        o.style !== 'outro_card' &&
+        typeof o.startFrame === 'number' &&
+        typeof o.endFrame === 'number' &&
+        Math.max(sF, o.startFrame) < Math.min(eF, o.endFrame) - 3
+    );
+
+  const addOverlay = (
+    timing: ClipTiming,
+    text: string,
+    style: TextOverlay['style'],
+    tone: TextTone,
+    optsOv?: { subtext?: string; x?: number; y?: number; minSec?: number }
+  ) => {
+    const clean = text.trim();
+    if (!clean || isDuplicateText(clean)) return;
+
+    const maxEndLimit = outroClipIdx >= 0 ? Math.max(timing.settledFrame + 10, timings[outroClipIdx].startFrame - 2) : totalFrames - 2;
+    const minFrames = Math.round((optsOv?.minSec ?? 0.9) * fps);
+    const startFrame = Math.max(0, Math.min(timing.settledFrame, maxEndLimit - 8));
+    const endFrame = Math.min(maxEndLimit, Math.max(startFrame + minFrames, timing.endFrame - 1));
+    if (overlapsExistingWindow(startFrame, endFrame)) return;
+
+    existingTextLower.add(clean.toLowerCase());
+    usedClipIndices.add(timing.index);
+
+    normalized.push({
+      id: `ai_rel_${timing.index}_${crypto.randomBytes(2).toString('hex')}`,
+      clipIndex: timing.index,
+      text: clean.slice(0, 40),
+      subtext: optsOv?.subtext,
+      style,
+      anim: style === 'bg_giant_name' ? 'fade' : 'pop',
+      tone,
+      blendMode: style === 'scene_ink' ? 'multiply' : style === 'outro_card' ? 'normal' : 'screen',
+      chromatic: style !== 'outro_card',
+      tiltDeg: style === 'scene_ink' ? -4 : 0,
+      positionX: optsOv?.x ?? (style === 'scene_ink' ? 0.28 : 0.5),
+      positionY: optsOv?.y ?? (style === 'character_title' || style === 'bg_giant_name' ? 0.5 : style === 'thin_glow' ? 0.76 : 0.72),
+      delayIn: Number(Math.max(0.04, (startFrame - timing.startFrame) / fps).toFixed(2)),
+      tailPad: 0.03,
+      startFrame,
+      endFrame,
+      keyframes: buildKeyframesForStyle(mapToCanonicalStyle(style), fps),
+    });
+  };
+
+  const maxBodyOverlays = opts.maxBodyOverlays ?? Math.max(3, Math.min(5, Math.round((timings[timings.length - 1]?.end || 22) / 5.2)));
+  const sceneFor = (t: ClipTiming) => (t.clip.shotId && opts.sceneById ? opts.sceneById.get(t.clip.shotId) : undefined);
+
+  // 2) Ensure opening/hero brief title exists in negative space (never hiding faces!)
+  const openingTiming = timings.find((t) => !t.clip.blackCard && t.index >= 0 && t.index <= 2);
+  if (openingTiming && !existingTextLower.has(heroWord.toLowerCase())) {
+    const pos = computeNegativeSpacePosition(sceneFor(openingTiming), 'title', 0);
+    addOverlay(openingTiming, heroWord, 'character_title', 'white', {
+      subtext: subjects.length > 1 ? subjects.slice(0, 2).join(' · ') : 'ACT I',
+      x: pos.x,
+      y: pos.y,
+      minSec: 1.15,
+    });
+  }
+
+  // 3) Restrained character/subject accents (max 2 subjects so footage breathes!)
+  for (let sIdx = 0; sIdx < Math.min(2, subjects.length); sIdx++) {
+    if (normalized.filter((t) => t.style !== 'outro_card').length >= maxBodyOverlays - 1) break;
+    const subj = subjects[sIdx];
+    if (existingTextLower.has(subj.toLowerCase())) continue;
+    const targetTiming =
+      timings.find(
+        (t) =>
+          !t.clip.blackCard &&
+          t.index > 0 &&
+          t.index !== outroClipIdx &&
+          !usedClipIndices.has(t.index) &&
+          subjectByMediaId.get(t.clip.mediaId) === subj &&
+          t.index >= Math.floor(timings.length * (0.22 + sIdx * 0.28))
+      ) ||
+      timings.find(
+        (t) =>
+          !t.clip.blackCard &&
+          t.index > 0 &&
+          t.index !== outroClipIdx &&
+          !usedClipIndices.has(t.index) &&
+          subjectByMediaId.get(t.clip.mediaId) === subj
+      );
+
+    if (targetTiming) {
+      const pos = computeNegativeSpacePosition(sceneFor(targetTiming), 'character', sIdx);
+      addOverlay(targetTiming, subj, 'thin_glow', sIdx === 0 ? accent.tone : 'white', {
+        x: pos.x,
+        y: pos.y,
+        minSec: 0.95,
+      });
+    }
+  }
+
+  // 4) Optional single verbatim lyric accent ONLY when budget allows
+  const lyricPhrases: Array<{ text: string; startSec: number }> = [];
+  if (opts.lyricWords && opts.lyricWords.length > 0) {
+    let chunk: WordTimestamp[] = [];
+    for (const w of opts.lyricWords) {
+      if (chunk.length === 0) {
+        chunk.push(w);
+      } else if (chunk.length < 3 && w.start_sec - chunk[chunk.length - 1].end_sec < 0.65) {
+        chunk.push(w);
+      } else {
+        lyricPhrases.push({
+          text: chunk.map((x) => x.word).join(' ').toUpperCase(),
+          startSec: chunk[0].start_sec,
+        });
+        chunk = [w];
+      }
+    }
+    if (chunk.length > 0) {
+      lyricPhrases.push({
+        text: chunk.map((x) => x.word).join(' ').toUpperCase(),
+        startSec: chunk[0].start_sec,
+      });
+    }
+  } else if (opts.customLyrics?.trim()) {
+    const lines = opts.customLyrics.split(/\n+/).map((l) => l.trim()).filter(Boolean);
+    lines.slice(0, 2).forEach((line, idx) => {
+      const totalDur = timings[timings.length - 1]?.end || 20;
+      lyricPhrases.push({ text: line.toUpperCase().slice(0, 26), startSec: totalDur * (0.38 + idx * 0.22) });
+    });
+  }
+
+  let addedLyrics = 0;
+  for (const ph of lyricPhrases) {
+    if (addedLyrics >= 1 || normalized.filter((t) => t.style !== 'outro_card').length >= maxBodyOverlays - 1) break;
+    const owner = timings.find(
+      (t) =>
+        !t.clip.blackCard &&
+        t.index !== outroClipIdx &&
+        !usedClipIndices.has(t.index) &&
+        t.start <= ph.startSec + 0.6 &&
+        t.end >= ph.startSec - 0.3
+    );
+    if (owner) {
+      const before = normalized.length;
+      const pos = computeNegativeSpacePosition(sceneFor(owner), 'lyric', addedLyrics);
+      addOverlay(owner, ph.text, 'floating_lyric', 'white', {
+        x: pos.x,
+        y: pos.y,
+        minSec: 0.9,
+      });
+      if (normalized.length > before) addedLyrics++;
+    }
+  }
+
+  // 5) Single climax impact accent placed in negative space on the climax peak
+  const climaxTiming = timings.find(
+    (t) => !t.clip.blackCard && t.clip.phase === 'climax' && !usedClipIndices.has(t.index)
+  );
+  if (climaxTiming && normalized.filter((t) => t.style !== 'outro_card').length < maxBodyOverlays) {
+    const corpus = `${opts.brief} ${subjects.join(' ')}`.toLowerCase();
+    const peakWord = /uchiha|itachi|sasuke|sharingan/.test(corpus)
+      ? 'MANGEKYOU'
+      : /cyber|edgerunner|neon/.test(corpus)
+        ? 'OVERDRIVE'
+        : /gojo|jujutsu|sukuna/.test(corpus)
+          ? 'DOMAIN'
+          : 'UNLEASHED';
+    const pos = computeNegativeSpacePosition(sceneFor(climaxTiming), 'climax', 0);
+    addOverlay(climaxTiming, peakWord, 'chrome_impact', accent.tone === 'crimson' ? 'gold' : accent.tone, {
+      x: pos.x,
+      y: pos.y,
+      minSec: 0.95,
+    });
+  }
+
+  // 6) Guarantee clean Outro Creator Card exists
+  if (outroEntry && !normalized.some((t) => t.style === 'outro_card')) {
+    const sF = Math.max(outroEntry.startFrame + 2, Math.round((outroEntry.start + 0.14) * fps));
+    normalized.push({
+      id: `ai_outro_${crypto.randomBytes(2).toString('hex')}`,
+      clipIndex: outroEntry.index,
+      text: opts.creatorName || 'XADER',
+      subtext: opts.socialHandles || '@tiktok · @instagram · @youtube',
+      style: 'outro_card',
+      anim: 'fade',
+      tone: 'white',
+      avatarUrl: opts.avatarUrl,
+      positionX: 0.5,
+      positionY: 0.5,
+      delayIn: 0.14,
+      tailPad: 0,
+      startFrame: sF,
+      endFrame: Math.max(sF + 18, outroEntry.endFrame),
+      keyframes: buildKeyframesForStyle('outro', fps),
+    });
+  }
+
+  return normalized.sort((a, b) => (a.startFrame ?? 0) - (b.startFrame ?? 0));
+}
+
+
+
+// ============================================================================
+// FILE: src/server/creativeQuality.ts (lines 362-410)
+// ============================================================================
+
+/**
+ * Places typography into real negative space opposite the scene's detected subject/face centroid
+ * so captions complement footage instead of covering eyes or action centers.
+ */
+export function computeNegativeSpacePosition(
+  scene: SceneRecord | undefined,
+  role: 'title' | 'character' | 'lyric' | 'climax',
+  fallbackIdx = 0
+): { x: number; y: number } {
+  if (!scene) {
+    if (role === 'title') return { x: 0.5, y: 0.78 };
+    if (role === 'climax') return { x: 0.5, y: 0.8 };
+    return { x: fallbackIdx % 2 === 0 ? 0.28 : 0.72, y: 0.78 };
+  }
+
+  const sx = scene.subjectPosition.x;
+  const sy = scene.subjectPosition.y;
+  const isClose = scene.framingClass === 'extreme_closeup' || scene.framingClass === 'closeup' || scene.faceVisible;
+
+  // Horizontal choice: push away from subject X when subject isn't dead center
+  let x = 0.5;
+  if (sx < 0.42) x = 0.7;
+  else if (sx > 0.58) x = 0.3;
+  else if (role === 'character' || role === 'lyric') x = fallbackIdx % 2 === 0 ? 0.28 : 0.72;
+
+  // Vertical choice: keep well off faces/center band!
+  let y = 0.79;
+  if (sy > 0.62) {
+    y = 0.2;
+  } else if (isClose) {
+    y = role === 'title' ? 0.8 : 0.82;
+  } else if (sy < 0.36) {
+    y = 0.8;
+  } else {
+    y = role === 'lyric' && fallbackIdx % 2 === 1 ? 0.22 : 0.8;
+  }
+
+  return { x: Number(clamp(x, 0.22, 0.78).toFixed(2)), y: Number(clamp(y, 0.18, 0.84).toFixed(2)) };
+}
+
+function textOverlapsSubject(ov: TextOverlay, scene: SceneRecord | undefined): boolean {
+  if (!scene || ov.style === 'outro_card') return false;
+  const tx = ov.positionX ?? 0.5;
+  const ty = ov.positionY ?? 0.5;
+  const dist = Math.hypot(tx - scene.subjectPosition.x, ty - scene.subjectPosition.y);
+  const tightFace = scene.faceVisible || scene.framingClass === 'extreme_closeup' || scene.framingClass === 'closeup';
+  return tightFace ? dist < 0.2 : dist < 0.14;
+}
+
+
+
+// ============================================================================
+// FILE: src/server/creativeQuality.ts (lines 825-868)
+// ============================================================================
+
+    if (alt) {
+      const span = Math.min(alt.duration, Math.max(0.35, target.sourceEnd - target.sourceStart));
+      target.mediaId = alt.mediaId;
+      target.shotId = alt.shotId;
+      target.shotType = alt.shotType;
+      target.sourceStart = Number(Math.max(alt.start, alt.start + (alt.duration - span) * 0.45).toFixed(3));
+      target.sourceEnd = Number(Math.min(alt.end, target.sourceStart + span).toFixed(3));
+      target.brightnessLift = alt.brightnessLift;
+      target.boundaryValidated = true;
+      usedIds.add(alt.shotId);
+      usedScenes.push(alt);
+      refinementsApplied++;
+    }
+  }
+
+  // 4) Move any text overlay overlapping subject/face into negative space
+  for (let i = 0; i < texts.length; i++) {
+    const ov = texts[i];
+    if (ov.style === 'outro_card') continue;
+    const owner = clips[clamp(ov.clipIndex, 0, Math.max(0, clips.length - 1))];
+    const sc = owner?.shotId ? opts.sceneById.get(owner.shotId) : undefined;
+    if (textOverlapsSubject(ov, sc)) {
+      const role =
+        ov.style === 'character_title' || ov.style === 'hero_title'
+          ? 'title'
+          : ov.style === 'chrome_impact' || ov.style === 'impact'
+            ? 'climax'
+            : ov.style === 'bg_giant_name'
+              ? 'character'
+              : 'lyric';
+      const pos = computeNegativeSpacePosition(sc, role, i);
+      ov.positionX = pos.x;
+      ov.positionY = pos.y;
+      refinementsApplied++;
+    }
+  }
+
+  // 5) Ensure integrated outro (final clip ramp_down + palette-matched fade resolve)
+  const lastClip = clips[clips.length - 1];
+  const lastFoot = footageIndices[footageIndices.length - 1]?.c;
+  if (lastClip && (lastClip.phase === 'outro' || lastClip.blackCard)) {
+    const lastSc = lastFoot?.shotId ? opts.sceneById.get(lastFoot.shotId) : undefined;
+    if (lastFoot && lastFoot.velocityCurve !== 'ramp_down') {
+      lastFoot.velocityCurve = 'ramp_down';
+
+
+// ============================================================================
+// FILE: src/utils/textRenderer.ts (968 lines)
+// ============================================================================
+
+import type { TextBlendMode, TextOverlay, TextTone } from '../types';
+
+const imgPromiseCache = new Map<string, Promise<HTMLImageElement | null>>();
+let fontsLoadedPromise: Promise<void> | null = null;
+
+/**
+ * Explicitly force-load all Google display fonts (including thin 300/400 weights!)
+ * BEFORE Canvas 2D draws so browsers never fall back to Times New Roman / Arial.
+ * Bounded by a 1.5s timeout so slow/offline fonts never block export!
+ */
+function ensureEditorialFonts(): Promise<void> {
+  if (typeof document === 'undefined' || !document.fonts) return Promise.resolve();
+  if (fontsLoadedPromise) return fontsLoadedPromise;
+
+  const specs = [
+    '400 72px "Bebas Neue"',
+    '300 72px "Barlow Condensed"',
+    '400 72px "Barlow Condensed"',
+    '600 72px "Barlow Condensed"',
+    '700 72px "Barlow Condensed"',
+    '800 72px "Barlow Condensed"',
+    '300 72px "Oswald"',
+    '400 72px "Oswald"',
+    '600 72px "Oswald"',
+    '700 72px "Oswald"',
+    '400 72px "Anton"',
+    '700 72px "Cormorant Garamond"',
+    'italic 700 72px "Cormorant Garamond"',
+    '600 48px "Cormorant Garamond"',
+    '700 72px "Playfair Display"',
+    'italic 700 72px "Playfair Display"',
+    '700 72px "Cinzel"',
+    '600 40px "Plus Jakarta Sans"',
+    '700 40px "Plus Jakarta Sans"',
+    '800 40px "Plus Jakarta Sans"',
+    'italic 600 40px "Plus Jakarta Sans"',
+    '600 48px "JetBrains Mono"',
+  ];
+
+  const loadAll = Promise.all(
+    specs.map((f) => document.fonts.load(f).catch(() => undefined))
+  )
+    .then(() => document.fonts.ready.then(() => undefined))
+    .catch(() => undefined);
+
+  const timeout = new Promise<void>((resolve) => setTimeout(resolve, 1500));
+  fontsLoadedPromise = Promise.race([loadAll, timeout]).then(() => undefined);
+  return fontsLoadedPromise;
+}
+
+function loadImage(url: string): Promise<HTMLImageElement | null> {
+  if (!url) return Promise.resolve(null);
+  const existing = imgPromiseCache.get(url);
+  if (existing) return existing;
+
+  const p = new Promise<HTMLImageElement | null>((resolve) => {
+    let settled = false;
+    const done = (val: HTMLImageElement | null) => {
+      if (settled) return;
+      settled = true;
+      resolve(val);
+    };
+    const timer = setTimeout(() => done(null), 2500);
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.onload = () => {
+      clearTimeout(timer);
+      done(img.naturalWidth > 0 ? img : null);
+    };
+    img.onerror = () => {
+      clearTimeout(timer);
+      done(null);
+    };
+    img.src = url;
+  });
+
+  imgPromiseCache.set(url, p);
+  return p;
+}
+
+function setTracking(ctx: CanvasRenderingContext2D, px: number) {
+  if ('letterSpacing' in ctx) {
+    (ctx as CanvasRenderingContext2D & { letterSpacing: string }).letterSpacing = `${px.toFixed(1)}px`;
+  }
+}
+
+/** Smart default blend mode per typography style so text organically blends into scene lighting! */
+export function getDefaultBlendMode(overlay: TextOverlay): TextBlendMode {
+  if (overlay.blendMode) return overlay.blendMode;
+  switch (overlay.style) {
+    case 'thin_glow':
+    case 'lyric_box':
+    case 'floating_lyric':
+      return 'screen';
+    case 'bg_giant_name':
+      return overlay.tone === 'white' ? 'soft-light' : 'screen';
+    case 'scene_ink':
+      return 'multiply';
+    case 'echo_serif':
+      return 'screen';
+    default:
+      return 'normal';
+  }
+}
+
+function getToneColors(tone: TextTone) {
+  switch (tone) {
+    case 'crimson':
+      return {
+        spec: '#FFF5F6',
+        top: '#FCA5A5',
+        mid: '#DC2626',
+        bottom: '#7F1D1D',
+        glow: 'rgba(239, 68, 68, 0.78)',
+        accent: '#EF4444',
+      };
+    case 'cyan':
+      return {
+        spec: '#F0F9FF',
+        top: '#BAE6FD',
+        mid: '#38BDF8',
+        bottom: '#075985',
+        glow: 'rgba(56, 189, 248, 0.82)',
+        accent: '#38BDF8',
+      };
+    case 'gold':
+      return {
+        spec: '#FFFBEB',
+        top: '#FDE68A',
+        mid: '#F59E0B',
+        bottom: '#78350F',
+        glow: 'rgba(245, 158, 11, 0.8)',
+        accent: '#FACC15',
+      };
+    case 'white':
+    default:
+      return {
+        spec: '#FFFFFF',
+        top: '#F8FAFC',
+        mid: '#CBD5E1',
+        bottom: '#475569',
+        glow: 'rgba(255, 255, 255, 0.78)',
+        accent: '#FACC15',
+      };
+  }
+}
+
+/**
+ * Lens-matched prismatic chromatic aberration fringe around letters (Cyan-left, Orange-Red-right)
+ * matching Screenshots 2 & 3 so typography looks shot through the exact same anamorphic lens!
+ */
+function drawChromaticFringes(
+  ctx: CanvasRenderingContext2D,
+  drawFn: () => void,
+  shiftPx: number,
+  alpha = 0.72
+) {
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  ctx.shadowColor = 'rgba(0, 232, 255, 0.75)';
+  ctx.shadowBlur = Math.max(2, shiftPx * 1.1);
+  ctx.fillStyle = '#00E8FF';
+  ctx.translate(-shiftPx, -shiftPx * 0.15);
+  drawFn();
+  ctx.restore();
+
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  ctx.shadowColor = 'rgba(255, 68, 24, 0.78)';
+  ctx.shadowBlur = Math.max(2, shiftPx * 1.1);
+  ctx.fillStyle = '#FF3D1A';
+  ctx.translate(shiftPx, shiftPx * 0.15);
+  drawFn();
+  ctx.restore();
+}
+
+function drawAccentedLine(
+  ctx: CanvasRenderingContext2D,
+  line: string,
+  accentWord: string | undefined,
+  accentColor: string,
+  accentGlow: string,
+  fill: string | CanvasGradient,
+  scale = 1
+) {
+  const accent = (accentWord || '').trim().toUpperCase();
+  if (!accent || !line.toUpperCase().includes(accent)) {
+    ctx.fillStyle = fill;
+    ctx.fillText(line, 0, 0);
+    return;
+  }
+
+  const idx = line.toUpperCase().indexOf(accent);
+  const before = line.slice(0, idx);
+  const match = line.slice(idx, idx + accent.length);
+  const after = line.slice(idx + accent.length);
+
+  const wB = before ? ctx.measureText(before).width : 0;
+  const wM = ctx.measureText(match).width;
+  const wA = after ? ctx.measureText(after).width : 0;
+  let x = -(wB + wM + wA) / 2;
+
+  ctx.textAlign = 'left';
+  const drawSeg = (seg: string, color: string | CanvasGradient, isAccent: boolean) => {
+    if (!seg) return;
+    ctx.save();
+    if (isAccent) {
+      ctx.shadowColor = accentGlow;
+      ctx.shadowBlur = 22 * scale;
+      ctx.fillStyle = color;
+      ctx.fillText(seg, x, 0);
+      ctx.shadowBlur = 8 * scale;
+      ctx.globalAlpha = 0.25;
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillText(seg, x, 0);
+    } else {
+      ctx.fillStyle = color;
+      ctx.fillText(seg, x, 0);
+    }
+    ctx.restore();
+    x += ctx.measureText(seg).width;
+  };
+
+  drawSeg(before, fill, false);
+  drawSeg(match, accentColor, true);
+  drawSeg(after, fill, false);
+  ctx.textAlign = 'center';
+}
+
+/**
+ * Scene-Blended Editorial Typography Renderer (Canvas -> Crisp Transparent PNG Plate).
+ * Modeled directly on the user's 3 reference screenshots:
+ * 1. `bg_giant_name` ("SAVE ME"): Towering atmospheric crimson block recessed into smoky shadows
+ * 2. `scene_ink` ("WAS / FOR YOU TO"): Tilted staggered jet-black ink with vivid cyan/red lens aberration in negative space
+ * 3. `thin_glow` & `lyric_box` ("I WISH"): Ultra-thin tall condensed luminous white with cyan/orange lens edges & optical bloom
+ */
+export async function renderTextOverlayPng(
+  overlay: TextOverlay,
+  width = 1280,
+  height = 720,
+  fallbackAvatar?: string
+): Promise<string> {
+  await ensureEditorialFonts();
+
+  const canvas = document.createElement('canvas');
+  canvas.width = width;
+  canvas.height = height;
+  const ctx = canvas.getContext('2d')!;
+  ctx.clearRect(0, 0, width, height);
+
+  const s = width / 1280;
+  const palette = getToneColors(overlay.tone);
+  const raw = (overlay.text || '').trim();
+
+  // 1. OUTRO CREDITS CARD
+  if (overlay.style === 'outro_card') {
+    const cx = width / 2;
+    const avY = height * 0.44;
+    const avR = 76 * s;
+
+    ctx.save();
+    ctx.font = `600 ${Math.round(17 * s)}px "Plus Jakarta Sans", sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    setTracking(ctx, 14 * s);
+    ctx.fillStyle = 'rgba(255,255,255,0.62)';
+    ctx.fillText('EDITED BY', cx, avY - avR - 42 * s);
+    ctx.restore();
+
+    const avUrl = overlay.avatarUrl || fallbackAvatar || '';
+    const avImg = avUrl ? await loadImage(avUrl) : null;
+    ctx.save();
+    ctx.shadowColor = 'rgba(255,255,255,0.45)';
+    ctx.shadowBlur = 32 * s;
+    ctx.fillStyle = '#09090D';
+    ctx.beginPath();
+    ctx.arc(cx, avY, avR, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.shadowBlur = 0;
+
+    if (avImg) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(cx, avY, avR - 2 * s, 0, Math.PI * 2);
+      ctx.clip();
+      const sc = Math.max((avR * 2) / avImg.naturalWidth, (avR * 2) / avImg.naturalHeight);
+      const dw = avImg.naturalWidth * sc;
+      const dh = avImg.naturalHeight * sc;
+      ctx.drawImage(avImg, cx - dw / 2, avY - dh / 2, dw, dh);
+      ctx.restore();
+    } else {
+      ctx.font = `700 ${Math.round(42 * s)}px "Cinzel", serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillText((raw || 'XD').slice(0, 2).toUpperCase(), cx, avY);
+    }
+
+    ctx.strokeStyle = 'rgba(255,255,255,0.92)';
+    ctx.lineWidth = Math.max(2, 2.6 * s);
+    ctx.shadowColor = 'rgba(255,255,255,0.75)';
+    ctx.shadowBlur = 16 * s;
+    ctx.beginPath();
+    ctx.arc(cx, avY, avR, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+
+    ctx.save();
+    ctx.font = `700 ${Math.round(42 * s)}px "Cinzel", serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    setTracking(ctx, 14 * s);
+    ctx.shadowColor = 'rgba(255,255,255,0.55)';
+    ctx.shadowBlur = 18 * s;
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillText((raw || 'XADER').toUpperCase(), cx, avY + avR + 48 * s);
+    ctx.restore();
+
+    const handles = (overlay.subtext || '@tiktok · @instagram · @youtube')
+      .split(/[·|,\n]+/)
+      .map((x) => x.trim())
+      .filter(Boolean)
+      .slice(0, 3);
+    if (handles.length > 0) {
+      ctx.save();
+      ctx.font = `500 ${Math.round(17 * s)}px "Plus Jakarta Sans", sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      setTracking(ctx, 3 * s);
+      ctx.fillStyle = 'rgba(226,232,240,0.74)';
+      ctx.fillText(handles.join('    ·    '), cx, avY + avR + 94 * s);
+      ctx.restore();
+    }
+
+    return canvas.toDataURL('image/png');
+  }
+
+  if (!raw) return canvas.toDataURL('image/png');
+
+  const posX = Math.max(0.14, Math.min(0.86, overlay.positionX ?? 0.5));
+  const posY = Math.max(0.14, Math.min(0.88, overlay.positionY || 0.5));
+  const cx = width * posX;
+  const cy = height * posY;
+  const tiltRad = ((overlay.tiltDeg ?? 0) * Math.PI) / 180;
+  const useChromatic = overlay.chromatic !== false;
+
+  // 2. SCENE_INK — Reference Screenshot 2 ("WAS / FOR YOU TO"):
+  //    Asymmetric staggered kinetic ink lockup tilted with architectural perspective + vivid cyan/red lens aberration!
+  if (overlay.style === 'scene_ink') {
+    const words = raw.toUpperCase().split(/\s+/).filter(Boolean);
+    const angle = ((overlay.tiltDeg ?? -5) * Math.PI) / 180;
+    const drawX = overlay.positionX !== undefined ? cx : width * 0.27;
+    const drawY = cy;
+
+    // Build kinetic staggered layout:
+    // 1 word -> single tall giant stretched word
+    // 2 words -> word1 medium above, word2 HUGE stretched below
+    // 3+ words -> word1 medium top-left, word2 HUGE tall bottom-left, rest tighter mid-right!
+    const topLine = words.length >= 2 ? words[0] : '';
+    const heroWord = words.length >= 2 ? words[1] : words[0] || '';
+    const tailText = words.length >= 3 ? words.slice(2).join(' ') : '';
+
+    const drawStaggered = () => {
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'alphabetic';
+
+      // Top kicker word ("WAS")
+      if (topLine) {
+        ctx.save();
+        ctx.font = `400 ${Math.round(76 * s)}px "Bebas Neue", "Barlow Condensed", sans-serif`;
+        setTracking(ctx, 5 * s);
+        ctx.scale(0.88, 1.15);
+        ctx.fillText(topLine, -140 * s, -48 * s);
+        ctx.restore();
+      }
+
+      // Towering stretched hero word ("FOR")
+      ctx.save();
+      ctx.font = `400 ${Math.round(112 * s)}px "Bebas Neue", "Barlow Condensed", sans-serif`;
+      setTracking(ctx, 2 * s);
+      ctx.scale(0.66, 1.56);
+      ctx.fillText(heroWord, -210 * s, 56 * s);
+      ctx.restore();
+
+      // Trailing kinetic phrase beside hero word ("YOU TO")
+      if (tailText) {
+        ctx.save();
+        ctx.font = `400 ${Math.round(74 * s)}px "Bebas Neue", "Barlow Condensed", sans-serif`;
+        setTracking(ctx, 3 * s);
+        ctx.scale(0.84, 1.18);
+        ctx.fillText(tailText, -28 * s, 10 * s);
+        ctx.restore();
+      }
+    };
+
+    ctx.save();
+    ctx.translate(drawX, drawY);
+    ctx.rotate(angle);
+
+    // Prismatic cyan-left / red-orange-right lens aberration fringes around jet-black ink!
+    drawChromaticFringes(ctx, drawStaggered, 5.5 * s, 0.85);
+
+    // Crisp deep ink core (blends into bright highlights via multiply or pops with subtle glow)
+    ctx.fillStyle = overlay.tone === 'crimson' ? '#7F0909' : '#08080B';
+    drawStaggered();
+    ctx.restore();
+
+    return canvas.toDataURL('image/png');
+  }
+
+  // 3. THIN_GLOW — Reference Screenshot 3 ("I WISH"):
+  //    Ultra-thin tall condensed luminous white text nestled in bokeh negative space + cyan/orange chromatic lens edges!
+  if (overlay.style === 'thin_glow') {
+    const lines = raw.toUpperCase().split('\n').map((l) => l.trim()).filter(Boolean);
+    const px = Math.round(112 * s);
+    const tracking = Math.round(14 * s);
+    const fontDecl = `300 ${px}px "Barlow Condensed", "Oswald", sans-serif`;
+    ctx.font = fontDecl;
+    setTracking(ctx, tracking);
+    const widest = Math.max(...lines.map((l) => ctx.measureText(l).width), 1);
+    const ratio = widest > width * 0.68 ? (width * 0.68) / widest : 1;
+
+    const lineStep = px * 1.04;
+    const firstY = -((lines.length - 1) * lineStep) / 2;
+    const drawLines = () => {
+      lines.forEach((l, i) => ctx.fillText(l, 0, firstY + i * lineStep));
+    };
+
+    ctx.save();
+    ctx.translate(cx, cy);
+    if (tiltRad !== 0) ctx.rotate(tiltRad);
+    ctx.scale(ratio * 0.86, ratio * 1.18);
+    ctx.font = fontDecl;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    setTracking(ctx, tracking);
+
+    // Subtle soft atmospheric bokeh halo behind the glowing letters
+    ctx.save();
+    ctx.shadowColor = overlay.tone === 'white' ? 'rgba(255,255,255,0.88)' : palette.glow;
+    ctx.shadowBlur = 32 * s;
+    ctx.globalAlpha = 0.52;
+    ctx.fillStyle = overlay.tone === 'white' ? '#FFFFFF' : palette.top;
+    drawLines();
+    ctx.restore();
+
+    // Lens-matched cyan-left / warm-orange-right chromatic aberration edges!
+    if (useChromatic) {
+      drawChromaticFringes(ctx, drawLines, 3.8 * s, 0.72);
+    }
+
+    // Crisp luminous thin white core
+    ctx.save();
+    ctx.shadowColor = 'rgba(255,255,255,0.92)';
+    ctx.shadowBlur = 10 * s;
+    ctx.fillStyle = '#FFFFFF';
+    drawLines();
+    ctx.restore();
+
+    ctx.restore();
+    return canvas.toDataURL('image/png');
+  }
+
+  // 4. BG GIANT NAME — Reference Screenshot 1 ("SAVE ME"):
+  //    Massive towering ultra-condensed crimson/tinted block blended deeply into smoky scene background!
+  if (overlay.style === 'bg_giant_name') {
+    const word = raw.toUpperCase();
+    let px = Math.round(height * 0.62);
+    ctx.font = `400 ${px}px "Anton", "Bebas Neue", sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    setTracking(ctx, Math.round(px * 0.02));
+    const mw = ctx.measureText(word).width;
+    if (mw > width * 0.92 && mw > 0) {
+      px = Math.max(Math.round(height * 0.24), Math.floor(px * ((width * 0.92) / mw)));
+      ctx.font = `400 ${px}px "Anton", "Bebas Neue", sans-serif`;
+      setTracking(ctx, Math.round(px * 0.02));
+    }
+
+    ctx.save();
+    ctx.translate(cx, cy);
+    if (tiltRad !== 0) ctx.rotate(tiltRad);
+    ctx.scale(0.96, 1.32);
+
+    const g = ctx.createLinearGradient(0, -px * 0.45, 0, px * 0.48);
+    if (overlay.tone === 'crimson') {
+      g.addColorStop(0, 'rgba(185, 22, 22, 0.72)');
+      g.addColorStop(0.55, 'rgba(148, 16, 18, 0.54)');
+      g.addColorStop(1, 'rgba(90, 10, 14, 0.26)');
+    } else if (overlay.tone === 'cyan') {
+      g.addColorStop(0, 'rgba(14, 165, 233, 0.62)');
+      g.addColorStop(1, 'rgba(12, 74, 110, 0.22)');
+    } else if (overlay.tone === 'gold') {
+      g.addColorStop(0, 'rgba(217, 119, 6, 0.64)');
+      g.addColorStop(1, 'rgba(120, 53, 15, 0.22)');
+    } else {
+      g.addColorStop(0, 'rgba(248, 250, 252, 0.44)');
+      g.addColorStop(1, 'rgba(148, 163, 184, 0.14)');
+    }
+
+    // Soft depth-of-field atmospheric bleed so it sits INSIDE the background smoke
+    ctx.shadowColor = overlay.tone === 'crimson' ? 'rgba(220, 38, 38, 0.48)' : palette.glow;
+    ctx.shadowBlur = 34 * s;
+    ctx.fillStyle = g;
+    ctx.fillText(word, 0, 0);
+    ctx.restore();
+
+    return canvas.toDataURL('image/png');
+  }
+
+  // 5. CHARACTER TITLE CARD — Minimalist luxury anime-film intertitle on pitch black
+  if (overlay.style === 'character_title') {
+    const lines = raw.toUpperCase().split('\n').map((l) => l.trim()).filter(Boolean);
+    const px = Math.round(62 * s);
+    const tracking = Math.round(22 * s);
+    ctx.font = `700 ${px}px "Cinzel", "Cormorant Garamond", serif`;
+    setTracking(ctx, tracking);
+    const widest = Math.max(...lines.map((l) => ctx.measureText(l).width), 1);
+    const clamp = widest > width * 0.8 ? (width * 0.8) / widest : 1;
+
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.scale(clamp, clamp);
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+
+    const step = px * 1.2;
+    const firstY = -((lines.length - 1) * step) / 2;
+
+    if (overlay.subtext) {
+      ctx.save();
+      ctx.font = `600 ${Math.round(14 * s)}px "Plus Jakarta Sans", sans-serif`;
+      setTracking(ctx, 12 * s);
+      ctx.fillStyle = 'rgba(255,255,255,0.52)';
+      ctx.fillText(overlay.subtext.toUpperCase(), 0, firstY - px * 0.85);
+      ctx.restore();
+    }
+
+    ctx.font = `700 ${px}px "Cinzel", "Cormorant Garamond", serif`;
+    setTracking(ctx, tracking);
+
+    ctx.save();
+    ctx.shadowColor = overlay.tone === 'white' ? 'rgba(255,255,255,0.68)' : palette.glow;
+    ctx.shadowBlur = 26 * s;
+    ctx.fillStyle = overlay.tone === 'white' ? '#FFFFFF' : palette.top;
+    ctx.globalAlpha = 0.58;
+    lines.forEach((line, i) => ctx.fillText(line, 0, firstY + i * step));
+    ctx.restore();
+
+    ctx.fillStyle = '#FFFFFF';
+    lines.forEach((line, i) => ctx.fillText(line, 0, firstY + i * step));
+    ctx.restore();
+
+    return canvas.toDataURL('image/png');
+  }
+
+  // 6. ECHO SERIF — Reference 2 "Like Him" (1:51–2:02) dual-scale editorial serif
+  if (overlay.style === 'echo_serif') {
+    const word = raw.toUpperCase();
+    const maxW = width * 0.86;
+    let echoPx = Math.round(height * 0.58);
+    ctx.font = `700 ${echoPx}px "Cormorant Garamond", "Playfair Display", serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    setTracking(ctx, Math.round(echoPx * 0.015));
+    const mw = ctx.measureText(word).width;
+    if (mw > maxW && mw > 0) {
+      echoPx = Math.max(Math.round(height * 0.2), Math.floor(echoPx * (maxW / mw)));
+      ctx.font = `700 ${echoPx}px "Cormorant Garamond", "Playfair Display", serif`;
+    }
+
+    ctx.save();
+    ctx.translate(cx, height * 0.5);
+    ctx.scale(0.94, 1.32);
+    const bgGrad = ctx.createLinearGradient(0, -echoPx * 0.45, 0, echoPx * 0.45);
+    if (overlay.tone === 'white') {
+      bgGrad.addColorStop(0, 'rgba(255,255,255,0.34)');
+      bgGrad.addColorStop(0.55, 'rgba(226,232,240,0.20)');
+      bgGrad.addColorStop(1, 'rgba(148,163,184,0.08)');
+    } else {
+      bgGrad.addColorStop(0, `${palette.top}55`);
+      bgGrad.addColorStop(0.55, `${palette.mid}33`);
+      bgGrad.addColorStop(1, `${palette.bottom}18`);
+    }
+    ctx.fillStyle = bgGrad;
+    ctx.fillText(word, 0, 0);
+    ctx.restore();
+
+    ctx.save();
+    ctx.translate(cx, height * 0.5);
+    const smallPx = Math.round(height * 0.108);
+    ctx.font = `700 ${smallPx}px "Cormorant Garamond", "Playfair Display", serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    setTracking(ctx, Math.round(7 * s));
+
+    if (useChromatic) {
+      drawChromaticFringes(ctx, () => ctx.fillText(word, 0, 0), 2.2 * s, 0.42);
+    }
+
+    ctx.save();
+    ctx.shadowColor = 'rgba(0,0,0,0.68)';
+    ctx.shadowBlur = 14 * s;
+    ctx.shadowOffsetY = 2 * s;
+    drawAccentedLine(ctx, word, overlay.accentWord, '#EF4444', 'rgba(239,68,68,0.88)', '#FFFFFF', s);
+    ctx.restore();
+
+    ctx.save();
+    ctx.shadowColor = 'rgba(255,255,255,0.88)';
+    ctx.shadowBlur = 22 * s;
+    ctx.globalAlpha = 0.55;
+    drawAccentedLine(ctx, word, overlay.accentWord, '#F87171', 'rgba(239,68,68,0.88)', '#FFFFFF', s);
+    ctx.restore();
+    ctx.restore();
+
+    return canvas.toDataURL('image/png');
+  }
+
+  // 7. CHROME_IMPACT / IMPACT / TECHNIQUE / POWER_3D
+  if (
+    overlay.style === 'impact' ||
+    overlay.style === 'technique' ||
+    overlay.style === 'power_3d' ||
+    overlay.style === 'chrome_impact'
+  ) {
+    const isTechnique = overlay.style === 'technique';
+    const isChrome = overlay.style === 'chrome_impact';
+    const lines = raw.toUpperCase().split('\n').map((l) => l.trim()).filter(Boolean);
+
+    const px = Math.round((isTechnique ? 76 : isChrome ? 92 : 102) * s);
+    const tracking = Math.round((isTechnique ? 12 : isChrome ? 10 : 5) * s);
+    const fontFamily = isTechnique
+      ? '"Cormorant Garamond", "Cinzel", serif'
+      : isChrome
+        ? '"Cinzel", "Oswald", serif'
+        : '"Bebas Neue", "Barlow Condensed", sans-serif';
+    const fontStyle = isTechnique ? 'italic ' : '';
+    const weight = isTechnique || isChrome ? 700 : 400;
+
+    ctx.font = `${fontStyle}${weight} ${px}px ${fontFamily}`;
+    setTracking(ctx, tracking);
+    const widest = Math.max(...lines.map((l) => ctx.measureText(l).width), 1);
+    const scaleClamp = widest > width * 0.82 ? (width * 0.82) / widest : 1;
+
+    ctx.save();
+    ctx.translate(cx, cy);
+    if (tiltRad !== 0) ctx.rotate(tiltRad);
+    ctx.scale(scaleClamp, scaleClamp);
+    ctx.font = `${fontStyle}${weight} ${px}px ${fontFamily}`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    setTracking(ctx, tracking);
+
+    const lineStep = px * 1.08;
+    const firstY = -((lines.length - 1) * lineStep) / 2;
+
+    if (useChromatic) {
+      drawChromaticFringes(
+        ctx,
+        () => lines.forEach((line, i) => ctx.fillText(line, 0, firstY + i * lineStep)),
+        3.2 * s,
+        0.5
+      );
+    }
+
+    ctx.save();
+    ctx.shadowColor = 'rgba(0,0,0,0.82)';
+    ctx.shadowBlur = 20 * s;
+    ctx.shadowOffsetY = 4 * s;
+    ctx.fillStyle = 'rgba(0,0,0,0.55)';
+    lines.forEach((line, i) => ctx.fillText(line, 0, firstY + i * lineStep));
+    ctx.restore();
+
+    ctx.save();
+    ctx.shadowColor = palette.glow;
+    ctx.shadowBlur = 32 * s;
+    ctx.globalAlpha = 0.52;
+    ctx.fillStyle = palette.mid;
+    lines.forEach((line, i) => ctx.fillText(line, 0, firstY + i * lineStep));
+    ctx.restore();
+
+    const g = ctx.createLinearGradient(0, -px * 0.44, 0, px * 0.44);
+    if (isChrome || isTechnique) {
+      g.addColorStop(0, '#FFFFFF');
+      g.addColorStop(0.38, palette.spec);
+      g.addColorStop(0.54, palette.top);
+      g.addColorStop(0.76, palette.mid);
+      g.addColorStop(1, palette.top);
+    } else {
+      g.addColorStop(0, '#FFFFFF');
+      g.addColorStop(0.55, palette.spec);
+      g.addColorStop(1, palette.top);
+    }
+
+    ctx.save();
+    ctx.fillStyle = g;
+    lines.forEach((line, i) => ctx.fillText(line, 0, firstY + i * lineStep));
+    ctx.lineWidth = Math.max(0.8, 1.0 * s);
+    ctx.strokeStyle = 'rgba(255,255,255,0.34)';
+    lines.forEach((line, i) => ctx.strokeText(line, 0, firstY + i * lineStep));
+    ctx.restore();
+
+    if (overlay.subtext) {
+      ctx.save();
+      ctx.font = `600 ${Math.round(16 * s)}px "Plus Jakarta Sans", sans-serif`;
+      setTracking(ctx, 10 * s);
+      ctx.fillStyle = 'rgba(255,255,255,0.78)';
+      ctx.shadowColor = 'rgba(0,0,0,0.85)';
+      ctx.shadowBlur = 8 * s;
+      ctx.fillText(overlay.subtext.toUpperCase(), 0, firstY + lines.length * lineStep - 4 * s);
+      ctx.restore();
+    }
+
+    ctx.restore();
+    return canvas.toDataURL('image/png');
+  }
+
+  // 8. RETRO PIXEL / CYBER GLITCH TAG
+  if (overlay.style === 'retro_pixel') {
+    const lines = raw.toUpperCase().split('\n').map((l) => l.trim()).filter(Boolean);
+    const px = Math.round(52 * s);
+    const tracking = Math.round(8 * s);
+    ctx.font = `600 ${px}px "JetBrains Mono", monospace`;
+    setTracking(ctx, tracking);
+    const widest = Math.max(...lines.map((l) => ctx.measureText(l).width), 1);
+    const ratio = widest > width * 0.8 ? (width * 0.8) / widest : 1;
+
+    ctx.save();
+    ctx.translate(cx, cy);
+    if (tiltRad !== 0) ctx.rotate(tiltRad);
+    ctx.scale(ratio, ratio);
+    ctx.font = `600 ${px}px "JetBrains Mono", monospace`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    setTracking(ctx, tracking);
+
+    const step = px * 1.15;
+    const firstY = -((lines.length - 1) * step) / 2;
+
+    drawChromaticFringes(
+      ctx,
+      () => lines.forEach((l, i) => ctx.fillText(l, 0, firstY + i * step)),
+      3.4 * s,
+      0.78
+    );
+
+    ctx.save();
+    ctx.shadowColor = 'rgba(0,0,0,0.85)';
+    ctx.shadowBlur = 12 * s;
+    ctx.fillStyle = '#FFFFFF';
+    lines.forEach((l, i) => ctx.fillText(l, 0, firstY + i * step));
+    ctx.restore();
+
+    ctx.restore();
+    return canvas.toDataURL('image/png');
+  }
+
+  // 9. WATERMARK
+  if (overlay.style === 'watermark') {
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.font = `600 ${Math.round(20 * s)}px "Plus Jakarta Sans", sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    setTracking(ctx, 7 * s);
+    ctx.globalAlpha = 0.42;
+    ctx.shadowColor = 'rgba(0,0,0,0.8)';
+    ctx.shadowBlur = 6 * s;
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillText(raw.toUpperCase(), 0, 0);
+    ctx.restore();
+    return canvas.toDataURL('image/png');
+  }
+
+  // 10. LYRIC_BOX — Tall luminous condensed with chromatic lens aberration (blends via screen!)
+  if (overlay.style === 'lyric_box') {
+    const lines = raw.toUpperCase().split('\n').map((l) => l.trim()).filter(Boolean);
+    const px = Math.round(98 * s);
+    const tracking = Math.round(7 * s);
+    const fontDecl = `400 ${px}px "Barlow Condensed", "Bebas Neue", sans-serif`;
+    ctx.font = fontDecl;
+    setTracking(ctx, tracking);
+    const widest = Math.max(...lines.map((l) => ctx.measureText(l).width), 1);
+    const ratio = widest > width * 0.78 ? (width * 0.78) / widest : 1;
+
+    ctx.save();
+    ctx.translate(cx, cy);
+    if (tiltRad !== 0) ctx.rotate(tiltRad);
+    ctx.scale(ratio * 0.9, ratio * 1.14);
+    ctx.font = fontDecl;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    setTracking(ctx, tracking);
+
+    const lineStep = px * 1.02;
+    const firstY = -((lines.length - 1) * lineStep) / 2;
+
+    if (useChromatic) {
+      drawChromaticFringes(
+        ctx,
+        () => lines.forEach((l, i) => ctx.fillText(l, 0, firstY + i * lineStep)),
+        3.5 * s,
+        0.68
+      );
+    }
+
+    ctx.save();
+    ctx.shadowColor = overlay.tone === 'white' ? 'rgba(255,255,255,0.92)' : palette.glow;
+    ctx.shadowBlur = 28 * s;
+    ctx.globalAlpha = 0.6;
+    lines.forEach((line, i) => {
+      ctx.save();
+      ctx.translate(0, firstY + i * lineStep);
+      drawAccentedLine(
+        ctx,
+        line,
+        overlay.accentWord,
+        palette.accent,
+        palette.glow,
+        overlay.tone === 'white' ? '#FFFFFF' : palette.top,
+        s
+      );
+      ctx.restore();
+    });
+    ctx.restore();
+
+    ctx.save();
+    ctx.shadowColor = 'rgba(255,255,255,0.85)';
+    ctx.shadowBlur = 10 * s;
+    lines.forEach((line, i) => {
+      ctx.save();
+      ctx.translate(0, firstY + i * lineStep);
+      drawAccentedLine(ctx, line, overlay.accentWord, palette.accent, palette.glow, '#FFFFFF', s);
+      ctx.restore();
+    });
+    ctx.restore();
+
+    ctx.restore();
+    return canvas.toDataURL('image/png');
+  }
+
+  // 11. PUNCH_QUOTE, STACKED_DIALOGUE, CLEAN_DIALOGUE, HERO_TITLE, FLOATING_LYRIC, QUOTE_TITLE
+  const text =
+    overlay.style === 'quote_title' || overlay.style === 'punch_quote'
+      ? `“${raw.replace(/^[“”"]+|[“”"]+$/g, '')}”`
+      : overlay.style === 'clean_dialogue'
+        ? raw
+        : raw.toUpperCase();
+  const lines = text.split('\n').map((l) => l.trim()).filter(Boolean);
+
+  let fontFamily = '"Bebas Neue", "Barlow Condensed", sans-serif';
+  let fontStyle = '';
+  let weight = 400;
+  let px = 74 * s;
+  let tracking = 4 * s;
+
+  if (overlay.style === 'punch_quote') {
+    fontFamily = '"Cormorant Garamond", "Playfair Display", serif';
+    fontStyle = 'italic';
+    weight = 700;
+    px = 68 * s;
+    tracking = 2 * s;
+  } else if (overlay.style === 'clean_dialogue') {
+    fontFamily = '"Plus Jakarta Sans", sans-serif';
+    fontStyle = 'italic';
+    weight = 600;
+    px = 34 * s;
+    tracking = 1.2 * s;
+  } else if (overlay.style === 'hero_title') {
+    fontFamily = '"Bebas Neue", "Barlow Condensed", sans-serif';
+    weight = 400;
+    px = 104 * s;
+    tracking = 12 * s;
+  } else if (overlay.style === 'floating_lyric') {
+    fontFamily = '"Cormorant Garamond", "Playfair Display", serif';
+    fontStyle = 'italic';
+    weight = 700;
+    px = 58 * s;
+    tracking = 3 * s;
+  } else if (overlay.style === 'stacked_dialogue') {
+    fontFamily = '"Barlow Condensed", "Oswald", sans-serif';
+    weight = 700;
+    px = 46 * s;
+    tracking = 3.5 * s;
+  } else if (overlay.style === 'quote_title') {
+    fontFamily = '"Cormorant Garamond", "Playfair Display", serif';
+    fontStyle = 'italic';
+    weight = 700;
+    px = 54 * s;
+    tracking = 2 * s;
+  }
+
+  const fontDecl = `${fontStyle ? fontStyle + ' ' : ''}${weight} ${Math.round(px)}px ${fontFamily}`;
+  ctx.font = fontDecl;
+  setTracking(ctx, tracking);
+  const widest = Math.max(...lines.map((l) => ctx.measureText(l).width), 1);
+  const ratio = widest > width * 0.82 ? (width * 0.82) / widest : 1;
+
+  ctx.save();
+  ctx.translate(cx, cy);
+  if (tiltRad !== 0) ctx.rotate(tiltRad);
+  ctx.scale(ratio, ratio);
+  ctx.font = fontDecl;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  setTracking(ctx, tracking);
+
+  const lineStep = px * (overlay.style === 'stacked_dialogue' ? 1.16 : 1.12);
+  const firstY = -((lines.length - 1) * lineStep) / 2;
+
+  if (useChromatic && overlay.style !== 'clean_dialogue') {
+    drawChromaticFringes(
+      ctx,
+      () => lines.forEach((line, i) => ctx.fillText(line, 0, firstY + i * lineStep)),
+      2.4 * s,
+      0.45
+    );
+  }
+
+  ctx.save();
+  ctx.shadowColor = 'rgba(0,0,0,0.78)';
+  ctx.shadowBlur = 14 * s;
+  ctx.shadowOffsetY = 2 * s;
+  lines.forEach((line, i) => {
+    ctx.save();
+    ctx.translate(0, firstY + i * lineStep);
+    drawAccentedLine(ctx, line, overlay.accentWord, palette.accent, palette.glow, '#FFFFFF', s);
+    ctx.restore();
+  });
+  ctx.restore();
+
+  ctx.save();
+  ctx.shadowColor = overlay.tone === 'white' ? 'rgba(255,255,255,0.78)' : palette.glow;
+  ctx.shadowBlur = (overlay.style === 'clean_dialogue' ? 14 : 22) * s;
+  ctx.globalAlpha = overlay.style === 'clean_dialogue' ? 0.44 : 0.5;
+  lines.forEach((line, i) => {
+    ctx.save();
+    ctx.translate(0, firstY + i * lineStep);
+    drawAccentedLine(
+      ctx,
+      line,
+      overlay.accentWord,
+      palette.accent,
+      palette.glow,
+      overlay.tone === 'white' ? '#FFFFFF' : palette.top,
+      s
+    );
+    ctx.restore();
+  });
+  ctx.restore();
+
+  if (overlay.subtext) {
+    ctx.save();
+    ctx.font = `600 ${Math.round(16 * s)}px "Plus Jakarta Sans", sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    setTracking(ctx, 8 * s);
+    ctx.fillStyle = 'rgba(255,255,255,0.74)';
+    ctx.shadowColor = 'rgba(0,0,0,0.8)';
+    ctx.shadowBlur = 8 * s;
+    ctx.fillText(overlay.subtext.toUpperCase(), 0, firstY + lines.length * lineStep + 4 * s);
+    ctx.restore();
+  }
+
+  ctx.restore();
+  return canvas.toDataURL('image/png');
+}
+
